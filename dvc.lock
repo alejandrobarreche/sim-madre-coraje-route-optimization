@@ -1,0 +1,128 @@
+schema: '2.0'
+stages:
+  db:
+    cmd: uv run mc build-db
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 208cd104a2e4945cb67e0dc983e0fa0e.dir
+      size: 372759
+      nfiles: 4
+    - path: sql
+      hash: md5
+      md5: e865234b68c9c92d365b35a7502dfb56.dir
+      size: 1034
+      nfiles: 1
+    - path: src/madre_coraje/io
+      hash: md5
+      md5: 439f7345e576a3c1e9545775a69509b2.dir
+      size: 18017
+      nfiles: 14
+    outs:
+    - path: data/processed/madre_coraje.duckdb
+      hash: md5
+      md5: 5417f6f60837d19191ea328784f18a3a
+      size: 1323008
+  contracts:
+    cmd: uv run mc contracts && pnpm -C web -s contracts
+    deps:
+    - path: src/madre_coraje/contracts.py
+      hash: md5
+      md5: 0a799eeb87608759ec3ea94dc99dbdd3
+      size: 2206
+    outs:
+    - path: web/src/contracts/schema.json
+      hash: md5
+      md5: 41e453859ced926f2bec687c60ece1c1
+      size: 9302
+    - path: web/src/contracts/types.ts
+      hash: md5
+      md5: f73708ef0dc449ec59cadf3cdf88db81
+      size: 4268
+  network:
+    cmd: uv run mc network
+    deps:
+    - path: data/raw/contenedores.csv
+      hash: md5
+      md5: 9b54f962d9d74d0da77a7413c0928e13
+      size: 6677
+    - path: src/madre_coraje/contracts.py
+      hash: md5
+      md5: 0a799eeb87608759ec3ea94dc99dbdd3
+      size: 2206
+    - path: src/madre_coraje/io
+      hash: md5
+      md5: 439f7345e576a3c1e9545775a69509b2.dir
+      size: 18017
+      nfiles: 14
+    - path: src/madre_coraje/pipeline.py
+      hash: md5
+      md5: b4dfaa3c36981cf7a4d0ac98c4ddd9b2
+      size: 4150
+    params:
+      params.yaml:
+        operations.depot_id:
+          value: BASE
+          source: README#5-1-inventario-de-contenedores
+    outs:
+    - path: results/network.json
+      hash: md5
+      md5: 3bda8532554e76fc89f94f07b31c0e55
+      size: 40216
+  metrics:
+    cmd: uv run mc metrics
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 208cd104a2e4945cb67e0dc983e0fa0e.dir
+      size: 372759
+      nfiles: 4
+    - path: params.yaml
+      hash: md5
+      md5: 5ea3b1b9ed3ea6efc3808f3107e48768
+      size: 3639
+    - path: src/madre_coraje/pipeline.py
+      hash: md5
+      md5: b4dfaa3c36981cf7a4d0ac98c4ddd9b2
+      size: 4150
+    outs:
+    - path: results/metrics.json
+      hash: md5
+      md5: 56c2f2717abe775f4601447c21f5809c
+      size: 388
+  tokens:
+    cmd: uv run mc tokens
+    deps:
+    - path: design/logo.svg
+      hash: md5
+      md5: 3b95d33b20bee3c124a8341160977671
+      size: 390
+    - path: design/tokens.json
+      hash: md5
+      md5: d40947543c86594b2049e5810fbf09cf
+      size: 3833
+    - path: src/madre_coraje/theme.py
+      hash: md5
+      md5: cef68d72c9e3a044eabcd2d9631fbd52
+      size: 4498
+    outs:
+    - path: docs/_brand.yml
+      hash: md5
+      md5: bd825d2d07f8aa9961f161f09479cb27
+      size: 794
+    - path: docs/assets/logo.svg
+      hash: md5
+      md5: 3b95d33b20bee3c124a8341160977671
+      size: 390
+    - path: web/public/logo.svg
+      hash: md5
+      md5: 3b95d33b20bee3c124a8341160977671
+      size: 390
+    - path: web/src/styles/tokens.css
+      hash: md5
+      md5: 6eeb9f857beb6bf5d7a2ee425fe4d9da
+      size: 1472
+    - path: web/src/styles/tokens.ts
+      hash: md5
+      md5: 1e0f85570562093637062e50d43821b4
+      size: 1663

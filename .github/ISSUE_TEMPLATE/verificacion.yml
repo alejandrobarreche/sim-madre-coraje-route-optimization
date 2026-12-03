@@ -1,0 +1,24 @@
+name: Verificación humana
+description: Comprobación que debe hacer una persona (no un agente)
+labels: ["verificar:humano"]
+body:
+  - type: input
+    id: origen
+    attributes:
+      label: PR o issue que se verifica
+      placeholder: "#12"
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Resultado
+      description: Lo rellena quien verifica. Si algo no cuadra, abre un bug y enlázalo.

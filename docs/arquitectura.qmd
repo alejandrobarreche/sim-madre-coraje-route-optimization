@@ -1,0 +1,25 @@
+---
+title: "Arquitectura y flujo de trabajo"
+---
+
+## Arquitectura
+
+{{< include diagrams/_arquitectura.qmd >}}
+
+## Pipeline reactivo
+
+Cambiar un parámetro en `params.yaml` o un modelo y ejecutar `make all` recalcula solo las etapas afectadas. Cada PR muestra en un comentario el diff de métricas que provoca.
+
+{{< include diagrams/_pipeline.qmd >}}
+
+## Base de datos analítica
+
+{{< include diagrams/_er.qmd >}}
+
+## Decisión diaria
+
+{{< include diagrams/_decision.qmd >}}
+
+## Flujo de trabajo
+
+{{< include diagrams/_workflow.qmd >}}

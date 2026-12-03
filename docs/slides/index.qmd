@@ -1,0 +1,68 @@
+---
+title: "Vuelta"
+subtitle: "Recogida dinámica de textil y aceite · Caso Madre Coraje"
+author: "Equipo [PENDIENTE]"
+format:
+  revealjs:
+    theme: [default, ../assets/slides.scss]
+    brand: ../_brand.yml
+    slide-number: true
+    logo: ../assets/logo.svg
+    footer: "Simulación de Sistemas Logísticos · UAX 2026"
+    transition: none
+---
+
+```{python}
+from madre_coraje.report import m, pct
+```
+
+<!-- Guion de 10 min: 3 de demo y 7 de justificación. Cada slide lleva su tiempo objetivo arriba a la derecha. -->
+
+## El problema {.smaller}
+
+[0:00–0:45]{.timing}
+
+- `{python} m("data", "containers", "total")` contenedores, un camión y una furgoneta, rutas fijas.
+- Resultado: el `{python} pct("data", "history", "overflow_rate")` de las visitas encuentra el contenedor desbordado.
+
+## 1 · Diagnóstico 2025
+
+[0:45–1:45]{.timing}
+
+[PENDIENTE · M1]{.pending}
+
+## 2 · Escenario 1: regla y ruta
+
+[1:45–3:00]{.timing}
+
+[PENDIENTE · M2]{.pending}
+
+## 3 · Escenario 2: estimación
+
+[3:00–4:15]{.timing}
+
+[PENDIENTE · M3]{.pending}
+
+## 4 · ¿Sensores?
+
+[4:15–5:15]{.timing}
+
+[PENDIENTE · M4]{.pending}
+
+## 5 · Demo {background-color="#1F4D3A"}
+
+[5:15–8:15]{.timing}
+
+[Conductor → hoja de ruta · Delegada → KPIs y comparación de escenarios]{style="color:white"}
+
+## 6 · Sensibilidad
+
+[8:15–9:15]{.timing}
+
+[PENDIENTE · M5]{.pending}
+
+## Conclusión
+
+[9:15–10:00]{.timing}
+
+[PENDIENTE · M7]{.pending}

@@ -1,0 +1,38 @@
+```{mermaid}
+%%| fig-cap: "Arquitectura: una sola fuente de verdad por capa y todo lo demás se deriva"
+flowchart LR
+  subgraph Fuentes["Fuentes (inmutables o declaradas)"]
+    RAW[(data/raw/*.csv<br/>+ checksums)]
+    PAR[params.yaml<br/>valor + fuente]
+    SUP[config/assumptions.yaml]
+    TOK[design/tokens.json]
+  end
+  subgraph Nucleo["Núcleo Python · src/madre_coraje"]
+    IO[io: loaders + pandera] --> DIAG[diagnosis]
+    IO --> SEL[selection: S1 sensores]
+    IO --> EST[estimation: S2 histórico]
+    SEL --> RT[routing: OR-Tools / MILP]
+    EST --> RT
+    RT --> VAL{{validate<br/>independiente}}
+    VAL --> ECO[economics + sensitivity]
+  end
+  subgraph Derivados["Derivados (dvc repro)"]
+    DB[(DuckDB<br/>PyCharm)]
+    RES[results/*.json<br/>metrics.json]
+    XLS[Excel / PDF<br/>hoja de ruta]
+    TS[tipos TS + CSS<br/>+ _brand.yml]
+  end
+  RAW --> IO
+  PAR --> Nucleo
+  IO --> DB
+  ECO --> RES
+  RT --> XLS
+  TOK --> TS
+  RES --> API[FastAPI] --> WEB[Front React + Leaflet]
+  RES --> WEB
+  RES --> DOCS[Quarto: informe, slides, estado]
+  SUP --> DOCS
+  SUP --> README[README]
+  TS --> WEB
+  TS --> DOCS
+```

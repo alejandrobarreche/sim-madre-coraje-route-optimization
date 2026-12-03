@@ -1,0 +1,21 @@
+---
+title: "Vuelta"
+subtitle: "Recogida dinámica de textil y aceite · Caso Madre Coraje"
+---
+
+```{python}
+from madre_coraje.report import m
+```
+
+Proyecto del caso Madre Coraje (Simulación de Sistemas Logísticos, UAX). Se planifica la recogida del **lunes 23 de noviembre de 2026** con sensores (escenario 1) y sin ellos (escenario 2) [@enunciado2026].
+
+| | |
+|---|---|
+| Contenedores | `{python} m("data", "containers", "total")` (`{python} m("data", "containers", "by_waste", "TEX")` textil · `{python} m("data", "containers", "by_waste", "ACE")` aceite) |
+| Zona restringida (Centro) | `{python} m("data", "containers", "restricted")` contenedores |
+| Histórico | `{python} m("data", "history", "visits")` visitas entre `{python} m("data", "history", "first_date")` y `{python} m("data", "history", "last_date")` |
+
+- [Estado del proyecto](estado.qmd): progreso por bloque y métricas actuales.
+- [Informe técnico](report/index.qmd) · [Slides de la exposición](slides/index.qmd).
+- [Arquitectura y flujo de trabajo](arquitectura.qmd) · [Decisiones (ADR)](decisions/index.qmd).
+- [Sistema de diseño](design-system/index.qmd).

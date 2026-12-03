@@ -1,0 +1,60 @@
+# Fuente única de parámetros. Cada valor lleva `source`.
+# ENUNCIADO = docs/assignment/ENUNCIADO.md · README = README.md del curso.
+# Cambiar un valor aquí y ejecutar `make all` (dvc repro) regenera todo lo que depende de él.
+
+planning:
+  date: { value: "2026-11-23", source: "ENUNCIADO#condiciones-de-cada-escenario" }
+  sensor_reading_time: { value: "06:00", source: "ENUNCIADO#condiciones-de-cada-escenario" }
+  next_opportunity:
+    TEX: { value: "2026-11-25", source: "ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)" }
+    ACE: { value: "2026-11-30", source: "ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)" }
+  dynamic_weekdays:
+    TEX: { value: [0, 2, 4], unit: "weekday (0=lunes)", source: "ENUNCIADO#el-problema-la-recogida-en-jerez" }
+    ACE: { value: [0], unit: "weekday (0=lunes)", source: "ENUNCIADO#el-problema-la-recogida-en-jerez" }
+
+validation_split:
+  train_until: { value: "2026-08-31", source: "ENUNCIADO#que-teneis-que-responder-y-exponer (3)" }
+  diagnosis_year: { value: 2025, source: "ENUNCIADO#que-teneis-que-responder-y-exponer (1)" }
+
+waste:
+  TEX:
+    container_capacity_kg: { value: 220, source: "ENUNCIADO#datos-de-la-operacion" }
+    vehicle_capacity_kg: { value: 1400, source: "ENUNCIADO#datos-de-la-operacion" }
+    cost_per_km_eur: { value: 0.42, source: "ENUNCIADO#datos-de-la-operacion" }
+    service_time_min: { value: 6, source: "ENUNCIADO#datos-de-la-operacion" }
+    unload_time_min: { value: 20, source: "ENUNCIADO#datos-de-la-operacion" }
+    overflow_cost_eur: { value: 30, source: "ENUNCIADO#datos-de-la-operacion" }
+    fixed_policy_period_days: { value: 14, source: "ENUNCIADO#el-problema-la-recogida-en-jerez" }
+  ACE:
+    container_capacity_kg: { value: 130, source: "ENUNCIADO#datos-de-la-operacion" }
+    vehicle_capacity_kg: { value: 600, source: "ENUNCIADO#datos-de-la-operacion" }
+    cost_per_km_eur: { value: 0.26, source: "ENUNCIADO#datos-de-la-operacion" }
+    service_time_min: { value: 4, source: "ENUNCIADO#datos-de-la-operacion" }
+    unload_time_min: { value: 15, source: "ENUNCIADO#datos-de-la-operacion" }
+    overflow_cost_eur: { value: 20, source: "ENUNCIADO#datos-de-la-operacion" }
+    fixed_policy_period_days: { value: 28, source: "ENUNCIADO#el-problema-la-recogida-en-jerez" }
+
+operations:
+  speed_kmh: { value: 25, source: "ENUNCIADO#datos-de-la-operacion" }
+  driver_cost_eur_per_hour: { value: 21, source: "ENUNCIADO#datos-de-la-operacion" }
+  shift_start: { value: "08:00", source: "ENUNCIADO#restricciones (2)" }
+  shift_end: { value: "15:00", source: "ENUNCIADO#restricciones (2)" }
+  restricted_window_start: { value: "08:00", source: "ENUNCIADO#restricciones (3)" }
+  restricted_window_end: { value: "11:00", source: "ENUNCIADO#restricciones (3)" }
+  vehicles_per_waste: { value: 1, source: "ENUNCIADO#restricciones (2)" }
+  depot_id: { value: "BASE", source: "README#5-1-inventario-de-contenedores" }
+
+sensors:
+  install_cost_eur: { value: 165, source: "ENUNCIADO#datos-de-la-operacion" }
+  monthly_cost_eur: { value: 1.80, source: "ENUNCIADO#datos-de-la-operacion" }
+  lifetime_years: { value: 5, source: "ENUNCIADO#datos-de-la-operacion" }
+  accuracy_pct_points: { value: 4, source: "ENUNCIADO#datos-de-la-operacion" }
+  missing_reading_rate: { value: 0.02, source: "ENUNCIADO#datos-de-la-operacion" }
+
+# Decisiones del equipo (no vienen del enunciado). Cada una enlaza a su supuesto en config/assumptions.yaml.
+policy:
+  max_overflow_risk_s2: { value: 0.10, source: "assumption:S-03", status: "propuesto" }
+
+solver:
+  random_seed: { value: 42, source: "assumption:S-04" }
+  time_limit_s: { value: 10, source: "assumption:S-04" }

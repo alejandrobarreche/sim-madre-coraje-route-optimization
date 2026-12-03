@@ -1,0 +1,25 @@
+---
+title: "ADR-0001 · Stack y forma de trabajo"
+date: 2026-12-03
+description: "Python + uv + DVC + OR-Tools, front React/Leaflet, Quarto, GitHub Projects"
+---
+
+**Estado:** aceptada.
+
+## Contexto
+
+Equipo de dos personas, una semana, desarrollo con agentes de código y verificación humana. El entregable exige código ejecutable con un comando, un front con mapa y una exposición donde 7 de los 10 minutos son justificación.
+
+## Decisión
+
+- **Python 3.12 con uv** (lockfile), **pandas + DuckDB + pandera**, **OR-Tools** como heurística principal y **MILP con HiGHS** como referencia exacta en instancias pequeñas.
+- **DVC** solo como DAG reactivo: params, métricas y experimentos, sin almacenamiento remoto.
+- **Front React + Vite + Leaflet** sobre contratos Pydantic → JSON Schema → tipos TS. Tiene modo estático para que la demo no dependa de la API.
+- **Quarto** para el informe, las slides y la web, con las cifras leídas de `results/`.
+- **GitHub Projects** con milestones por bloque del enunciado. CI obligatorio y revisión cruzada.
+
+## Consecuencias
+
+- Una cifra nunca está escrita a mano: si cambia un parámetro, cambian el informe y las slides.
+- Más piezas que un notebook único. Lo compensan `make demo` y `make all`.
+- La fuga de datos del escenario 2 y la factibilidad de las rutas se comprueban automáticamente.

@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MadreCorajeContracts",
+  "$defs": {
+    "ContainerState": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "waste": {
+          "enum": [
+            "TEX",
+            "ACE"
+          ],
+          "title": "Waste",
+          "type": "string"
+        },
+        "barrio": {
+          "title": "Barrio",
+          "type": "string"
+        },
+        "location_type": {
+          "title": "Location Type",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "title": "Lon",
+          "type": "number"
+        },
+        "capacity_kg": {
+          "title": "Capacity Kg",
+          "type": "number"
+        },
+        "restricted": {
+          "title": "Restricted",
+          "type": "boolean"
+        },
+        "current_sector": {
+          "title": "Current Sector",
+          "type": "string"
+        },
+        "fill_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Nivel medido (S1) o estimado (S2) a las 06:00",
+          "title": "Fill Pct"
+        },
+        "fill_pct_low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fill Pct Low"
+        },
+        "fill_pct_high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fill Pct High"
+        },
+        "fill_source": {
+          "default": "unknown",
+          "enum": [
+            "measured",
+            "estimated",
+            "unknown"
+          ],
+          "title": "Fill Source",
+          "type": "string"
+        },
+        "overflow_prob": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Overflow Prob"
+        },
+        "selected": {
+          "default": false,
+          "title": "Selected",
+          "type": "boolean"
+        },
+        "postponed": {
+          "default": false,
+          "title": "Postponed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "waste",
+        "barrio",
+        "location_type",
+        "lat",
+        "lon",
+        "capacity_kg",
+        "restricted",
+        "current_sector",
+        "fill_pct",
+        "fill_pct_low",
+        "fill_pct_high",
+        "fill_source",
+        "overflow_prob",
+        "selected",
+        "postponed"
+      ],
+      "title": "ContainerState",
+      "type": "object"
+    },
+    "Depot": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "lat": {
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "lat",
+        "lon"
+      ],
+      "title": "Depot",
+      "type": "object"
+    },
+    "Network": {
+      "additionalProperties": false,
+      "properties": {
+        "depot": {
+          "$ref": "#/$defs/Depot"
+        },
+        "containers": {
+          "items": {
+            "$ref": "#/$defs/ContainerState"
+          },
+          "title": "Containers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "depot",
+        "containers"
+      ],
+      "title": "Network",
+      "type": "object"
+    },
+    "DailyPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario": {
+          "enum": [
+            "S1",
+            "S2"
+          ],
+          "title": "Scenario",
+          "type": "string"
+        },
+        "waste": {
+          "enum": [
+            "TEX",
+            "ACE"
+          ],
+          "title": "Waste",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "trips": {
+          "items": {
+            "$ref": "#/$defs/Trip"
+          },
+          "title": "Trips",
+          "type": "array"
+        },
+        "postponed": {
+          "description": "Seleccionados que no caben: los menos urgentes",
+          "items": {
+            "type": "string"
+          },
+          "title": "Postponed",
+          "type": "array"
+        },
+        "kpis": {
+          "$ref": "#/$defs/Kpis"
+        },
+        "solver": {
+          "title": "Solver",
+          "type": "string"
+        },
+        "params_hash": {
+          "title": "Params Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario",
+        "waste",
+        "date",
+        "trips",
+        "postponed",
+        "kpis",
+        "solver",
+        "params_hash"
+      ],
+      "title": "DailyPlan",
+      "type": "object"
+    },
+    "Kpis": {
+      "additionalProperties": false,
+      "properties": {
+        "n_containers": {
+          "title": "N Containers",
+          "type": "integer"
+        },
+        "kg": {
+          "title": "Kg",
+          "type": "number"
+        },
+        "km": {
+          "title": "Km",
+          "type": "number"
+        },
+        "end_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Min"
+        },
+        "cost_eur": {
+          "title": "Cost Eur",
+          "type": "number"
+        },
+        "route_cost_eur": {
+          "title": "Route Cost Eur",
+          "type": "number"
+        },
+        "driver_cost_eur": {
+          "title": "Driver Cost Eur",
+          "type": "number"
+        },
+        "expected_overflows": {
+          "title": "Expected Overflows",
+          "type": "number"
+        }
+      },
+      "required": [
+        "n_containers",
+        "kg",
+        "km",
+        "end_min",
+        "cost_eur",
+        "route_cost_eur",
+        "driver_cost_eur",
+        "expected_overflows"
+      ],
+      "title": "Kpis",
+      "type": "object"
+    },
+    "Stop": {
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "container_id": {
+          "title": "Container Id",
+          "type": "string"
+        },
+        "barrio": {
+          "title": "Barrio",
+          "type": "string"
+        },
+        "arrival_min": {
+          "description": "Minutos desde las 00:00",
+          "title": "Arrival Min",
+          "type": "number"
+        },
+        "expected_kg": {
+          "minimum": 0,
+          "title": "Expected Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "order",
+        "container_id",
+        "barrio",
+        "arrival_min",
+        "expected_kg"
+      ],
+      "title": "Stop",
+      "type": "object"
+    },
+    "Trip": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 1,
+          "title": "Index",
+          "type": "integer"
+        },
+        "stops": {
+          "items": {
+            "$ref": "#/$defs/Stop"
+          },
+          "title": "Stops",
+          "type": "array"
+        },
+        "km": {
+          "minimum": 0,
+          "title": "Km",
+          "type": "number"
+        },
+        "load_kg": {
+          "minimum": 0,
+          "title": "Load Kg",
+          "type": "number"
+        },
+        "start_min": {
+          "title": "Start Min",
+          "type": "number"
+        },
+        "end_min": {
+          "description": "Fin de la descarga en la base",
+          "title": "End Min",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "stops",
+        "km",
+        "load_kg",
+        "start_min",
+        "end_min"
+      ],
+      "title": "Trip",
+      "type": "object"
+    },
+    "ScenarioResult": {
+      "additionalProperties": false,
+      "properties": {
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DailyPlan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "containers": {
+          "items": {
+            "$ref": "#/$defs/ContainerState"
+          },
+          "title": "Containers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "plan",
+        "containers"
+      ],
+      "title": "ScenarioResult",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "Network": {
+      "$ref": "#/$defs/Network"
+    },
+    "ScenarioResult": {
+      "$ref": "#/$defs/ScenarioResult"
+    },
+    "DailyPlan": {
+      "$ref": "#/$defs/DailyPlan"
+    }
+  }
+}

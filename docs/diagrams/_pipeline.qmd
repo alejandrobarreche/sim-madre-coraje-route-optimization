@@ -1,0 +1,15 @@
+```{mermaid}
+%%| fig-cap: "DAG del pipeline (dvc.yaml). Las etapas punteadas son del backlog."
+flowchart TD
+  raw[(data/raw)] --> db[db] & network[network] & metrics[metrics]
+  params[params.yaml] --> metrics
+  contracts[contracts] --> types[web/src/contracts]
+  tokens[tokens] --> css[CSS · TS · _brand.yml · logo]
+  raw -.-> diagnosis[diagnosis · M1]
+  raw -.-> plan_s1[plan_s1 · M2]
+  raw -.-> estimation[estimation · M3] -.-> plan_s2[plan_s2 · M3]
+  plan_s1 -.-> economics[economics · M4]
+  plan_s2 -.-> economics -.-> sensitivity[sensitivity · M5]
+  diagnosis -.-> metrics
+  economics -.-> metrics
+```

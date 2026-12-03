@@ -1,0 +1,66 @@
+# DAG del pipeline. `make all` (= uv run dvc repro) recalcula solo las etapas cuyos deps/params cambiaron.
+# Las salidas usan cache: false → se versionan en git y se ven en los diffs de los PR.
+# Al añadir una etapa nueva (diagnosis, plan_s1, estimation...) declara deps, params y outs aquí.
+
+stages:
+  db:
+    cmd: uv run mc build-db
+    deps:
+      - data/raw
+      - sql
+      - src/madre_coraje/io
+    outs:
+      - data/processed/madre_coraje.duckdb:
+          cache: false
+          persist: false
+
+  contracts:
+    cmd: uv run mc contracts && pnpm -C web -s contracts
+    deps:
+      - src/madre_coraje/contracts.py
+    outs:
+      - web/src/contracts/schema.json:
+          cache: false
+      - web/src/contracts/types.ts:
+          cache: false
+
+  network:
+    cmd: uv run mc network
+    deps:
+      - data/raw/contenedores.csv
+      - src/madre_coraje/io
+      - src/madre_coraje/contracts.py
+      - src/madre_coraje/pipeline.py
+    params:
+      - operations.depot_id
+    outs:
+      - results/network.json:
+          cache: false
+
+  metrics:
+    cmd: uv run mc metrics
+    deps:
+      - data/raw
+      - params.yaml
+      - src/madre_coraje/pipeline.py
+    metrics:
+      - results/metrics.json:
+          cache: false
+
+  tokens:
+    cmd: uv run mc tokens
+    deps:
+      - design/tokens.json
+      - design/logo.svg
+      - src/madre_coraje/theme.py
+    outs:
+      - web/src/styles/tokens.css:
+          cache: false
+      - web/src/styles/tokens.ts:
+          cache: false
+      - docs/_brand.yml:
+          cache: false
+      - docs/assets/logo.svg:
+          cache: false
+      - web/public/logo.svg:
+          cache: false

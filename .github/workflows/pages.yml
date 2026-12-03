@@ -1,0 +1,53 @@
+name: Publicar web (Quarto + front estático)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - run: uv sync --locked && pnpm -C web install --frozen-lockfile
+      - run: uv run python -m ipykernel install --sys-prefix --name madre-coraje
+      - run: QUARTO_PYTHON=$PWD/.venv/bin/python quarto render docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: pnpm -C web build
+      - run: cp -r web/dist docs/_site/app
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

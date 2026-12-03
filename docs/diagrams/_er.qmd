@@ -1,0 +1,36 @@
+```{mermaid}
+%%| fig-cap: "Esquema de data/processed/madre_coraje.duckdb"
+erDiagram
+  RAW_CONTENEDORES ||--o{ RAW_HISTORICO_RECOGIDAS : "id"
+  RAW_CONTENEDORES ||--o{ SENSORES_LECTURAS : "id"
+  RAW_CONTENEDORES ||--o{ RAW_DISTANCIAS : "origen/destino"
+  RAW_CONTENEDORES {
+    string id PK
+    string tipo
+    string barrio
+    string ubicacion
+    float lat
+    float lon
+    float capacidad_kg
+    bool zona_restringida
+    string sector_actual
+    date fecha_alta
+  }
+  RAW_HISTORICO_RECOGIDAS {
+    date fecha
+    string id FK
+    float kg_recogidos "4% nulos"
+    string estado_observado "desbordado = censurado"
+    int dias_desde_ultima
+  }
+  SENSORES_LECTURAS {
+    timestamp fecha_hora
+    string id FK
+    float nivel_pct "±4 pp, 2% ausentes"
+  }
+  RAW_DISTANCIAS {
+    string origen
+    string destino
+    float km
+  }
+```

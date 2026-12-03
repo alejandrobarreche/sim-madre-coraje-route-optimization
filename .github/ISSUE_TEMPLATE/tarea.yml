@@ -1,0 +1,40 @@
+name: Tarea
+description: Unidad de trabajo de un bloque del enunciado
+labels: ["tipo:tarea", "estado:listo"]
+body:
+  - type: dropdown
+    id: bloque
+    attributes:
+      label: Bloque
+      options:
+        - M0 Fundaciones
+        - M1 Diagnóstico
+        - M2 Escenario 1
+        - M3 Escenario 2
+        - M4 Economía
+        - M5 Sensibilidad
+        - M6 Producto
+        - M7 Exposición
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué pregunta del enunciado responde y con qué cita (ENUNCIADO#...).
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Comprobables. Uno por línea.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: verificacion
+    attributes:
+      label: Verificación humana prevista
+      description: Qué tendrá que comprobar una persona y cómo.

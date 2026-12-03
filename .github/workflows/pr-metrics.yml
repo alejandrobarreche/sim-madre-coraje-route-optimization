@@ -1,0 +1,45 @@
+name: Diff de métricas
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: uv sync --locked && pnpm -C web install --frozen-lockfile
+      - run: uv run dvc repro
+      - name: Comentar diff de métricas y parámetros frente a main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Métricas frente a \`main\`"
+            echo
+            uv run dvc metrics diff origin/${{ github.base_ref }} --md --all || echo "_Sin cambios de métricas._"
+            echo
+            echo "## Parámetros frente a \`main\`"
+            echo
+            uv run dvc params diff origin/${{ github.base_ref }} --md || echo "_Sin cambios de parámetros._"
+            echo
+            echo "<sub>Generado por pr-metrics.yml. Si los números cambian, el PR debe explicar por qué.</sub>"
+          } > comment.md
+          gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md --edit-last --create-if-none

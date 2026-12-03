@@ -1,0 +1,10 @@
+---
+title: "Decisiones (ADR)"
+listing:
+  contents: "0*.qmd"
+  type: table
+  fields: [title, date, description]
+  sort: "title"
+---
+
+Cada decisión relevante (de modelo, de algoritmo o de stack) se registra como ADR. Son el guion de los 7 minutos de justificación de la exposición. Para crear una nueva, copia la última y numérala.

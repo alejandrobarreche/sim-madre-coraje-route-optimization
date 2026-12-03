@@ -1,0 +1,15 @@
+name: Bug
+description: Algo da un resultado incorrecto o falla
+labels: ["tipo:bug"]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasa y qué debería pasar
+    validations:
+      required: true
+  - type: textarea
+    id: reproducir
+    attributes:
+      label: Cómo reproducirlo
+      description: Comando, escenario, residuo, parámetros.

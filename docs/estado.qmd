@@ -1,0 +1,36 @@
+---
+title: "Estado del proyecto"
+---
+
+```{python}
+from IPython.display import Markdown
+from madre_coraje.report import m, project_status, assumptions_table
+```
+
+Esta página se regenera en cada merge a `main`. El tablero vivo está en **GitHub Projects**; aquí se resume.
+
+## Progreso por bloque
+
+```{python}
+Markdown(project_status())
+```
+
+## Métricas actuales
+
+`results/metrics.json` · hash de parámetros `{python} m("params_hash")`.
+
+```{python}
+import json
+from madre_coraje.report import metrics
+Markdown("```json\n" + json.dumps(metrics(), ensure_ascii=False, indent=2) + "\n```")
+```
+
+## Supuestos pendientes de validar
+
+::: {.verify}
+Solo un miembro del equipo puede pasar un supuesto a `validado` en `config/assumptions.yaml`.
+:::
+
+```{python}
+Markdown(assumptions_table("propuesto"))
+```

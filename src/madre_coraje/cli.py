@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+import typer
+
+from madre_coraje import pipeline, theme
+from madre_coraje.io.db import build_database
+from madre_coraje.io.paths import verify_raw
+
+app = typer.Typer(no_args_is_help=True, help="Pipeline del caso Madre Coraje")
+
+
+@app.command("check-raw")
+def check_raw() -> None:
+    """Falla si algún CSV de data/raw/ difiere de data/checksums.sha256."""
+    modified = verify_raw()
+    if modified:
+        typer.echo(f"data/raw modificado: {', '.join(modified)}", err=True)
+        raise typer.Exit(1)
+    typer.echo("data/raw intacto")
+
+
+@app.command("build-db")
+def build_db() -> None:
+    """Construye data/processed/madre_coraje.duckdb desde data/raw y sql/."""
+    typer.echo(build_database())
+
+
+@app.command("network")
+def network() -> None:
+    """Escribe results/network.json para el front."""
+    typer.echo(pipeline.stage_network())
+
+
+@app.command("contracts")
+def contracts() -> None:
+    """Exporta el JSON Schema de los contratos para generar los tipos TS."""
+    typer.echo(pipeline.stage_contracts())
+
+
+@app.command("metrics")
+def metrics() -> None:
+    """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""
+    typer.echo(pipeline.stage_metrics())
+
+
+@app.command("docs-sync")
+def docs_sync(check: bool = typer.Option(False, help="Falla si el README no está al día")) -> None:
+    """Regenera la tabla de supuestos del README desde config/assumptions.yaml."""
+    changed = pipeline.sync_readme(write=not check)
+    if check and changed:
+        typer.echo("README desactualizado: ejecuta `uv run mc docs-sync`", err=True)
+        raise typer.Exit(1)
+
+
+@app.command("tokens")
+def tokens() -> None:
+    """Genera CSS, TS y _brand.yml de Quarto desde design/tokens.json."""
+    for path in theme.build():
+        typer.echo(path)

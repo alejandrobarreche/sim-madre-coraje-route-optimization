@@ -1,0 +1,14 @@
+```{mermaid}
+%%| fig-cap: "Flujo de trabajo con agentes y verificación humana"
+flowchart LR
+  I[Issue con criterios<br/>de aceptación] -->|/tarea N| B[Rama feat/N-slug]
+  B --> A[Agente implementa<br/>+ tests]
+  A --> L[make lint · make test<br/>make all]
+  L -->|/pr| PR[PR: fuentes, supuestos,<br/>qué verificar]
+  PR --> CI{CI}
+  CI -->|rojo| A
+  CI -->|verde + diff de métricas| H[Revisión humana<br/>del compañero]
+  H -->|cambios| A
+  H -->|aprobado| M[Squash merge]
+  M --> D[Project: Done<br/>Pages actualizado]
+```

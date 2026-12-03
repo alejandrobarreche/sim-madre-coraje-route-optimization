@@ -1,0 +1,74 @@
+---
+title: "Sistema de diseño"
+---
+
+```{python}
+from IPython.display import HTML
+from madre_coraje.report import swatches
+from madre_coraje.theme import token
+```
+
+**Fuente única:** `design/tokens.json`. Después de editarla se ejecuta `make all` (o `uv run mc tokens`), que regenera el CSS del front, `_brand.yml` de Quarto (informe y slides), el tema de matplotlib y el logo publicado.
+
+## Marca
+
+![](../assets/logo.svg){width=72}
+
+**`{python} token("brand", "name")`**: `{python} token("brand", "tagline")`.
+
+Es una identidad propia del proyecto. No usamos el logo ni la marca de la Fundación Madre Coraje, que aparece solo como caso académico.
+
+## Color
+
+### Marca
+
+```{python}
+HTML(swatches("color", "brand"))
+```
+
+### Residuo
+
+```{python}
+HTML(swatches("color", "waste"))
+```
+
+### Llenado (secuencial, apto para daltonismo)
+
+El desborde se codifica además con **forma** (un anillo) y no solo con color, para que funcione en blanco y negro (PDF del conductor).
+
+```{python}
+HTML(swatches("color", "fill"))
+```
+
+### Viajes (Okabe-Ito)
+
+```{python}
+HTML(swatches("color", "trip"))
+```
+
+### Neutros y semánticos
+
+```{python}
+HTML(swatches("color", "neutral") + swatches("color", "semantic"))
+```
+
+## Tipografía
+
+| Rol | Familia |
+|---|---|
+| Títulos | `{python} token("font", "family", "heading")` |
+| Texto | `{python} token("font", "family", "body")` |
+| Código y datos | `{python} token("font", "family", "mono")` |
+
+## Redacción
+
+- **Tono:** directo y en primera persona del plural («seleccionamos», «aplazamos»). Sin adornos.
+- **Cifras:** coma decimal y punto de miles (1.400 kg; 0,42 €/km). Unidades siempre, separadas por un espacio (25 km/h, 15 %). Horas en formato 24 h (08:00).
+- **Identificadores:** en código (`TEX-001`, `S-03`).
+- **Fuentes:** toda cifra externa lleva cita. Toda cifra propia sale de `results/`. Lo que no tiene fuente se marca **[VERIFICAR]**.
+- **Escenarios:** «Escenario 1 (con sensores)» y «Escenario 2 (sin sensores)»; en espacios reducidos, S1 y S2.
+- **Residuos:** textil (TEX) y aceite (ACE), siempre con su color de residuo en los gráficos.
+
+## Gráficos
+
+Python: `from madre_coraje.theme import apply_matplotlib; apply_matplotlib()` antes de dibujar. Un gráfico por mensaje, con un título que diga la conclusión y no el eje.

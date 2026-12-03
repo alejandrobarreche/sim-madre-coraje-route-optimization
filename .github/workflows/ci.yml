@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python · lint, tipos, tests, contratos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run mc check-raw
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run lint-imports
+      - run: uv run pytest --cov --cov-report=term-missing
+      - run: uv run mc docs-sync --check
+
+  web:
+    name: Front · biome, tsc, vitest, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm -C web install --frozen-lockfile
+      - run: pnpm -C web lint
+      - run: pnpm -C web typecheck
+      - run: pnpm -C web test
+      - run: pnpm -C web build
+
+  generated:
+    name: Generados al día (dvc repro sin diff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: uv sync --locked && pnpm -C web install --frozen-lockfile
+      - run: uv run dvc repro --force
+      - name: Fallar si results/, contratos o tokens no están regenerados
+        run: |
+          git status --porcelain -- results web/src/contracts web/src/styles docs/_brand.yml dvc.lock
+          git diff --exit-code -- results web/src/contracts web/src/styles docs/_brand.yml \
+            || (echo "::error::Ejecuta 'make all' y commitea los generados" && exit 1)
+
+  docs:
+    name: Quarto · informe, slides, web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - run: uv sync --locked
+      - run: uv run python -m ipykernel install --sys-prefix --name madre-coraje
+      - run: QUARTO_PYTHON=$PWD/.venv/bin/python quarto render docs
+        env:
+          GH_TOKEN: ${{ github.token }}

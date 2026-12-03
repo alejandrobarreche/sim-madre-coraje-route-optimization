@@ -1,0 +1,16 @@
+```{mermaid}
+%%| fig-cap: "Decisión diaria de recogida"
+flowchart TD
+  S1[Lecturas 06:00<br/>escenario 1] --> F[Llenado actual<br/>+ ritmo]
+  S2[Histórico de recogidas<br/>escenario 2] --> E[Estimación con<br/>incertidumbre]
+  F --> P[P desborde antes de<br/>la siguiente oportunidad]
+  E --> P
+  P --> R{Regla de selección}
+  R -->|urgente| V[VRP: capacidad, multi-viaje,<br/>jornada, ventana Centro]
+  R -->|puede esperar| W[Siguiente ruta]
+  V --> X{¿Cabe todo?}
+  X -->|no| Y[Aplazar los menos urgentes]
+  X -->|sí| Z[Validador independiente]
+  Y --> Z
+  Z --> H[Hoja de ruta + KPIs]
+```

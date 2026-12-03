@@ -1,0 +1,47 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=2000"]
+      - id: check-merge-conflict
+      - id: check-yaml
+        args: ["--unsafe"]
+      - id: end-of-file-fixer
+        exclude: ^(data/raw/|results/|web/src/contracts/)
+      - id: trailing-whitespace
+        exclude: ^(data/raw/|results/)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: raw-data-untouched
+        name: data/raw intacto (checksums)
+        entry: uv run mc check-raw
+        language: system
+        pass_filenames: false
+        files: ^data/raw/
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: biome
+        name: biome
+        entry: pnpm -C web exec biome check --write --no-errors-on-unmatched
+        language: system
+        files: ^web/src/
+        pass_filenames: false
+      - id: readme-assumptions
+        name: tabla de supuestos del README al día
+        entry: uv run mc docs-sync
+        language: system
+        pass_filenames: false
+        files: ^config/assumptions.yaml$

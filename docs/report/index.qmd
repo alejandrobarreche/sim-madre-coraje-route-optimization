@@ -1,0 +1,77 @@
+---
+title: "Informe técnico"
+subtitle: "Recogida dinámica de textil y aceite · Caso Madre Coraje"
+author: "Equipo [PENDIENTE: nombres]"
+date: last-modified
+number-sections: true
+crossref:
+  eq-prefix: ec.
+---
+
+```{python}
+from IPython.display import Markdown
+from madre_coraje.report import m, pct, assumptions_table, params_table
+```
+
+::: {.verify}
+**Regla de redacción.** Toda cifra se escribe con `m(...)`/`pct(...)` leyendo `results/metrics.json`. Toda afirmación externa lleva cita `[@clave]` de `sources/references.bib`. Lo que falte se marca **[PENDIENTE]** o **[VERIFICAR]**, nunca se inventa.
+:::
+
+# Contexto y datos
+
+Red de `{python} m("data", "containers", "total")` contenedores en `{python} m("data", "containers", "barrios")` barrios, con base en Guadalcacín [@enunciado2026; @datos2026]. El histórico tiene `{python} m("data", "history", "visits")` visitas; el `{python} pct("data", "history", "missing_weight_rate")` no tiene peso y el `{python} pct("data", "history", "overflow_rate")` se registró como desbordado.
+
+# Diagnóstico del sistema actual (2025) {#sec-diagnostico}
+
+[PENDIENTE · M1] Por residuo: visitas, kg, % casi vacíos, % desbordes, km de rutas fijas y coste/kg. Por qué una misma política provoca a la vez desbordes y visitas inútiles.
+
+# Escenario 1: regla de selección y ruta {#sec-s1}
+
+## Regla de selección
+
+[PENDIENTE · M2]
+
+## Modelo matemático
+
+[PENDIENTE · M2] Conjuntos, variables de decisión, función objetivo y restricciones: carga, varios viajes, jornada y ventana de Centro. Numerar las ecuaciones (`{#eq-...}`) para referenciarlas desde el código.
+
+## Método de resolución
+
+[PENDIENTE · M2] Exacto (MILP/HiGHS) frente a heurística (OR-Tools), con tiempos y gap en instancias pequeñas.
+
+## Ruta del 23-nov-2026
+
+[PENDIENTE · M2] Contenedores, viajes, km, hora de fin, kg y coste.
+
+# Escenario 2: estimación del llenado {#sec-s2}
+
+[PENDIENTE · M3] Estacionalidad, tendencia, censura, poca historia e incertidumbre. Validación temporal (entrenamiento hasta el 31-08-2026): error medio en kg, desbordes anticipados y falsas alarmas. Riesgo máximo aceptado y su justificación con costes. Ruta del 23-nov.
+
+# Sensores sí o no {#sec-economia}
+
+[PENDIENTE · M4] Comparación del mismo día y proyección anual. Sensorización parcial con su criterio. Error del algoritmo frente a las lecturas reales del 23-nov.
+
+# Producto {#sec-producto}
+
+[PENDIENTE · M6] Qué ve el conductor y qué ve la delegada. Escalado a 20 naves y 1.512 contenedores.
+
+# Análisis de sensibilidad {#sec-sensibilidad}
+
+[PENDIENTE · M5] Parámetro que cambia la decisión y valor exacto del umbral.
+
+# Supuestos
+
+```{python}
+Markdown(assumptions_table())
+```
+
+# Parámetros y fuentes
+
+```{python}
+Markdown(params_table())
+```
+
+# Referencias
+
+::: {#refs}
+:::

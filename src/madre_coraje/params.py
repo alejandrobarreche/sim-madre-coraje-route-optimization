@@ -1,0 +1,144 @@
+from __future__ import annotations
+
+import datetime as dt
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, ConfigDict
+
+from madre_coraje.contracts import Waste
+
+ROOT = Path(__file__).resolve().parents[2]
+PARAMS_PATH = ROOT / "params.yaml"
+
+WASTES: tuple[Waste, ...] = ("TEX", "ACE")
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class WasteParams(_Frozen):
+    container_capacity_kg: float
+    vehicle_capacity_kg: float
+    cost_per_km_eur: float
+    service_time_min: float
+    unload_time_min: float
+    overflow_cost_eur: float
+    fixed_policy_period_days: int
+
+
+class Planning(_Frozen):
+    date: dt.date
+    sensor_reading_time: str
+    next_opportunity: dict[Waste, dt.date]
+    dynamic_weekdays: dict[Waste, list[int]]
+
+
+class ValidationSplit(_Frozen):
+    train_until: dt.date
+    diagnosis_year: int
+
+
+class Operations(_Frozen):
+    speed_kmh: float
+    driver_cost_eur_per_hour: float
+    shift_start: str
+    shift_end: str
+    restricted_window_start: str
+    restricted_window_end: str
+    vehicles_per_waste: int
+    depot_id: str
+
+    @property
+    def shift_start_min(self) -> int:
+        return hhmm_to_min(self.shift_start)
+
+    @property
+    def shift_end_min(self) -> int:
+        return hhmm_to_min(self.shift_end)
+
+    @property
+    def restricted_start_min(self) -> int:
+        return hhmm_to_min(self.restricted_window_start)
+
+    @property
+    def restricted_end_min(self) -> int:
+        return hhmm_to_min(self.restricted_window_end)
+
+
+class Sensors(_Frozen):
+    install_cost_eur: float
+    monthly_cost_eur: float
+    lifetime_years: int
+    accuracy_pct_points: float
+    missing_reading_rate: float
+
+
+class Policy(_Frozen):
+    max_overflow_risk_s2: float
+
+
+class Solver(_Frozen):
+    random_seed: int
+    time_limit_s: int
+
+
+class Params(_Frozen):
+    planning: Planning
+    validation_split: ValidationSplit
+    waste: dict[Waste, WasteParams]
+    operations: Operations
+    sensors: Sensors
+    policy: Policy
+    solver: Solver
+
+
+def hhmm_to_min(hhmm: str) -> int:
+    hours, minutes = hhmm.split(":")
+    return int(hours) * 60 + int(minutes)
+
+
+def min_to_hhmm(minutes: float) -> str:
+    total = round(minutes)
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def _is_leaf(node: Any) -> bool:
+    return isinstance(node, dict) and "value" in node and "source" in node
+
+
+def _values(node: Any) -> Any:
+    if _is_leaf(node):
+        return node["value"]
+    if isinstance(node, dict):
+        return {key: _values(child) for key, child in node.items()}
+    return node
+
+
+def _sources(node: Any, prefix: str = "") -> dict[str, str]:
+    if _is_leaf(node):
+        return {prefix: node["source"]}
+    if isinstance(node, dict):
+        out: dict[str, str] = {}
+        for key, child in node.items():
+            out |= _sources(child, f"{prefix}.{key}" if prefix else str(key))
+        return out
+    raise ValueError(f"Parámetro sin `source`: {prefix}")
+
+
+def load_raw(path: Path = PARAMS_PATH) -> dict[str, Any]:
+    with path.open(encoding="utf-8") as fh:
+        data: dict[str, Any] = yaml.safe_load(fh)
+    return data
+
+
+@cache
+def load_params(path: Path = PARAMS_PATH) -> Params:
+    return Params.model_validate(_values(load_raw(path)))
+
+
+def param_sources(path: Path = PARAMS_PATH) -> dict[str, str]:
+    return _sources(load_raw(path))

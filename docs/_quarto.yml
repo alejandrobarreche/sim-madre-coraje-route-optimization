@@ -1,0 +1,47 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - estado.qmd
+    - arquitectura.qmd
+    - report/index.qmd
+    - slides/index.qmd
+    - design-system/index.qmd
+    - decisions/index.qmd
+    - decisions/0001-stack.qmd
+
+website:
+  title: "Vuelta · Caso Madre Coraje"
+  favicon: assets/logo.svg
+  navbar:
+    logo: assets/logo.svg
+    left:
+      - text: Estado
+        href: estado.qmd
+      - text: Informe
+        href: report/index.qmd
+      - text: Slides
+        href: slides/index.qmd
+      - text: Arquitectura
+        href: arquitectura.qmd
+      - text: Decisiones
+        href: decisions/index.qmd
+      - text: Sistema de diseño
+        href: design-system/index.qmd
+  page-footer:
+    center: "Proyecto académico · Datos sintéticos con fines docentes · No representa la operación real de la Fundación Madre Coraje"
+
+lang: es
+jupyter: madre-coraje
+bibliography: sources/references.bib
+execute:
+  echo: false
+  warning: false
+  freeze: false
+
+format:
+  html:
+    theme: [brand, assets/site.scss]
+    toc: true
+    number-sections: false
