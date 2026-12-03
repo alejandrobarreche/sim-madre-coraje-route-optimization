@@ -37,8 +37,8 @@
   justificacion: "Con un límite de tiempo, un ordenador más rápido explora más soluciones y puede acabar en otra ruta; contar soluciones da el mismo resultado en cualquier máquina. El routing de OR-Tools no tiene semilla aleatoria. Si salta el límite de tiempo, el resultado deja de ser reproducible y debe avisarse."
   impacto: Reproducibilidad de rutas y de los diffs de métricas en los PR; no cambia la factibilidad.
   fuente: decisión del equipo
-  estado: propuesto
-  responsable: ""
+  estado: validado
+  responsable: "alejandrobarreche"
 
 - id: S-05
   titulo: Descarga final incluida en la jornada
@@ -66,5 +66,5 @@
   justificacion: "«acceso de carga y descarga solo de 08:00 a 11:00»: se interpreta como hora de entrada, igual que la ventana horaria clásica del VRPTW. Un vehículo que ya está cargando no se marcha a mitad de vaciado."
   impacto: Restricción de ventana del VRP y del validador; hasta 6 min de operación en Centro pasadas las 11:00.
   fuente: "ENUNCIADO#restricciones (3)"
-  estado: propuesto
-  responsable: ""
+  estado: validado
+  responsable: "alejandrobarreche"
