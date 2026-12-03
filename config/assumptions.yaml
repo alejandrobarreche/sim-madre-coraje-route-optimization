@@ -24,12 +24,12 @@
 
 - id: S-03
   titulo: Riesgo máximo de desborde aceptado en el escenario 2
-  supuesto: "Se recoge un contenedor si P(desborde antes de la siguiente oportunidad) > umbral, con el umbral como parámetro de negocio (params.yaml → policy.max_overflow_risk_s2). El 10 % actual es provisional."
-  justificacion: "El enunciado pide fijarlo y justificarlo con los costes, y lo propone como parámetro de sensibilidad. Compensa recoger si P × coste de desborde (30 €/20 €) > coste marginal de la visita (desvío en km + tiempo de conductor). [VERIFICAR] Valor final pendiente del análisis económico."
+  supuesto: "Se recoge un contenedor si P(desborde antes de la siguiente oportunidad) > umbral. El umbral es un parámetro de negocio (params.yaml → policy.max_overflow_risk_s2) que se fija comparando el coste del desborde con el coste marginal de la visita."
+  justificacion: "El enunciado pide fijarlo y justificarlo con los costes, y lo propone como parámetro de sensibilidad. Compensa recoger si P × coste de desborde (30 €/20 €) > coste marginal de la visita (desvío en km + tiempo de conductor). Se valida la regla; el valor (10 % provisional) se calcula en el issue #16."
   impacto: Selección de contenedores del escenario 2, comparación económica y análisis de sensibilidad.
   fuente: "ENUNCIADO#restricciones (4); ENUNCIADO#que-teneis-que-responder (6)"
-  estado: propuesto
-  responsable: ""
+  estado: validado
+  responsable: "alejandrobarreche"
 
 - id: S-04
   titulo: Solver reproducible por número de soluciones

@@ -53,7 +53,7 @@ sensors:
 
 # Decisiones del equipo (no vienen del enunciado). Cada una enlaza a su supuesto en config/assumptions.yaml.
 policy:
-  max_overflow_risk_s2: { value: 0.10, source: "assumption:S-03", status: "propuesto" }
+  max_overflow_risk_s2: { value: 0.10, source: "assumption:S-03", status: "propuesto (valor final en #16)" }
 
 solver:
   solution_limit: { value: 1000, source: "assumption:S-04", status: "propuesto" }
