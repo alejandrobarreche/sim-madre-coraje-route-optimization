@@ -34,6 +34,8 @@ jobs:
           base=origin/${{ github.base_ref }}
           metrics=$(uv run dvc metrics diff "$base" --md)
           params=$(uv run dvc params diff "$base" --md)
+          [ "$(grep -c '^|' <<<"$metrics")" -gt 2 ] || metrics=""
+          [ "$(grep -c '^|' <<<"$params")" -gt 2 ] || params=""
           {
             echo "## Métricas frente a \`main\`"
             echo
