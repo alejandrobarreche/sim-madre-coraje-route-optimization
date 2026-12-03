@@ -87,9 +87,9 @@ Las capas las impone import-linter (`pyproject.toml`): cli/api → pipeline → 
 
 ## Cuidado con
 
-- Visitas «desbordado»: los kg son la capacidad con ruido de báscula ±2 % (S-06). Son datos censurados, no observaciones.
-- Ventana de Centro: el vaciado debe terminar antes de las 11:00 (S-07). La descarga final cuenta dentro de la jornada (S-05).
-- OR-Tools sin semilla y límite fijos da rutas distintas por máquina: usa `params.solver`.
+- Visitas «desbordado»: los kg son la capacidad con ruido de báscula ±2 %. Son datos censurados, no observaciones.
+- Ventana de Centro: el vaciado debe empezar antes de las 11:00 (S-07). La descarga final cuenta dentro de la jornada (enunciado).
+- OR-Tools parado por tiempo da rutas distintas por máquina: para por `params.solver.solution_limit` (S-04).
 - `make docs` necesita el kernel `madre-coraje` (lo instala `make setup`).
 
 ## Más información

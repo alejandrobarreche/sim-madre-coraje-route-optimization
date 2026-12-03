@@ -82,7 +82,7 @@ class Policy(_Frozen):
 
 
 class Solver(_Frozen):
-    random_seed: int
+    solution_limit: int
     time_limit_s: int
 
 

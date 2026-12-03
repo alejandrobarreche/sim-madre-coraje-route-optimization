@@ -56,5 +56,5 @@ policy:
   max_overflow_risk_s2: { value: 0.10, source: "assumption:S-03", status: "propuesto" }
 
 solver:
-  random_seed: { value: 42, source: "assumption:S-04" }
-  time_limit_s: { value: 10, source: "assumption:S-04" }
+  solution_limit: { value: 1000, source: "assumption:S-04", status: "propuesto" }
+  time_limit_s: { value: 120, source: "assumption:S-04", status: "propuesto" }

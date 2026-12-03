@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from madre_coraje.io.history import load_history
+from madre_coraje.io.network import load_depot
 from madre_coraje.io.paths import verify_raw
 from madre_coraje.io.sensors import load_sensor_readings
 
@@ -67,3 +68,21 @@ def test_distance_matrix_symmetric_and_complete(distances: pd.DataFrame, contain
     assert set(distances.index) == set(containers["id"]) | {"BASE"}
     assert np.allclose(distances.to_numpy(), distances.to_numpy().T)
     assert (np.diag(distances.to_numpy()) == 0).all()
+
+
+def test_distance_matrix_is_straight_line_times_1_35(
+    distances: pd.DataFrame, containers: pd.DataFrame
+) -> None:
+    depot = load_depot()
+    coords = containers.set_index("id")[["lat", "lon"]]
+    coords.loc[depot.id] = [depot.lat, depot.lon]
+    coords = coords.loc[distances.index]
+    lat, lon = np.radians(coords["lat"].to_numpy()), np.radians(coords["lon"].to_numpy())
+    a = (
+        np.sin((lat[:, None] - lat) / 2) ** 2
+        + np.cos(lat[:, None]) * np.cos(lat) * np.sin((lon[:, None] - lon) / 2) ** 2
+    )
+    straight = 2 * 6371 * np.arcsin(np.sqrt(a))
+    # por debajo de 1 km el redondeo de la matriz a metros mueve el ratio hasta ±3 %
+    far = straight >= 1
+    assert np.allclose(distances.to_numpy()[far] / straight[far], 1.35, atol=0.005)

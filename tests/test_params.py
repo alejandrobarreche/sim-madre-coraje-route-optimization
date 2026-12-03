@@ -20,5 +20,5 @@ def test_params_load_and_match_statement() -> None:
 
 def test_team_decisions_point_to_assumptions() -> None:
     sources = param_sources()
-    for key in ("policy.max_overflow_risk_s2", "solver.random_seed"):
+    for key in ("policy.max_overflow_risk_s2", "solver.solution_limit"):
         assert sources[key].startswith("assumption:S-")
