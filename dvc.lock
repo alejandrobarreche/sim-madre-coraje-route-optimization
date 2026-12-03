@@ -95,12 +95,12 @@ stages:
     deps:
     - path: design/logo.svg
       hash: md5
-      md5: 3b95d33b20bee3c124a8341160977671
-      size: 390
+      md5: 6128da41d5e439c03086b9ee1d116334
+      size: 308
     - path: design/tokens.json
       hash: md5
-      md5: d40947543c86594b2049e5810fbf09cf
-      size: 3833
+      md5: 7f9a7027f52127b547660ab95027cba5
+      size: 4917
     - path: src/madre_coraje/theme.py
       hash: md5
       md5: cef68d72c9e3a044eabcd2d9631fbd52
@@ -108,21 +108,21 @@ stages:
     outs:
     - path: docs/_brand.yml
       hash: md5
-      md5: bd825d2d07f8aa9961f161f09479cb27
-      size: 794
+      md5: 13fed9e9b57df1095b130e42bfc594f3
+      size: 778
     - path: docs/assets/logo.svg
       hash: md5
-      md5: 3b95d33b20bee3c124a8341160977671
-      size: 390
+      md5: 6128da41d5e439c03086b9ee1d116334
+      size: 308
     - path: web/public/logo.svg
       hash: md5
-      md5: 3b95d33b20bee3c124a8341160977671
-      size: 390
+      md5: 6128da41d5e439c03086b9ee1d116334
+      size: 308
     - path: web/src/styles/tokens.css
       hash: md5
-      md5: 6eeb9f857beb6bf5d7a2ee425fe4d9da
-      size: 1472
+      md5: 51cc72339cd33399c66fdbfc9f9aaed5
+      size: 1464
     - path: web/src/styles/tokens.ts
       hash: md5
-      md5: 1e0f85570562093637062e50d43821b4
-      size: 1663
+      md5: ff92871c11d4b13ff5804d07adaab85f
+      size: 1655

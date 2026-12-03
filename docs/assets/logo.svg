@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vuelta">
-  <path d="M32 8a24 24 0 1 1-22.6 16" fill="none" stroke="#1F4D3A" stroke-width="7" stroke-linecap="round"/>
-  <path d="M3.5 14.5 9.4 24l10.2-4.6" fill="none" stroke="#1F4D3A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="32" r="7" fill="#C8553D"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#00463C" stroke-width="8" stroke-dasharray="132 38" stroke-linecap="round" transform="rotate(-60 32 32)"/>
+  <circle cx="32" cy="32" r="9" fill="#FF6F59"/>
 </svg>

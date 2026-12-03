@@ -7,11 +7,11 @@ export const tokens = {
   },
   "color": {
     "brand": {
-      "primary": "#1F4D3A",
-      "primary-strong": "#143326",
-      "primary-soft": "#DDE9E2",
-      "accent": "#C8553D",
-      "accent-soft": "#F6E1DB"
+      "primary": "#00463C",
+      "primary-strong": "#002F28",
+      "primary-soft": "#E6F5C8",
+      "accent": "#FF6F59",
+      "accent-soft": "#FFE3DD"
     },
     "neutral": {
       "0": "#FFFFFF",
@@ -27,11 +27,11 @@ export const tokens = {
       "ACE": "#D69A1F"
     },
     "fill": {
-      "0": "#F1EEDC",
-      "25": "#C9D9A6",
-      "50": "#7FB08A",
-      "75": "#3E7F78",
-      "100": "#22415E",
+      "0": "#EEF6E2",
+      "25": "#C3E3A6",
+      "50": "#6FBF8E",
+      "75": "#1F8A7A",
+      "100": "#0B4F4A",
       "overflow": "#B3261E"
     },
     "trip": {
@@ -51,7 +51,7 @@ export const tokens = {
   },
   "font": {
     "family": {
-      "heading": "Bricolage Grotesque",
+      "heading": "Inter Tight",
       "body": "Inter",
       "mono": "JetBrains Mono"
     },

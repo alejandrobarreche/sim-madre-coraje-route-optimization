@@ -5,19 +5,19 @@ logo:
   medium: assets/logo.svg
 color:
   palette:
-    primary: '#1F4D3A'
-    primary-strong: '#143326'
-    primary-soft: '#DDE9E2'
-    accent: '#C8553D'
-    accent-soft: '#F6E1DB'
+    primary: '#00463C'
+    primary-strong: '#002F28'
+    primary-soft: '#E6F5C8'
+    accent: '#FF6F59'
+    accent-soft: '#FFE3DD'
     ok: '#2E7D4F'
     warning: '#B7791F'
     danger: '#B3261E'
     info: '#2F6690'
     tex: '#3B5BA9'
     ace: '#D69A1F'
-  primary: '#1F4D3A'
-  secondary: '#C8553D'
+  primary: '#00463C'
+  secondary: '#FF6F59'
   foreground: '#1E1D1A'
   background: '#F7F6F2'
   success: '#2E7D4F'
@@ -26,12 +26,12 @@ color:
   info: '#2F6690'
 typography:
   fonts:
-  - family: Bricolage Grotesque
+  - family: Inter Tight
     source: google
   - family: Inter
     source: google
   - family: JetBrains Mono
     source: google
   base: Inter
-  headings: Bricolage Grotesque
+  headings: Inter Tight
   monospace: JetBrains Mono

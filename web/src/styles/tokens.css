@@ -1,10 +1,10 @@
 /* Generado desde design/tokens.json con `uv run mc tokens`. No editar. */
 :root {
-  --color-brand-primary: #1F4D3A;
-  --color-brand-primary-strong: #143326;
-  --color-brand-primary-soft: #DDE9E2;
-  --color-brand-accent: #C8553D;
-  --color-brand-accent-soft: #F6E1DB;
+  --color-brand-primary: #00463C;
+  --color-brand-primary-strong: #002F28;
+  --color-brand-primary-soft: #E6F5C8;
+  --color-brand-accent: #FF6F59;
+  --color-brand-accent-soft: #FFE3DD;
   --color-neutral-0: #FFFFFF;
   --color-neutral-50: #F7F6F2;
   --color-neutral-100: #EDEBE4;
@@ -14,11 +14,11 @@
   --color-neutral-900: #1E1D1A;
   --color-waste-TEX: #3B5BA9;
   --color-waste-ACE: #D69A1F;
-  --color-fill-0: #F1EEDC;
-  --color-fill-25: #C9D9A6;
-  --color-fill-50: #7FB08A;
-  --color-fill-75: #3E7F78;
-  --color-fill-100: #22415E;
+  --color-fill-0: #EEF6E2;
+  --color-fill-25: #C3E3A6;
+  --color-fill-50: #6FBF8E;
+  --color-fill-75: #1F8A7A;
+  --color-fill-100: #0B4F4A;
   --color-fill-overflow: #B3261E;
   --color-trip-1: #0072B2;
   --color-trip-2: #E69F00;
@@ -30,7 +30,7 @@
   --color-semantic-warning: #B7791F;
   --color-semantic-danger: #B3261E;
   --color-semantic-info: #2F6690;
-  --font-family-heading: Bricolage Grotesque;
+  --font-family-heading: Inter Tight;
   --font-family-body: Inter;
   --font-family-mono: JetBrains Mono;
   --font-size-xs: 0.75rem;
