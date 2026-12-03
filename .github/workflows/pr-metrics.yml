@@ -31,14 +31,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          base=origin/${{ github.base_ref }}
+          metrics=$(uv run dvc metrics diff "$base" --md)
+          params=$(uv run dvc params diff "$base" --md)
           {
             echo "## Métricas frente a \`main\`"
             echo
-            uv run dvc metrics diff origin/${{ github.base_ref }} --md --all || echo "_Sin cambios de métricas._"
+            echo "${metrics:-_Sin cambios de métricas._}"
             echo
             echo "## Parámetros frente a \`main\`"
             echo
-            uv run dvc params diff origin/${{ github.base_ref }} --md || echo "_Sin cambios de parámetros._"
+            echo "${params:-_Sin cambios de parámetros._}"
             echo
             echo "<sub>Generado por pr-metrics.yml. Si los números cambian, el PR debe explicar por qué.</sub>"
           } > comment.md
