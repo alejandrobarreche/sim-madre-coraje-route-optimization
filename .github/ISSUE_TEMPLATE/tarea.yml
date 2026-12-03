@@ -1,6 +1,7 @@
 name: Tarea
 description: Unidad de trabajo de un bloque del enunciado
 labels: ["tipo:tarea", "estado:listo"]
+projects: ["alejandrobarreche/2"]
 body:
   - type: dropdown
     id: bloque

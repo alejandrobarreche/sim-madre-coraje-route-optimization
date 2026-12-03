@@ -1,6 +1,7 @@
 name: Bug
 description: Algo da un resultado incorrecto o falla
 labels: ["tipo:bug"]
+projects: ["alejandrobarreche/2"]
 body:
   - type: textarea
     id: que

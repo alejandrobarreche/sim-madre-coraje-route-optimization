@@ -1,6 +1,7 @@
 name: Verificación humana
 description: Comprobación que debe hacer una persona (no un agente)
 labels: ["verificar:humano"]
+projects: ["alejandrobarreche/2"]
 body:
   - type: input
     id: origen
