@@ -352,13 +352,13 @@ Fuente: [`config/assumptions.yaml`](config/assumptions.yaml). Solo una persona d
 <!-- assumptions:start (generado por `uv run mc docs-sync`, no editar) -->
 | ID | Supuesto | Estado |
 |---|---|---|
-| S-01 | **Distancias de la matriz como verdad de terreno.** Se usan las distancias de matriz_distancias.csv tal cual, sin volver a aplicar el factor 1,35, y se tratan como simétricas. | propuesto |
-| S-02 | **Tiempo de viaje con velocidad constante.** tiempo (min) = distancia (km) / 25 km/h × 60, sin congestión ni variación horaria. | propuesto |
-| S-03 | **Riesgo máximo de desborde aceptado en el escenario 2.** Se recoge un contenedor si P(desborde antes de la siguiente oportunidad) > 10 %. Valor provisional. | propuesto |
-| S-04 | **Solver determinista.** OR-Tools se ejecuta con semilla y límite de tiempo fijos (params.yaml → solver) para que los resultados sean reproducibles entre máquinas. | propuesto |
-| S-05 | **Descarga final incluida en la jornada.** El vehículo debe haber terminado la descarga del último viaje en la base antes de las 15:00. | propuesto |
-| S-06 | **Pesos de visitas desbordadas = capacidad con ruido de báscula.** En visitas «desbordado», kg_recogidos ≈ capacidad × (1 ± ~2 %), con extremos 0,95–1,06. Se tratan como censurados por la derecha en la capacidad, no como observaciones exactas. | propuesto |
-| S-07 | **Ventana de Centro aplicada al fin del vaciado.** El vaciado de un contenedor de Centro debe terminar antes de las 11:00, no solo empezar. | propuesto |
+| S-01 | **Distancias de la matriz como verdad de terreno.** Se usan las distancias de matriz_distancias.csv tal cual, sin volver a aplicar el factor 1,35, y se tratan como simétricas. | descartado |
+| S-02 | **Tiempo de viaje con velocidad constante.** tiempo (min) = distancia (km) / 25 km/h × 60, sin congestión ni variación horaria. | descartado |
+| S-03 | **Riesgo máximo de desborde aceptado en el escenario 2.** Se recoge un contenedor si P(desborde antes de la siguiente oportunidad) > umbral. El umbral es un parámetro de negocio (params.yaml → policy.max_overflow_risk_s2) que se fija comparando el coste del desborde con el coste marginal de la visita. | validado |
+| S-04 | **Solver reproducible por número de soluciones.** OR-Tools para por número de soluciones encontradas (params.yaml → solver.solution_limit), con un límite de tiempo holgado solo como red de seguridad (solver.time_limit_s). | validado |
+| S-05 | **Descarga final incluida en la jornada.** El vehículo debe haber terminado la descarga del último viaje en la base antes de las 15:00. | descartado |
+| S-06 | **Pesos de visitas desbordadas = capacidad con ruido de báscula.** En visitas «desbordado», kg_recogidos ≈ capacidad × (1 ± ~2 %), con extremos 0,95–1,06. Se tratan como censurados por la derecha en la capacidad, no como observaciones exactas. | descartado |
+| S-07 | **Ventana de Centro aplicada a la llegada.** Un contenedor de Centro debe empezar a vaciarse antes de las 11:00; el vaciado puede terminar después (hasta 6 min en textil y 4 min en aceite). | validado |
 <!-- assumptions:end -->
 
 ## 11. Forma de trabajo

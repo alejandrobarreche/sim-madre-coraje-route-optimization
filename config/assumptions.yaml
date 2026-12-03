@@ -1,5 +1,5 @@
 # Registro de supuestos. Solo un humano cambia `estado` a `validado`.
-# Campos: id, titulo, supuesto, justificacion, impacto, fuente, estado (propuesto|validado|descartado), responsable.
+# Campos: id, titulo, supuesto, justificacion, impacto, fuente, estado (propuesto|validado|descartado), responsable; `motivo` si se descarta.
 # El README y el informe se generan a partir de este fichero (`uv run mc docs-sync`).
 
 - id: S-01
@@ -8,7 +8,8 @@
   justificacion: El enunciado indica que el factor ya está incorporado; la matriz es simétrica (comprobado en tests/test_data_facts.py).
   impacto: Afecta a km, tiempos y coste de todas las rutas.
   fuente: "ENUNCIADO#datos-de-la-operacion; README#5-4-matriz-de-distancias"
-  estado: propuesto
+  estado: descartado
+  motivo: No es un supuesto; lo fija el enunciado y lo comprueba tests/test_data_facts.py.
   responsable: ""
 
 - id: S-02
@@ -17,26 +18,27 @@
   justificacion: Es el único dato de velocidad que da el enunciado.
   impacto: Hora de fin de jornada y cumplimiento de la ventana de Centro.
   fuente: "ENUNCIADO#datos-de-la-operacion"
-  estado: propuesto
+  estado: descartado
+  motivo: No es un supuesto; la velocidad media de 25 km/h la fija el enunciado.
   responsable: ""
 
 - id: S-03
   titulo: Riesgo máximo de desborde aceptado en el escenario 2
-  supuesto: "Se recoge un contenedor si P(desborde antes de la siguiente oportunidad) > 10 %. Valor provisional."
-  justificacion: "[VERIFICAR] Pendiente de fijar con el análisis de costes (desborde 30 €/20 € frente al coste marginal de visita)."
-  impacto: Selección de contenedores del escenario 2 y comparación económica.
-  fuente: "ENUNCIADO#restricciones (4)"
-  estado: propuesto
-  responsable: ""
+  supuesto: "Se recoge un contenedor si P(desborde antes de la siguiente oportunidad) > umbral. El umbral es un parámetro de negocio (params.yaml → policy.max_overflow_risk_s2) que se fija comparando el coste del desborde con el coste marginal de la visita."
+  justificacion: "El enunciado pide fijarlo y justificarlo con los costes, y lo propone como parámetro de sensibilidad. Compensa recoger si P × coste de desborde (30 €/20 €) > coste marginal de la visita (desvío en km + tiempo de conductor). Se valida la regla; el valor (10 % provisional) se calcula en el issue #16."
+  impacto: Selección de contenedores del escenario 2, comparación económica y análisis de sensibilidad.
+  fuente: "ENUNCIADO#restricciones (4); ENUNCIADO#que-teneis-que-responder (6)"
+  estado: validado
+  responsable: "alejandrobarreche"
 
 - id: S-04
-  titulo: Solver determinista
-  supuesto: OR-Tools se ejecuta con semilla y límite de tiempo fijos (params.yaml → solver) para que los resultados sean reproducibles entre máquinas.
-  justificacion: Sin esto, cada ejecución daría rutas distintas y los diffs de métricas en los PR serían ruido.
-  impacto: Reproducibilidad; no cambia la factibilidad.
+  titulo: Solver reproducible por número de soluciones
+  supuesto: "OR-Tools para por número de soluciones encontradas (params.yaml → solver.solution_limit), con un límite de tiempo holgado solo como red de seguridad (solver.time_limit_s)."
+  justificacion: "Con un límite de tiempo, un ordenador más rápido explora más soluciones y puede acabar en otra ruta; contar soluciones da el mismo resultado en cualquier máquina. El routing de OR-Tools no tiene semilla aleatoria. Si salta el límite de tiempo, el resultado deja de ser reproducible y debe avisarse."
+  impacto: Reproducibilidad de rutas y de los diffs de métricas en los PR; no cambia la factibilidad.
   fuente: decisión del equipo
-  estado: propuesto
-  responsable: ""
+  estado: validado
+  responsable: "alejandrobarreche"
 
 - id: S-05
   titulo: Descarga final incluida en la jornada
@@ -44,7 +46,8 @@
   justificacion: "El enunciado dice «de vuelta, descargado, antes de las 15:00»."
   impacto: Restricción de jornada del VRP.
   fuente: "ENUNCIADO#restricciones (2)"
-  estado: propuesto
+  estado: descartado
+  motivo: No es un supuesto; el enunciado lo dice literalmente.
   responsable: ""
 
 - id: S-06
@@ -53,14 +56,15 @@
   justificacion: "El enunciado dice que se anota la capacidad; los datos muestran media 1,000 y desviación 0,020 del ratio kg/capacidad (tests/test_data_facts.py)."
   impacto: Modelo de estimación del escenario 2 (verosimilitud censurada).
   fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico); análisis de data/raw"
-  estado: propuesto
+  estado: descartado
+  motivo: No es un supuesto; la censura la fija el enunciado y el ruido de ±2 % es un hecho de los datos comprobado en tests/test_data_facts.py.
   responsable: ""
 
 - id: S-07
-  titulo: Ventana de Centro aplicada al fin del vaciado
-  supuesto: El vaciado de un contenedor de Centro debe terminar antes de las 11:00, no solo empezar.
-  justificacion: "«acceso de carga y descarga solo de 08:00 a 11:00»: el vehículo no puede estar operando en la zona después."
-  impacto: Restricción de ventana del VRP y del validador.
+  titulo: Ventana de Centro aplicada a la llegada
+  supuesto: "Un contenedor de Centro debe empezar a vaciarse antes de las 11:00; el vaciado puede terminar después (hasta 6 min en textil y 4 min en aceite)."
+  justificacion: "«acceso de carga y descarga solo de 08:00 a 11:00»: se interpreta como hora de entrada, igual que la ventana horaria clásica del VRPTW. Un vehículo que ya está cargando no se marcha a mitad de vaciado."
+  impacto: Restricción de ventana del VRP y del validador; hasta 6 min de operación en Centro pasadas las 11:00.
   fuente: "ENUNCIADO#restricciones (3)"
-  estado: propuesto
-  responsable: ""
+  estado: validado
+  responsable: "alejandrobarreche"

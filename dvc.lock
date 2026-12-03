@@ -79,8 +79,8 @@ stages:
       nfiles: 4
     - path: params.yaml
       hash: md5
-      md5: 5ea3b1b9ed3ea6efc3808f3107e48768
-      size: 3639
+      md5: 2f2e3ab63c0930bc74771f90c31dc8a8
+      size: 3708
     - path: src/madre_coraje/pipeline.py
       hash: md5
       md5: b4dfaa3c36981cf7a4d0ac98c4ddd9b2
@@ -88,7 +88,7 @@ stages:
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: 56c2f2717abe775f4601447c21f5809c
+      md5: 8b03b98cc7f87c37e420394f4fffb98b
       size: 388
   tokens:
     cmd: uv run mc tokens
