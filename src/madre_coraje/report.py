@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from functools import cache
 from typing import Any
@@ -74,18 +75,21 @@ def swatches(*prefix: str) -> str:
 
 
 def project_status() -> str:
+    repo = os.environ.get("GITHUB_REPOSITORY", "{owner}/{repo}")
     try:
         raw = subprocess.run(
-            ["gh", "api", "repos/{owner}/{repo}/milestones?state=all&per_page=50"],
+            ["gh", "api", f"repos/{repo}/milestones?state=all&per_page=50"],
             capture_output=True,
             text=True,
             check=True,
             timeout=20,
+            env=os.environ | {"NO_COLOR": "1", "CLICOLOR_FORCE": "0", "GH_FORCE_TTY": ""},
         ).stdout
-    except (OSError, subprocess.SubprocessError):
+        milestones = json.loads(raw)
+    except (OSError, subprocess.SubprocessError, ValueError):
         return "_Estado no disponible: requiere `gh` autenticado y el repo en GitHub._"
     rows = ["| Milestone | Progreso | Abiertas | Cerradas |", "|---|---|---|---|"]
-    for ms in sorted(json.loads(raw), key=lambda x: x["title"]):
+    for ms in sorted(milestones, key=lambda x: x["title"]):
         total = ms["open_issues"] + ms["closed_issues"]
         done = ms["closed_issues"] / total if total else 0
         bar = "█" * round(done * 10) + "░" * (10 - round(done * 10))
