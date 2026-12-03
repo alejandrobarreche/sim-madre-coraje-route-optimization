@@ -1,0 +1,29 @@
+{
+  "owner": "alejandrobarreche",
+  "number": 2,
+  "id": "PVT_kwHOCLTsVs4BueA8",
+  "url": "https://github.com/users/alejandrobarreche/projects/2",
+  "fields": {
+    "Status": {
+      "id": "PVTSSF_lAHOCLTsVs4BueA8zhsiYQo",
+      "options": { "Todo": "f75ad846", "In Progress": "47fc9ee4", "Done": "98236657" }
+    },
+    "Bloque": {
+      "id": "PVTSSF_lAHOCLTsVs4BueA8zhsiYcw",
+      "options": {
+        "M0 Fundaciones": "c6db9207",
+        "M1 Diagnóstico": "8ed24814",
+        "M2 Escenario 1": "d77a7781",
+        "M3 Escenario 2": "e4a18b01",
+        "M4 Economía": "5394422a",
+        "M5 Sensibilidad": "1586d786",
+        "M6 Producto": "0f390a75",
+        "M7 Exposición": "1e332d12"
+      }
+    },
+    "Verificación": {
+      "id": "PVTSSF_lAHOCLTsVs4BueA8zhsiYf0",
+      "options": { "Pendiente": "672ec4bd", "Verificado": "ddd76af0", "No aplica": "06f9f744" }
+    }
+  }
+}
