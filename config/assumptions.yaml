@@ -95,3 +95,12 @@
   fuente: "ENUNCIADO#datos-de-la-operacion (conductor 21 €/hora)"
   estado: propuesto
   responsable: ""
+
+- id: S-13
+  titulo: Rutas fijas reconstruidas como el VRP óptimo de cada día
+  supuesto: "El histórico dice qué contenedores se visitaron cada día pero no en qué orden. Cada día de ruta de 2025 se reconstruye resolviendo el mismo VRP multiviaje (capacidad, jornada, descarga y ventana de Centro) con los contenedores visitados ese día como obligatorios y sus kg (con imputación S-08) como carga. Los km y las horas resultantes son una cota inferior de los reales."
+  justificacion: "Es la única reconstrucción que no inventa un orden y usa las mismas reglas que las rutas dinámicas, así la comparación es justa: si el escenario dinámico ahorra, no es porque el conductor actual conduzca peor. Algunos días los kg superan la carga útil (hasta 2.120 kg en textil), así que la reconstrucción incluye los viajes de vuelta a descargar."
+  impacto: "km aproximados de las rutas fijas y coste por kg recogido del diagnóstico (#5); base de la comparación económica (#18)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (1)"
+  estado: propuesto
+  responsable: ""

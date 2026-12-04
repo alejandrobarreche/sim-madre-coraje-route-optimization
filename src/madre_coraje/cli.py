@@ -43,6 +43,12 @@ def diagnosis() -> None:
     typer.echo(pipeline.stage_diagnosis())
 
 
+@app.command("fixed-routes")
+def fixed_routes() -> None:
+    """Reconstruye las rutas fijas del año de diagnóstico: km, horas y coste por kg (S-13)."""
+    typer.echo(pipeline.stage_fixed_routes())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

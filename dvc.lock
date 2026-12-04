@@ -57,8 +57,8 @@ stages:
       nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 2d440f80e08ba5717563c03765aa245a
-      size: 7193
+      md5: 4ec08aafdb852c6cdc1d9bd3b293a6f9
+      size: 8242
     params:
       params.yaml:
         operations.depot_id:
@@ -85,15 +85,19 @@ stages:
       hash: md5
       md5: 603e9674f7f9a8f94d034602e9c922eb
       size: 1548
+    - path: results/fixed_routes.json
+      hash: md5
+      md5: 1eaec5d7490c40fde059fa893b514349
+      size: 730
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 2d440f80e08ba5717563c03765aa245a
-      size: 7193
+      md5: 4ec08aafdb852c6cdc1d9bd3b293a6f9
+      size: 8242
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: 138b023c2c35af1c3e2acee385e63547
-      size: 2072
+      md5: 117057685b58beb6b0edf3c57a96535b
+      size: 2881
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -153,8 +157,8 @@ stages:
       nfiles: 2
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 2d440f80e08ba5717563c03765aa245a
-      size: 7193
+      md5: 4ec08aafdb852c6cdc1d9bd3b293a6f9
+      size: 8242
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -175,3 +179,129 @@ stages:
       hash: md5
       md5: d7975550f08fe3fcb2c3deccf134220e
       size: 22121
+  fixed_routes:
+    cmd: uv run mc fixed-routes
+    deps:
+    - path: data/raw/contenedores.csv
+      hash: md5
+      md5: 9b54f962d9d74d0da77a7413c0928e13
+      size: 6677
+    - path: data/raw/historico_recogidas.csv
+      hash: md5
+      md5: 9ec9529b46b82f206b54f985fca90012
+      size: 143005
+    - path: data/raw/matriz_distancias.csv
+      hash: md5
+      md5: 4ca726487785bb98549e57bdc23baa48
+      size: 50035
+    - path: src/madre_coraje/diagnosis/fixed_policy.py
+      hash: md5
+      md5: 195c22afe2be21a2096a86ed4ac6b005
+      size: 2177
+    - path: src/madre_coraje/economics/fixed_routes.py
+      hash: md5
+      md5: d65e15368d4d099a667bc5de074a8cf7
+      size: 3971
+    - path: src/madre_coraje/exports
+      hash: md5
+      md5: 8b66489eeb7c9d35b8523527a9833904.dir
+      size: 2004
+      nfiles: 2
+    - path: src/madre_coraje/routing
+      hash: md5
+      md5: bc5ee0f1999f56f1a8534f32b9dfb63d.dir
+      size: 17019
+      nfiles: 6
+    params:
+      params.yaml:
+        operations:
+          speed_kmh:
+            value: 25
+            source: ENUNCIADO#datos-de-la-operacion
+          driver_cost_eur_per_hour:
+            value: 21
+            source: ENUNCIADO#datos-de-la-operacion
+          shift_start:
+            value: 08:00
+            source: ENUNCIADO#restricciones (2)
+          shift_end:
+            value: 15:00
+            source: ENUNCIADO#restricciones (2)
+          restricted_window_start:
+            value: 08:00
+            source: ENUNCIADO#restricciones (3)
+          restricted_window_end:
+            value: 11:00
+            source: ENUNCIADO#restricciones (3)
+          vehicles_per_waste:
+            value: 1
+            source: ENUNCIADO#restricciones (2)
+          depot_id:
+            value: BASE
+            source: README#5-1-inventario-de-contenedores
+        solver:
+          solution_limit:
+            value: 1000
+            source: assumption:S-04
+            status: propuesto
+          time_limit_s:
+            value: 120
+            source: assumption:S-04
+            status: propuesto
+        validation_split.diagnosis_year:
+          value: 2025
+          source: ENUNCIADO#que-teneis-que-responder-y-exponer (1)
+        waste:
+          TEX:
+            container_capacity_kg:
+              value: 220
+              source: ENUNCIADO#datos-de-la-operacion
+            vehicle_capacity_kg:
+              value: 1400
+              source: ENUNCIADO#datos-de-la-operacion
+            cost_per_km_eur:
+              value: 0.42
+              source: ENUNCIADO#datos-de-la-operacion
+            service_time_min:
+              value: 6
+              source: ENUNCIADO#datos-de-la-operacion
+            unload_time_min:
+              value: 20
+              source: ENUNCIADO#datos-de-la-operacion
+            overflow_cost_eur:
+              value: 30
+              source: ENUNCIADO#datos-de-la-operacion
+            fixed_policy_period_days:
+              value: 14
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+          ACE:
+            container_capacity_kg:
+              value: 130
+              source: ENUNCIADO#datos-de-la-operacion
+            vehicle_capacity_kg:
+              value: 600
+              source: ENUNCIADO#datos-de-la-operacion
+            cost_per_km_eur:
+              value: 0.26
+              source: ENUNCIADO#datos-de-la-operacion
+            service_time_min:
+              value: 4
+              source: ENUNCIADO#datos-de-la-operacion
+            unload_time_min:
+              value: 15
+              source: ENUNCIADO#datos-de-la-operacion
+            overflow_cost_eur:
+              value: 20
+              source: ENUNCIADO#datos-de-la-operacion
+            fixed_policy_period_days:
+              value: 28
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+    outs:
+    - path: results/exports/rutas_fijas_2025.xlsx
+      hash: md5
+      md5: 5cda70dfa88c122f4423d0f7d1b55b12
+      size: 18998
+    - path: results/fixed_routes.json
+      hash: md5
+      md5: 1eaec5d7490c40fde059fa893b514349
+      size: 730

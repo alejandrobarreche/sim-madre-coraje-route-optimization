@@ -1,0 +1,31 @@
+{
+  "year": 2025,
+  "ACE": {
+    "route_days": 51,
+    "km": 1116.3,
+    "km_per_day": 21.89,
+    "hours": 88.9,
+    "days_with_two_or_more_trips": 24,
+    "route_cost_eur": 290.25,
+    "driver_cost_eur": 1867.64,
+    "cost_eur": 2157.81,
+    "kg": 30714.8,
+    "cost_per_kg_eur": 0.0703,
+    "overflow_cost_eur": 1360.0,
+    "cost_per_kg_with_overflows_eur": 0.1145
+  },
+  "TEX": {
+    "route_days": 147,
+    "km": 3085.5,
+    "km_per_day": 20.99,
+    "hours": 327.9,
+    "days_with_two_or_more_trips": 48,
+    "route_cost_eur": 1295.73,
+    "driver_cost_eur": 6886.27,
+    "cost_eur": 8182.2,
+    "kg": 192092.0,
+    "cost_per_kg_eur": 0.0426,
+    "overflow_cost_eur": 8220.0,
+    "cost_per_kg_with_overflows_eur": 0.0854
+  }
+}
