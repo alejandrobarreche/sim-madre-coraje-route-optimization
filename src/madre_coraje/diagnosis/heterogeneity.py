@@ -15,6 +15,7 @@ SLOW = "slow"
 SLOW_FACTOR = 2.0
 # Contracción débil del log-ritmo hacia la media del residuo: solo pesa si casi todo está censurado (S-09).
 PRIOR_SD_LOG_RATE = 1.0
+MAX_GRADIENT = 1e-5
 
 
 def censored_log_rates(visits: pd.DataFrame) -> pd.Series:
@@ -35,18 +36,40 @@ def censored_log_rates(visits: pd.DataFrame) -> pd.Series:
     i_cen = visits["id"].map(pos).to_numpy()[overflow]
     prior_mean = float(y.mean())
 
-    def neg_log_lik(theta: np.ndarray) -> float:
+    n = len(ids)
+
+    def neg_log_lik(theta: np.ndarray) -> tuple[float, np.ndarray]:
+        # gradiente analítico y tolerancias estrictas: el óptimo sale igual en cualquier máquina (CI)
         log_rate, log_s = theta[:-1], theta[-1]
         s = np.exp(log_s)
-        ll_obs = stats.norm.logpdf((y - log_rate[i_obs]) / s) - log_s
-        ll_cen = stats.norm.logsf((z - log_rate[i_cen]) / s)
-        prior = 0.5 * ((log_rate - prior_mean) / PRIOR_SD_LOG_RATE) ** 2
-        return float(-ll_obs.sum() - ll_cen.sum() + prior.sum())
+        r = (y - log_rate[i_obs]) / s
+        c = (z - log_rate[i_cen]) / s
+        log_sf = stats.norm.logsf(c)
+        mills = np.exp(stats.norm.logpdf(c) - log_sf)
+        value = -(stats.norm.logpdf(r) - log_s).sum() - log_sf.sum()
+        value += 0.5 * (((log_rate - prior_mean) / PRIOR_SD_LOG_RATE) ** 2).sum()
+        grad = np.empty(n + 1)
+        grad[:n] = (
+            -np.bincount(i_obs, weights=r / s, minlength=n)
+            - np.bincount(i_cen, weights=mills / s, minlength=n)
+            + (log_rate - prior_mean) / PRIOR_SD_LOG_RATE**2
+        )
+        grad[n] = -(r**2 - 1).sum() - (mills * c).sum()
+        return float(value), grad
 
-    start = np.append(np.full(len(ids), prior_mean), np.log(y.std()))
-    result = optimize.minimize(neg_log_lik, start, method="L-BFGS-B")
-    if not result.success:
-        raise RuntimeError(f"Tobit del diagnóstico no converge: {result.message}")
+    start = np.append(np.full(n, prior_mean), np.log(y.std()))
+    result = optimize.minimize(
+        neg_log_lik,
+        start,
+        jac=True,
+        method="L-BFGS-B",
+        options={"maxiter": 5000, "ftol": 1e-14, "gtol": 1e-9},
+    )
+    # con tolerancias tan estrictas L-BFGS-B puede acabar en «ABNORMAL» por precisión: se acepta el punto
+    # si el gradiente es prácticamente nulo, que es lo que importa para que sea el óptimo
+    worst = float(np.abs(neg_log_lik(result.x)[1]).max())
+    if worst > MAX_GRADIENT:
+        raise RuntimeError(f"Tobit del diagnóstico no converge (|grad| = {worst:.1e}): {result.message}")
     # media de una lognormal: exp(μ + s²/2); comparable con el cociente kg/días de los no censurados
     log_mean_rate = result.x[:-1] + np.exp(result.x[-1]) ** 2 / 2
     return pd.Series(log_mean_rate, index=pd.Index(ids, name="id"), name="log_rate")
