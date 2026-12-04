@@ -57,8 +57,8 @@ stages:
       nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 0cbb3d812cbf9b728009a84f5dd2b897
-      size: 6286
+      md5: 2d440f80e08ba5717563c03765aa245a
+      size: 7193
     params:
       params.yaml:
         operations.depot_id:
@@ -83,17 +83,17 @@ stages:
       size: 3708
     - path: results/diagnosis.json
       hash: md5
-      md5: bf751d11ec1851955f2990bb91b9a94c
-      size: 738
+      md5: 603e9674f7f9a8f94d034602e9c922eb
+      size: 1548
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 0cbb3d812cbf9b728009a84f5dd2b897
-      size: 6286
+      md5: 2d440f80e08ba5717563c03765aa245a
+      size: 7193
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: 466399cb53caef16c9cd319abd710f21
-      size: 1202
+      md5: 138b023c2c35af1c3e2acee385e63547
+      size: 2072
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -143,9 +143,9 @@ stages:
       size: 143005
     - path: src/madre_coraje/diagnosis
       hash: md5
-      md5: 8442106766009624e6c5fad3133b2f83.dir
-      size: 2177
-      nfiles: 2
+      md5: c4c77004c3d62fd19f4026f2bc369aa5.dir
+      size: 7231
+      nfiles: 3
     - path: src/madre_coraje/exports
       hash: md5
       md5: 8b66489eeb7c9d35b8523527a9833904.dir
@@ -153,19 +153,25 @@ stages:
       nfiles: 2
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 0cbb3d812cbf9b728009a84f5dd2b897
-      size: 6286
+      md5: 2d440f80e08ba5717563c03765aa245a
+      size: 7193
     params:
       params.yaml:
         validation_split.diagnosis_year:
           value: 2025
           source: ENUNCIADO#que-teneis-que-responder-y-exponer (1)
+        waste.ACE.fixed_policy_period_days:
+          value: 28
+          source: ENUNCIADO#el-problema-la-recogida-en-jerez
+        waste.TEX.fixed_policy_period_days:
+          value: 14
+          source: ENUNCIADO#el-problema-la-recogida-en-jerez
     outs:
     - path: results/diagnosis.json
       hash: md5
-      md5: bf751d11ec1851955f2990bb91b9a94c
-      size: 738
+      md5: 603e9674f7f9a8f94d034602e9c922eb
+      size: 1548
     - path: results/exports/diagnostico_2025.xlsx
       hash: md5
-      md5: 56b53f5116e593af0005d832a5745e0b
-      size: 12666
+      md5: d7975550f08fe3fcb2c3deccf134220e
+      size: 22121

@@ -47,6 +47,8 @@ stages:
       - src/madre_coraje/pipeline.py
     params:
       - validation_split.diagnosis_year
+      - waste.TEX.fixed_policy_period_days
+      - waste.ACE.fixed_policy_period_days
     outs:
       - results/diagnosis.json:
           cache: false

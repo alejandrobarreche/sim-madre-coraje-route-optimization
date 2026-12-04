@@ -10,6 +10,7 @@ import yaml
 
 from madre_coraje.contracts import CONTRACTS, ContainerState, Network
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
+from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot
@@ -39,6 +40,14 @@ DIAGNOSIS_LABELS = {
     "mean_fill_at_visit": "Llenado medio en la visita",
     "near_empty_rate": "% casi vacío",
     "overflow_rate": "% desbordes",
+    "kg": "kg (con imputación)",
+    "days": "Días entre visitas (suma)",
+    "capacity_kg": "Capacidad (kg)",
+    "kg_per_day_naive": "kg/día sin corregir censura",
+    "kg_per_day": "kg/día (Tobit, S-09)",
+    "days_to_fill": "Días hasta llenarse",
+    "period_days": "Periodo fijo (días)",
+    "group": "Grupo",
 }
 
 
@@ -122,19 +131,30 @@ def _records(table: pd.DataFrame) -> dict[str, dict[str, float | int]]:
     }
 
 
+def fixed_periods() -> dict[str, int]:
+    return {waste: wp.fixed_policy_period_days for waste, wp in load_params().waste.items()}
+
+
+def diagnosis_fill_rates() -> pd.DataFrame:
+    year = load_params().validation_split.diagnosis_year
+    return fill_rates(load_history(), load_containers(), year, fixed_periods())
+
+
 def stage_diagnosis() -> Path:
     year = load_params().validation_split.diagnosis_year
     history, containers = load_history(), load_containers()
     by_waste = diagnosis_by_waste(history, containers, year)
     by_container = diagnosis_by_container(history, containers, year)
+    rates = fill_rates(history, containers, year, fixed_periods())
     write_workbook(
         RESULTS / "exports" / f"diagnostico_{year}.xlsx",
         {
             "Resumen": by_waste.reset_index().rename(columns=DIAGNOSIS_LABELS),
             "Por contenedor": by_container.reset_index().rename(columns=DIAGNOSIS_LABELS),
+            "Ritmo de llenado": rates.rename(columns=DIAGNOSIS_LABELS),
         },
     )
-    payload = {"year": year, "by_waste": _records(by_waste)}
+    payload = {"year": year, "by_waste": _records(by_waste), "heterogeneity": heterogeneity_summary(rates)}
     return write_json(STAGE_RESULTS["diagnosis"], payload)
 
 
