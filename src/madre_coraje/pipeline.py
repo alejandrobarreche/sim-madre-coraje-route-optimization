@@ -162,7 +162,7 @@ def stage_diagnosis() -> Path:
         {
             "Resumen": by_waste.reset_index().rename(columns=DIAGNOSIS_LABELS),
             "Por contenedor": by_container.reset_index().rename(columns=DIAGNOSIS_LABELS),
-            "Ritmo de llenado": rates.rename(columns=DIAGNOSIS_LABELS),
+            "Ritmo de llenado": rates.round(3).rename(columns=DIAGNOSIS_LABELS),
         },
     )
     payload = {"year": year, "by_waste": _records(by_waste), "heterogeneity": heterogeneity_summary(rates)}

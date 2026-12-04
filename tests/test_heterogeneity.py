@@ -70,3 +70,11 @@ def test_slow_containers_explain_the_near_empty_visits(rates: pd.DataFrame) -> N
         assert summary[waste]["kg_per_day_ratio"] > 3
         near_empty = rates[(rates["tipo"] == waste) & (rates["near_empty_visits"] > 0)]
         assert (near_empty["group"] == SLOW).mean() >= 0.9
+
+
+def test_tobit_converges_to_a_stationary_point_with_tight_tolerance() -> None:
+    """El gradiente analítico lleva al mismo óptimo en cualquier máquina (comprobación del CI)."""
+    visits = _synthetic_visits({"a": 6.0, "b": 18.0, "c": 30.0})
+    first = censored_log_rates(visits)
+    second = censored_log_rates(visits.sample(frac=1.0, random_state=1))
+    assert np.allclose(first.sort_index(), second.sort_index(), atol=1e-7)

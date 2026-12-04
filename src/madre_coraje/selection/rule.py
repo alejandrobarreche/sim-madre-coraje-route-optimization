@@ -72,4 +72,5 @@ def sensor_selection(model: SensorFillModel, params: Params, waste: Waste) -> pd
         index=states.index,
     )
     out["candidate"] = out["mandatory"] | (out["overflow_prob"] >= policy.min_candidate_risk)
-    return out.sort_values("overflow_prob", ascending=False)
+    # orden estable (empates en p = 1 por id) para que el JSON sea igual en cualquier máquina
+    return out.sort_index().sort_values("overflow_prob", ascending=False, kind="stable")
