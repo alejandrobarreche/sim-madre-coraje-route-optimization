@@ -68,3 +68,12 @@
   fuente: "ENUNCIADO#restricciones (3)"
   estado: validado
   responsable: "alejandrobarreche"
+
+- id: S-10
+  titulo: Ritmo de llenado a partir de los sensores
+  supuesto: "El error de ±4 puntos del sensor se toma como un intervalo del 95 % (σ = 4/2 = 2 puntos). Un vaciado es una caída de más de 5 σ de la diferencia de dos lecturas (5·√2·2 ≈ 14 puntos) respecto a la última lectura válida. El ritmo de cada contenedor es la pendiente común de sus tramos entre vaciados (regresión con un intercepto por tramo), ponderando cada lectura con una vida media de 21 días para seguir la estación actual. Las lecturas al 100 % están saturadas y no entran en la pendiente. El efecto del día de la semana se estima por residuo con los incrementos diarios de todos los contenedores."
+  justificacion: "El enunciado da la precisión (±4 puntos) sin decir si es un máximo o un intervalo; el 95 % es la convención habitual en fichas técnicas. Con 5 σ, el ruido no genera vaciados falsos (un falso positivo cada ~3,5 millones de pares). La vida media de 21 días cubre tres semanas de lecturas, suficiente para promediar el efecto del fin de semana y seguir el cambio de armario de otoño. Una lectura saturada solo dice que el contenedor está lleno, no cuánto."
+  impacto: "Ritmo, nivel actual e incertidumbre de cada contenedor en el escenario 1 (#7) y, con ellos, el riesgo de desborde y la selección del 23-nov (#8)."
+  fuente: "ENUNCIADO#datos-de-la-operacion (precisión del sensor); análisis de data/raw"
+  estado: propuesto
+  responsable: ""

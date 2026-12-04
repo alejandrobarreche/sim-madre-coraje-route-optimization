@@ -52,6 +52,11 @@ sensors:
   missing_reading_rate: { value: 0.02, source: "ENUNCIADO#datos-de-la-operacion" }
 
 # Decisiones del equipo (no vienen del enunciado). Cada una enlaza a su supuesto en config/assumptions.yaml.
+sensor_model:
+  noise_coverage_sigmas: { value: 2, unit: "σ que cubre ±accuracy", source: "assumption:S-10", status: "propuesto" }
+  drop_threshold_sigmas: { value: 5, unit: "σ de la diferencia de dos lecturas", source: "assumption:S-10", status: "propuesto" }
+  rate_half_life_days: { value: 21, unit: "días", source: "assumption:S-10", status: "propuesto" }
+
 policy:
   max_overflow_risk_s2: { value: 0.10, source: "assumption:S-03", status: "propuesto (valor final en #16)" }
 

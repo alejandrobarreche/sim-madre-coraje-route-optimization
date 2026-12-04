@@ -77,6 +77,12 @@ class Sensors(_Frozen):
     missing_reading_rate: float
 
 
+class SensorModel(_Frozen):
+    noise_coverage_sigmas: float
+    drop_threshold_sigmas: float
+    rate_half_life_days: float
+
+
 class Policy(_Frozen):
     max_overflow_risk_s2: float
 
@@ -92,6 +98,7 @@ class Params(_Frozen):
     waste: dict[Waste, WasteParams]
     operations: Operations
     sensors: Sensors
+    sensor_model: SensorModel
     policy: Policy
     solver: Solver
 
