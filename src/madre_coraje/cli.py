@@ -49,6 +49,12 @@ def plan_s1() -> None:
     typer.echo(pipeline.stage_plan_s1())
 
 
+@app.command("benchmark")
+def benchmark() -> None:
+    """OR-Tools frente a MILP exacto (HiGHS) por tamaño de instancia. Fuera de dvc: mide tiempos (S-14)."""
+    typer.echo(pipeline.run_solver_benchmark())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

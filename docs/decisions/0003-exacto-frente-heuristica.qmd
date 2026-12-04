@@ -1,0 +1,35 @@
+---
+title: "ADR-0003 · OR-Tools en producción, MILP exacto como referencia"
+date: 2026-12-04
+description: "La heurística da el óptimo cuando se puede comprobar, nunca es peor que el MILP y escala a la red real"
+---
+
+**Estado:** propuesta (S-14).
+
+```{python}
+#| echo: false
+from madre_coraje.report import m, pct
+```
+
+## Contexto
+
+El enunciado pide decidir si el problema de rutas se resuelve de forma exacta o con una heurística, y por qué. Un día del caso tiene entre 7 y 15 contenedores candidatos por residuo. La red real de Madre Coraje tiene 1.512 contenedores y 20 naves.
+
+## Decisión
+
+- **Producción: OR-Tools** (búsqueda local guiada, parada por número de soluciones para que sea reproducible, S-04).
+- **Referencia: MILP con HiGHS**, la misma formulación del informe, para certificar la calidad de la heurística en instancias pequeñas.
+
+## Evidencia
+
+- **Instancias cerradas por el MILP:** `{python} m("solver_benchmark", "summary", "milp_optimal")` de `{python} m("solver_benchmark", "summary", "instances")`. En las `{python} m("solver_benchmark", "summary", "ortools_matches_optimum")` OR-Tools encontró el mismo óptimo (gap máximo `{python} pct("solver_benchmark", "summary", "max_gap_when_optimal", digits=2)`).
+- **Instancias que el MILP no cierra en 60 s:** `{python} m("solver_benchmark", "summary", "milp_timeouts")`, entre ellas la ruta real de textil del 23-nov. En `{python} m("solver_benchmark", "summary", "ortools_not_worse_on_timeouts")` OR-Tools igualó o mejoró la mejor solución del MILP. Su gap frente a la cota inferior (hasta un `{python} pct("solver_benchmark", "summary", "max_bound_gap_on_timeouts", digits=0)`) refleja lo floja que es la relajación con big-M, no una pérdida real.
+- **Tiempo:** OR-Tools tardó como mucho `{python} m("solver_benchmark", "summary", "max_ortools_s", digits=1)` s. El del MILP es impredecible: cerró un caso de `{python} m("solver_benchmark", "summary", "largest_milp_solved")` contenedores en menos de un segundo y no cerró otros de `{python} m("solver_benchmark", "summary", "smallest_milp_timeout")`.
+
+La tabla completa está en el informe (@tbl-benchmark).
+
+## Consecuencias
+
+- Para el día a día de Jerez, OR-Tools da en menos de un segundo una ruta que el MILP no mejora.
+- El tiempo del MILP depende de la estructura de cada instancia (viajes, ventana de Centro) y crece muy rápido: no sirve para una nave con 75 contenedores ni para varias naves.
+- Si se cambia la formulación, el banco de pruebas (`uv run mc benchmark`) vuelve a medir el gap.

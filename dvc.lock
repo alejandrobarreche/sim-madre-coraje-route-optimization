@@ -21,7 +21,7 @@ stages:
     outs:
     - path: data/processed/madre_coraje.duckdb
       hash: md5
-      md5: 752b5b4c9e1693902c31e7b475b94b52
+      md5: 8f4a4a68c74053844c9914f3ff9825c3
       size: 1323008
   contracts:
     cmd: uv run mc contracts && pnpm -C web -s contracts
@@ -57,8 +57,8 @@ stages:
       nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 355c512a06ea19dfa35111e01cbccff2
-      size: 8935
+      md5: 88cc216a97eb99b4f0644872cad9c017
+      size: 11545
     params:
       params.yaml:
         operations.depot_id:
@@ -79,8 +79,8 @@ stages:
       nfiles: 4
     - path: params.yaml
       hash: md5
-      md5: 83a34dcfba0e8bcd5260465c16fe12e1
-      size: 4247
+      md5: 5c7ea4b79d0f1dd2bda51b1319ffb5c9
+      size: 4470
     - path: results/diagnosis.json
       hash: md5
       md5: 603e9674f7f9a8f94d034602e9c922eb
@@ -89,15 +89,19 @@ stages:
       hash: md5
       md5: 30586366e4e65a617afddd8862c38560
       size: 1418
+    - path: results/solver_benchmark.json
+      hash: md5
+      md5: 762b6bb247bbd3434425252397e85bd4
+      size: 3212
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 355c512a06ea19dfa35111e01cbccff2
-      size: 8935
+      md5: 88cc216a97eb99b4f0644872cad9c017
+      size: 11545
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: e4007d4022e2c570ae9c783f95ec5078
-      size: 3652
+      md5: fefa18f5f61b3627e67f2b2a02193854
+      size: 7161
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -157,8 +161,8 @@ stages:
       nfiles: 2
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 355c512a06ea19dfa35111e01cbccff2
-      size: 8935
+      md5: 88cc216a97eb99b4f0644872cad9c017
+      size: 11545
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -196,17 +200,17 @@ stages:
       size: 50035
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 355c512a06ea19dfa35111e01cbccff2
-      size: 8935
+      md5: 88cc216a97eb99b4f0644872cad9c017
+      size: 11545
     - path: src/madre_coraje/planning.py
       hash: md5
       md5: f98f3b33432f2b1b24c9c68be3858dbc
       size: 5019
     - path: src/madre_coraje/routing
       hash: md5
-      md5: bc5ee0f1999f56f1a8534f32b9dfb63d.dir
-      size: 17019
-      nfiles: 6
+      md5: 0222e5fe4cf1df3f67ed5a71716eda4c.dir
+      size: 26425
+      nfiles: 8
     - path: src/madre_coraje/selection
       hash: md5
       md5: 37a9dc58b5a5a89158383f2942c3ddac.dir
@@ -315,6 +319,20 @@ stages:
             value: 120
             source: assumption:S-04
             status: propuesto
+          milp_time_limit_s:
+            value: 60
+            unit: s por instancia
+            source: assumption:S-14
+            status: propuesto
+          benchmark_sizes:
+            value:
+            - 6
+            - 9
+            - 12
+            - 15
+            unit: contenedores
+            source: assumption:S-14
+            status: propuesto
         waste:
           TEX:
             container_capacity_kg:
@@ -367,17 +385,17 @@ stages:
       size: 1418
     - path: results/plans/S1_ACE.json
       hash: md5
-      md5: c870546c75e408f7e9ad828d35fe6282
+      md5: 4fe24d500da1564cbbcc00cd99b3de85
       size: 2049
     - path: results/plans/S1_TEX.json
       hash: md5
-      md5: d022d47fa4266ffa45cac323d0bd343f
+      md5: 06b80da030df2202546c1fb536b31f07
       size: 2756
     - path: results/scenarios/S1_ACE.json
       hash: md5
-      md5: 1ba3c2948e2a1f0cf2f73eae71bbac0e
+      md5: 5774c398b8ccdff9ac15a08b45ce6be6
       size: 15605
     - path: results/scenarios/S1_TEX.json
       hash: md5
-      md5: 0c955d0fa0f881907639cd23c3650123
+      md5: 15c94f6d8bc11c7f2b853a0bec77d7dc
       size: 29767

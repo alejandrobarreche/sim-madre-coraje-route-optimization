@@ -113,3 +113,12 @@
   fuente: "ENUNCIADO#restricciones (4) y (5); ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)"
   estado: propuesto
   responsable: ""
+
+- id: S-14
+  titulo: Banco de pruebas exacto frente a heurística
+  supuesto: "El MILP de las ecs. eq-obj a eq-sym se resuelve con HiGHS (un hilo, 60 s por instancia) en las instancias reales del 23-nov y en dos instancias al azar de textil de 6, 9, 12 y 15 contenedores (semilla fija). Se da como máximo un viaje más de los que exige la carga obligatoria. Si el MILP no termina, el gap de OR-Tools se mide frente a su cota inferior, que es una cota superior del gap real. Los tiempos se miden en el portátil del equipo, así que results/solver_benchmark.json se regenera a mano con `uv run mc benchmark` y no forma parte de `dvc repro`."
+  justificacion: "El enunciado pide decidir entre resolver de forma exacta o con una heurística y justificarlo. Comparar en las mismas instancias, con la misma formulación y el mismo objetivo, mide cuánto se pierde con la heurística y cuánto tarda cada método al crecer la instancia. Los tiempos dependen de la máquina y romperían la comprobación de generados del CI si se recalcularan en cada `dvc repro`."
+  impacto: "Elección del método de resolución (ADR-0003) y respuesta a la pregunta 2 del enunciado."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (2)"
+  estado: propuesto
+  responsable: ""

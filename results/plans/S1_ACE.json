@@ -83,5 +83,5 @@
     "expected_overflows": 0.257
   },
   "solver": "ortools-gls (límite 1000 soluciones)",
-  "params_hash": "ca7959231b8b"
+  "params_hash": "a2a2132b8dfd"
 }

@@ -92,6 +92,8 @@ class Policy(_Frozen):
 class Solver(_Frozen):
     solution_limit: int
     time_limit_s: int
+    milp_time_limit_s: float = 60
+    benchmark_sizes: tuple[int, ...] = (6, 9, 12, 15)
 
 
 class Params(_Frozen):

@@ -94,6 +94,7 @@ stages:
       - src/madre_coraje/pipeline.py
       - results/diagnosis.json
       - results/plan_s1.json
+      - results/solver_benchmark.json
     metrics:
       - results/metrics.json:
           cache: false
