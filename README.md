@@ -359,6 +359,7 @@ Fuente: [`config/assumptions.yaml`](config/assumptions.yaml). Solo una persona d
 | S-05 | **Descarga final incluida en la jornada.** El vehículo debe haber terminado la descarga del último viaje en la base antes de las 15:00. | descartado |
 | S-06 | **Pesos de visitas desbordadas = capacidad con ruido de báscula.** En visitas «desbordado», kg_recogidos ≈ capacidad × (1 ± ~2 %), con extremos 0,95–1,06. Se tratan como censurados por la derecha en la capacidad, no como observaciones exactas. | descartado |
 | S-07 | **Ventana de Centro aplicada a la llegada.** Un contenedor de Centro debe empezar a vaciarse antes de las 11:00; el vaciado puede terminar después (hasta 6 min en textil y 4 min en aceite). | validado |
+| S-11 | **Coste del conductor por tiempo trabajado.** El coste de personal del día es 21 €/h × (fin de la última descarga − 08:00). Si un día no hace falta salir, no hay coste de conductor. | propuesto |
 <!-- assumptions:end -->
 
 ## 11. Forma de trabajo

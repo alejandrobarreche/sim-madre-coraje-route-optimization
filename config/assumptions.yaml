@@ -68,3 +68,12 @@
   fuente: "ENUNCIADO#restricciones (3)"
   estado: validado
   responsable: "alejandrobarreche"
+
+- id: S-11
+  titulo: Coste del conductor por tiempo trabajado
+  supuesto: "El coste de personal del día es 21 €/h × (fin de la última descarga − 08:00). Si un día no hace falta salir, no hay coste de conductor."
+  justificacion: "El enunciado da el coste por hora (21 €/h) pero no dice si se paga la jornada completa. Contar el tiempo trabajado hace que el modelo prefiera terminar antes y deja libre al conductor para otras tareas de la nave. En la comparación económica (#18) se calcula también con jornada completa de 7 h para comprobar que la decisión sobre los sensores no depende de este supuesto."
+  impacto: "Función objetivo del VRP (ec. eq-obj), coste de cada ruta y comparación económica de escenarios."
+  fuente: "ENUNCIADO#datos-de-la-operacion (conductor 21 €/hora)"
+  estado: propuesto
+  responsable: ""
