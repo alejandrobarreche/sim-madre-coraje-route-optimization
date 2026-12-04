@@ -21,7 +21,7 @@ stages:
     outs:
     - path: data/processed/madre_coraje.duckdb
       hash: md5
-      md5: 724c5343271a2d1640d3f60d86c1792b
+      md5: dd3437a4f56c63be5849f7ce99ac38ee
       size: 1323008
   contracts:
     cmd: uv run mc contracts && pnpm -C web -s contracts
@@ -57,8 +57,8 @@ stages:
       nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6888deb28b3db6ff2ce0cc84545228d1
-      size: 8251
+      md5: 73be4b1a548357e7b26a2b7af0794b09
+      size: 8260
     params:
       params.yaml:
         operations.depot_id:
@@ -91,8 +91,8 @@ stages:
       size: 730
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6888deb28b3db6ff2ce0cc84545228d1
-      size: 8251
+      md5: 73be4b1a548357e7b26a2b7af0794b09
+      size: 8260
     outs:
     - path: results/metrics.json
       hash: md5
@@ -147,8 +147,8 @@ stages:
       size: 143005
     - path: src/madre_coraje/diagnosis
       hash: md5
-      md5: c4c77004c3d62fd19f4026f2bc369aa5.dir
-      size: 7231
+      md5: dc340de34e39c8ebce59e14525383c0d.dir
+      size: 8170
       nfiles: 3
     - path: src/madre_coraje/exports
       hash: md5
@@ -157,8 +157,8 @@ stages:
       nfiles: 2
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6888deb28b3db6ff2ce0cc84545228d1
-      size: 8251
+      md5: 73be4b1a548357e7b26a2b7af0794b09
+      size: 8260
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -177,8 +177,8 @@ stages:
       size: 1548
     - path: results/exports/diagnostico_2025.xlsx
       hash: md5
-      md5: d7975550f08fe3fcb2c3deccf134220e
-      size: 22121
+      md5: d1293a46edb5111d562abe073f7d2ade
+      size: 20057
   fixed_routes:
     cmd: uv run mc fixed-routes
     deps:
