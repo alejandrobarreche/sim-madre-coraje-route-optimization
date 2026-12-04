@@ -10,18 +10,18 @@ stages:
       nfiles: 4
     - path: sql
       hash: md5
-      md5: e865234b68c9c92d365b35a7502dfb56.dir
-      size: 1034
-      nfiles: 1
+      md5: 0cb250200c60bfa8d3d347295d81ff86.dir
+      size: 2815
+      nfiles: 2
     - path: src/madre_coraje/io
       hash: md5
-      md5: 439f7345e576a3c1e9545775a69509b2.dir
-      size: 18017
-      nfiles: 14
+      md5: a689474f2e92d9cbc5b6f5b1b162af04.dir
+      size: 5777
+      nfiles: 7
     outs:
     - path: data/processed/madre_coraje.duckdb
       hash: md5
-      md5: 5417f6f60837d19191ea328784f18a3a
+      md5: 8742341517a9b3c3bbc024d34dfdee5b
       size: 1323008
   contracts:
     cmd: uv run mc contracts && pnpm -C web -s contracts
@@ -52,13 +52,13 @@ stages:
       size: 2206
     - path: src/madre_coraje/io
       hash: md5
-      md5: 439f7345e576a3c1e9545775a69509b2.dir
-      size: 18017
-      nfiles: 14
+      md5: a689474f2e92d9cbc5b6f5b1b162af04.dir
+      size: 5777
+      nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: b4dfaa3c36981cf7a4d0ac98c4ddd9b2
-      size: 4150
+      md5: 0cbb3d812cbf9b728009a84f5dd2b897
+      size: 6286
     params:
       params.yaml:
         operations.depot_id:
@@ -81,15 +81,19 @@ stages:
       hash: md5
       md5: 2f2e3ab63c0930bc74771f90c31dc8a8
       size: 3708
+    - path: results/diagnosis.json
+      hash: md5
+      md5: bf751d11ec1851955f2990bb91b9a94c
+      size: 738
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: b4dfaa3c36981cf7a4d0ac98c4ddd9b2
-      size: 4150
+      md5: 0cbb3d812cbf9b728009a84f5dd2b897
+      size: 6286
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: 8b03b98cc7f87c37e420394f4fffb98b
-      size: 388
+      md5: 466399cb53caef16c9cd319abd710f21
+      size: 1202
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -126,3 +130,42 @@ stages:
       hash: md5
       md5: ff92871c11d4b13ff5804d07adaab85f
       size: 1655
+  diagnosis:
+    cmd: uv run mc diagnosis
+    deps:
+    - path: data/raw/contenedores.csv
+      hash: md5
+      md5: 9b54f962d9d74d0da77a7413c0928e13
+      size: 6677
+    - path: data/raw/historico_recogidas.csv
+      hash: md5
+      md5: 9ec9529b46b82f206b54f985fca90012
+      size: 143005
+    - path: src/madre_coraje/diagnosis
+      hash: md5
+      md5: 8442106766009624e6c5fad3133b2f83.dir
+      size: 2177
+      nfiles: 2
+    - path: src/madre_coraje/exports
+      hash: md5
+      md5: 8b66489eeb7c9d35b8523527a9833904.dir
+      size: 2004
+      nfiles: 2
+    - path: src/madre_coraje/pipeline.py
+      hash: md5
+      md5: 0cbb3d812cbf9b728009a84f5dd2b897
+      size: 6286
+    params:
+      params.yaml:
+        validation_split.diagnosis_year:
+          value: 2025
+          source: ENUNCIADO#que-teneis-que-responder-y-exponer (1)
+    outs:
+    - path: results/diagnosis.json
+      hash: md5
+      md5: bf751d11ec1851955f2990bb91b9a94c
+      size: 738
+    - path: results/exports/diagnostico_2025.xlsx
+      hash: md5
+      md5: 56b53f5116e593af0005d832a5745e0b
+      size: 12666

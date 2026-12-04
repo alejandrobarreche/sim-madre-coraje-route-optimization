@@ -68,3 +68,12 @@
   fuente: "ENUNCIADO#restricciones (3)"
   estado: validado
   responsable: "alejandrobarreche"
+
+- id: S-08
+  titulo: Pesos ausentes imputados por residuo y estado observado
+  supuesto: "Si una visita no tiene peso, se le asigna la media de kg de las visitas del mismo residuo y el mismo estado observado (casi vacío, medio, lleno o desbordado) del año analizado. Se publican las dos cifras: kg registrados y kg con imputación."
+  justificacion: "El estado observado sí está en todas las visitas y separa bien el peso (en 2025, textil «medio» ronda 109 kg y «lleno» 189 kg). Imputar por estado no sesga el total como lo haría descartar las visitas sin peso o rellenarlas con la media global."
+  impacto: "kg recogidos y coste por kg del diagnóstico (#4, #5). No afecta al modelo del escenario 2, que trata el peso ausente como censura por intervalo."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico); análisis de data/raw"
+  estado: propuesto
+  responsable: ""

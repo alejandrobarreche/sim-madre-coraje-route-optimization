@@ -9,16 +9,37 @@ import pandas as pd
 import yaml
 
 from madre_coraje.contracts import CONTRACTS, ContainerState, Network
+from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
+from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot
 from madre_coraje.io.paths import RESULTS
-from madre_coraje.params import PARAMS_PATH, ROOT
+from madre_coraje.params import PARAMS_PATH, ROOT, load_params
 
 ASSUMPTIONS_PATH = ROOT / "config" / "assumptions.yaml"
 SCHEMA_PATH = ROOT / "web" / "src" / "contracts" / "schema.json"
 README_PATH = ROOT / "README.md"
 ASSUMPTIONS_START = "<!-- assumptions:start (generado por `uv run mc docs-sync`, no editar) -->"
 ASSUMPTIONS_END = "<!-- assumptions:end -->"
+# Salidas de etapas que `stage_metrics` reúne en results/metrics.json (declararlas también en dvc.yaml).
+STAGE_RESULTS = {"diagnosis": RESULTS / "diagnosis.json"}
+DIAGNOSIS_LABELS = {
+    "tipo": "Residuo",
+    "id": "Contenedor",
+    "barrio": "Barrio",
+    "ubicacion": "Ubicación",
+    "visits": "Visitas",
+    "containers": "Contenedores",
+    "route_days": "Días de ruta",
+    "missing_weight_visits": "Visitas sin peso",
+    "kg_recorded": "kg registrados",
+    "kg_estimated": "kg con imputación (S-08)",
+    "near_empty_visits": "Visitas casi vacío",
+    "overflow_visits": "Desbordes",
+    "mean_fill_at_visit": "Llenado medio en la visita",
+    "near_empty_rate": "% casi vacío",
+    "overflow_rate": "% desbordes",
+}
 
 
 def params_hash() -> str:
@@ -88,8 +109,45 @@ def data_facts() -> dict[str, Any]:
     }
 
 
+COUNT_SUFFIXES = ("visits", "containers", "days")
+
+
+def _records(table: pd.DataFrame) -> dict[str, dict[str, float | int]]:
+    return {
+        str(key): {
+            str(col): int(v) if str(col).endswith(COUNT_SUFFIXES) else round(float(v), 4)
+            for col, v in row.items()
+        }
+        for key, row in table.to_dict("index").items()
+    }
+
+
+def stage_diagnosis() -> Path:
+    year = load_params().validation_split.diagnosis_year
+    history, containers = load_history(), load_containers()
+    by_waste = diagnosis_by_waste(history, containers, year)
+    by_container = diagnosis_by_container(history, containers, year)
+    write_workbook(
+        RESULTS / "exports" / f"diagnostico_{year}.xlsx",
+        {
+            "Resumen": by_waste.reset_index().rename(columns=DIAGNOSIS_LABELS),
+            "Por contenedor": by_container.reset_index().rename(columns=DIAGNOSIS_LABELS),
+        },
+    )
+    payload = {"year": year, "by_waste": _records(by_waste)}
+    return write_json(STAGE_RESULTS["diagnosis"], payload)
+
+
+def stage_results() -> dict[str, Any]:
+    return {
+        key: json.loads(path.read_text(encoding="utf-8"))
+        for key, path in STAGE_RESULTS.items()
+        if path.exists()
+    }
+
+
 def stage_metrics() -> Path:
-    payload = {"params_hash": params_hash(), "data": data_facts()}
+    payload = {"params_hash": params_hash(), "data": data_facts(), **stage_results()}
     return write_json(RESULTS / "metrics.json", payload)
 
 

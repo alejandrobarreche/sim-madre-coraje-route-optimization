@@ -359,6 +359,7 @@ Fuente: [`config/assumptions.yaml`](config/assumptions.yaml). Solo una persona d
 | S-05 | **Descarga final incluida en la jornada.** El vehículo debe haber terminado la descarga del último viaje en la base antes de las 15:00. | descartado |
 | S-06 | **Pesos de visitas desbordadas = capacidad con ruido de báscula.** En visitas «desbordado», kg_recogidos ≈ capacidad × (1 ± ~2 %), con extremos 0,95–1,06. Se tratan como censurados por la derecha en la capacidad, no como observaciones exactas. | descartado |
 | S-07 | **Ventana de Centro aplicada a la llegada.** Un contenedor de Centro debe empezar a vaciarse antes de las 11:00; el vaciado puede terminar después (hasta 6 min en textil y 4 min en aceite). | validado |
+| S-08 | **Pesos ausentes imputados por residuo y estado observado.** Si una visita no tiene peso, se le asigna la media de kg de las visitas del mismo residuo y el mismo estado observado (casi vacío, medio, lleno o desbordado) del año analizado. Se publican las dos cifras: kg registrados y kg con imputación. | propuesto |
 <!-- assumptions:end -->
 
 ## 11. Forma de trabajo

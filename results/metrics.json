@@ -17,5 +17,36 @@
       "missing_weight_rate": 0.0412,
       "overflow_rate": 0.1919
     }
+  },
+  "diagnosis": {
+    "year": 2025,
+    "by_waste": {
+      "ACE": {
+        "visits": 383,
+        "containers": 30,
+        "route_days": 51,
+        "missing_weight_visits": 15,
+        "kg_recorded": 29401.4,
+        "kg_estimated": 30714.8262,
+        "near_empty_visits": 16,
+        "overflow_visits": 68,
+        "mean_fill_at_visit": 0.6169,
+        "near_empty_rate": 0.0418,
+        "overflow_rate": 0.1775
+      },
+      "TEX": {
+        "visits": 1395,
+        "containers": 57,
+        "route_days": 147,
+        "missing_weight_visits": 51,
+        "kg_recorded": 184927.0,
+        "kg_estimated": 192091.9837,
+        "near_empty_visits": 93,
+        "overflow_visits": 274,
+        "mean_fill_at_visit": 0.6259,
+        "near_empty_rate": 0.0667,
+        "overflow_rate": 0.1964
+      }
+    }
   }
 }
