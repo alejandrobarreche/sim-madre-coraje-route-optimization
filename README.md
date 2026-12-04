@@ -361,6 +361,7 @@ Fuente: [`config/assumptions.yaml`](config/assumptions.yaml). Solo una persona d
 | S-07 | **Ventana de Centro aplicada a la llegada.** Un contenedor de Centro debe empezar a vaciarse antes de las 11:00; el vaciado puede terminar después (hasta 6 min en textil y 4 min en aceite). | validado |
 | S-08 | **Pesos ausentes imputados por residuo y estado observado.** Si una visita no tiene peso, se le asigna la media de kg de las visitas del mismo residuo y el mismo estado observado (casi vacío, medio, lleno o desbordado) del año analizado. Se publican las dos cifras: kg registrados y kg con imputación. | propuesto |
 | S-09 | **Ritmo de llenado del diagnóstico con censura.** Para el diagnóstico (#6), el ritmo de cada contenedor en 2025 se estima con un Tobit lognormal: log(kg acumulado) = log(ritmo) + log(días) + ruido normal con varianza común por residuo; las visitas desbordadas aportan la probabilidad de haber superado la capacidad. Se añade una contracción débil (desviación 1 en escala log) hacia la media del residuo para que los contenedores que se desbordan siempre tengan un valor finito. Un contenedor es «rápido» si tarda en llenarse menos que el periodo fijo y «lento» si tarda más del doble (llega por debajo de la mitad). | propuesto |
+| S-11 | **Coste del conductor por tiempo trabajado.** El coste de personal del día es 21 €/h × (fin de la última descarga − 08:00). Si un día no hace falta salir, no hay coste de conductor. | propuesto |
 <!-- assumptions:end -->
 
 ## 11. Forma de trabajo
