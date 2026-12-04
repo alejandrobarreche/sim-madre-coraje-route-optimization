@@ -46,7 +46,6 @@
     "postponed": [],
     "saturated_at_reading": 5,
     "imputed_readings": 1,
-    "solver_wall_time_s": 0.639,
     "solver_stopped_by_time": false
   },
   "ACE": {
@@ -71,7 +70,6 @@
     "postponed": [],
     "saturated_at_reading": 1,
     "imputed_readings": 2,
-    "solver_wall_time_s": 0.608,
     "solver_stopped_by_time": false
   }
 }

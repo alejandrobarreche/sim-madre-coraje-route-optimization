@@ -125,7 +125,6 @@ def day_summary(result: DayResult) -> dict[str, Any]:
         "postponed": plan.postponed,
         "saturated_at_reading": int(selection["saturated"].sum()),
         "imputed_readings": int((selection["level_source"] == "imputed").sum()),
-        "solver_wall_time_s": result.solution.wall_time_s,
         "solver_stopped_by_time": result.solution.stopped_by_time,
     }
 
