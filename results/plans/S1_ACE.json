@@ -1,0 +1,87 @@
+{
+  "scenario": "S1",
+  "waste": "ACE",
+  "date": "2026-11-23",
+  "trips": [
+    {
+      "index": 1,
+      "stops": [
+        {
+          "order": 1,
+          "container_id": "ACE-019",
+          "barrio": "Chapín",
+          "arrival_min": 493.6176,
+          "expected_kg": 94.0
+        },
+        {
+          "order": 2,
+          "container_id": "ACE-008",
+          "barrio": "Santiago",
+          "arrival_min": 502.3936,
+          "expected_kg": 86.0
+        },
+        {
+          "order": 3,
+          "container_id": "ACE-017",
+          "barrio": "Hijuela de Lérida",
+          "arrival_min": 514.3952,
+          "expected_kg": 58.05
+        },
+        {
+          "order": 4,
+          "container_id": "ACE-016",
+          "barrio": "Hijuela de Lérida",
+          "arrival_min": 520.4808,
+          "expected_kg": 130.0
+        },
+        {
+          "order": 5,
+          "container_id": "ACE-014",
+          "barrio": "Picadueñas",
+          "arrival_min": 531.2488000000001,
+          "expected_kg": 118.38
+        },
+        {
+          "order": 6,
+          "container_id": "ACE-029",
+          "barrio": "Estancia Barrera",
+          "arrival_min": 541.5200000000001,
+          "expected_kg": 84.6
+        }
+      ],
+      "km": 22.095,
+      "load_kg": 571.03,
+      "start_min": 480.0,
+      "end_min": 572.0280000000001
+    },
+    {
+      "index": 2,
+      "stops": [
+        {
+          "order": 1,
+          "container_id": "ACE-030",
+          "barrio": "Guadalcacín",
+          "arrival_min": 573.2448000000002,
+          "expected_kg": 90.69
+        }
+      ],
+      "km": 1.014,
+      "load_kg": 90.69,
+      "start_min": 572.0280000000001,
+      "end_min": 593.4616000000002
+    }
+  ],
+  "postponed": [],
+  "kpis": {
+    "n_containers": 7,
+    "kg": 661.72,
+    "km": 23.109,
+    "end_min": 593.4616000000002,
+    "cost_eur": 45.72,
+    "route_cost_eur": 6.01,
+    "driver_cost_eur": 39.71,
+    "expected_overflows": 0.257
+  },
+  "solver": "ortools-gls (límite 1000 soluciones)",
+  "params_hash": "ca7959231b8b"
+}

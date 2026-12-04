@@ -104,3 +104,12 @@
   fuente: "ENUNCIADO#datos-de-la-operacion (conductor 21 €/hora)"
   estado: propuesto
   responsable: ""
+
+- id: S-12
+  titulo: Regla de selección con sensores
+  supuesto: "Para cada contenedor se calcula p = P(nivel ≥ 100 % antes del fin de la siguiente ruta: miércoles 25 a las 15:00 en textil y lunes 30 a las 15:00 en aceite). El nivel previsto es la lectura de las 06:00 más lo que se espera que se deposite (ritmo × días con su efecto de día de la semana, S-10) y su desviación combina el error del sensor, la incertidumbre del ritmo y la variabilidad diaria. Si p ≥ 10 % el contenedor es obligatorio hoy; si 1 % ≤ p < 10 % es opcional y el optimizador lo recoge solo si su premio (p × coste del desborde) paga el desvío; por debajo del 1 % no se visita. Para la capacidad se usan los kg previstos a las 15:00 de hoy, topados en la capacidad del contenedor."
+  justificacion: "Recoger hoy compensa cuando p × coste del desborde (30 € / 20 €) supera el coste marginal de añadir el contenedor a la ruta. Un contenedor más cuesta unos 6 min de vaciado (2,1 €) más el desvío, en torno a 3 € en textil y 2,5 € en aceite, así que el punto de equilibrio está cerca de p = 3/30 = 10 %. Es el mismo umbral provisional que S-03 para el escenario 2, lo que hace comparables ambos escenarios. El fin de la siguiente jornada es conservador: si no se recoge hoy, el contenedor puede ser el último de esa ruta. Los kg a las 15:00 son una cota de lo que se cargará, así que un viaje nunca supera la capacidad aunque se llegue más tarde de lo previsto."
+  impacto: "Contenedores recogidos, aplazados y desbordes esperados del escenario 1 (#8, #12). El umbral es un parámetro de sensibilidad (#20)."
+  fuente: "ENUNCIADO#restricciones (4) y (5); ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)"
+  estado: propuesto
+  responsable: ""

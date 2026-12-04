@@ -8,14 +8,18 @@ from typing import Any
 import pandas as pd
 import yaml
 
-from madre_coraje.contracts import CONTRACTS, ContainerState, Network
+from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioResult
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
 from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
-from madre_coraje.io.network import load_containers, load_depot
+from madre_coraje.io.network import load_containers, load_depot, load_distances
 from madre_coraje.io.paths import RESULTS
-from madre_coraje.params import PARAMS_PATH, ROOT, load_params
+from madre_coraje.io.sensors import load_sensor_readings
+from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, load_params
+from madre_coraje.planning import day_summary, plan_day
+from madre_coraje.selection.rule import sensor_selection
+from madre_coraje.selection.sensors import fit_sensor_model
 
 ASSUMPTIONS_PATH = ROOT / "config" / "assumptions.yaml"
 SCHEMA_PATH = ROOT / "web" / "src" / "contracts" / "schema.json"
@@ -23,7 +27,7 @@ README_PATH = ROOT / "README.md"
 ASSUMPTIONS_START = "<!-- assumptions:start (generado por `uv run mc docs-sync`, no editar) -->"
 ASSUMPTIONS_END = "<!-- assumptions:end -->"
 # Salidas de etapas que `stage_metrics` reúne en results/metrics.json (declararlas también en dvc.yaml).
-STAGE_RESULTS = {"diagnosis": RESULTS / "diagnosis.json"}
+STAGE_RESULTS = {"diagnosis": RESULTS / "diagnosis.json", "plan_s1": RESULTS / "plan_s1.json"}
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
     "id": "Contenedor",
@@ -156,6 +160,42 @@ def stage_diagnosis() -> Path:
     )
     payload = {"year": year, "by_waste": _records(by_waste), "heterogeneity": heterogeneity_summary(rates)}
     return write_json(STAGE_RESULTS["diagnosis"], payload)
+
+
+def planning_moment() -> pd.Timestamp:
+    planning = load_params().planning
+    return pd.Timestamp(f"{planning.date} {planning.sensor_reading_time}")
+
+
+def stage_plan_s1() -> Path:
+    params = load_params()
+    containers, distances = load_containers(), load_distances()
+    model = fit_sensor_model(load_sensor_readings(), containers, planning_moment(), params)
+    summary: dict[str, Any] = {
+        "policy_tau": params.policy.max_overflow_risk_s1,
+        "weekday_factors": {
+            w: {str(d): round(float(f), 3) for d, f in enumerate(v)} for w, v in model.weekday_factors.items()
+        },
+        "process_sd_pct": {w: round(v, 2) for w, v in model.process_sd_pct.items()},
+    }
+    for waste in WASTES:
+        selection = sensor_selection(model, params, waste)
+        day = plan_day(
+            selection,
+            containers,
+            distances,
+            params,
+            waste=waste,
+            scenario="S1",
+            date=params.planning.date,
+            params_hash=params_hash(),
+            fill_source="measured",
+        )
+        write_json(RESULTS / "plans" / f"S1_{waste}.json", day.plan.model_dump(mode="json"))
+        scenario = ScenarioResult(plan=day.plan, containers=day.states)
+        write_json(RESULTS / "scenarios" / f"S1_{waste}.json", scenario.model_dump(mode="json"))
+        summary[waste] = day_summary(day)
+    return write_json(STAGE_RESULTS["plan_s1"], summary)
 
 
 def stage_results() -> dict[str, Any]:

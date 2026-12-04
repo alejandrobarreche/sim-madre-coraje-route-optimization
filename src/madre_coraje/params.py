@@ -84,6 +84,8 @@ class SensorModel(_Frozen):
 
 
 class Policy(_Frozen):
+    max_overflow_risk_s1: float
+    min_candidate_risk: float
     max_overflow_risk_s2: float
 
 

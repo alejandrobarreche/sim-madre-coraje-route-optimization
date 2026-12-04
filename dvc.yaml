@@ -55,6 +55,37 @@ stages:
       - results/exports/diagnostico_2025.xlsx:
           cache: false
 
+  plan_s1:
+    cmd: uv run mc plan-s1
+    deps:
+      - data/raw/contenedores.csv
+      - data/raw/lecturas_sensores.csv
+      - data/raw/matriz_distancias.csv
+      - src/madre_coraje/selection
+      - src/madre_coraje/routing
+      - src/madre_coraje/planning.py
+      - src/madre_coraje/pipeline.py
+    params:
+      - planning
+      - waste
+      - operations
+      - sensors
+      - sensor_model
+      - policy.max_overflow_risk_s1
+      - policy.min_candidate_risk
+      - solver
+    outs:
+      - results/plans/S1_TEX.json:
+          cache: false
+      - results/plans/S1_ACE.json:
+          cache: false
+      - results/scenarios/S1_TEX.json:
+          cache: false
+      - results/scenarios/S1_ACE.json:
+          cache: false
+      - results/plan_s1.json:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -62,6 +93,7 @@ stages:
       - params.yaml
       - src/madre_coraje/pipeline.py
       - results/diagnosis.json
+      - results/plan_s1.json
     metrics:
       - results/metrics.json:
           cache: false

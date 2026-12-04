@@ -1,0 +1,115 @@
+{
+  "scenario": "S1",
+  "waste": "TEX",
+  "date": "2026-11-23",
+  "trips": [
+    {
+      "index": 1,
+      "stops": [
+        {
+          "order": 1,
+          "container_id": "TEX-028",
+          "barrio": "Picadueñas",
+          "arrival_min": 498.06,
+          "expected_kg": 220.0
+        },
+        {
+          "order": 2,
+          "container_id": "TEX-025",
+          "barrio": "Picadueñas",
+          "arrival_min": 506.7648,
+          "expected_kg": 166.32
+        },
+        {
+          "order": 3,
+          "container_id": "TEX-023",
+          "barrio": "La Plata",
+          "arrival_min": 516.156,
+          "expected_kg": 201.44
+        },
+        {
+          "order": 4,
+          "container_id": "TEX-030",
+          "barrio": "Hijuela de Lérida",
+          "arrival_min": 525.2231999999999,
+          "expected_kg": 193.07
+        },
+        {
+          "order": 5,
+          "container_id": "TEX-008",
+          "barrio": "San Miguel",
+          "arrival_min": 536.4455999999999,
+          "expected_kg": 220.0
+        },
+        {
+          "order": 6,
+          "container_id": "TEX-007",
+          "barrio": "San Miguel",
+          "arrival_min": 542.9495999999999,
+          "expected_kg": 220.0
+        },
+        {
+          "order": 7,
+          "container_id": "TEX-005",
+          "barrio": "Centro",
+          "arrival_min": 552.2375999999999,
+          "expected_kg": 147.7
+        }
+      ],
+      "km": 22.645000000000003,
+      "load_kg": 1368.53,
+      "start_min": 480.0,
+      "end_min": 596.348
+    },
+    {
+      "index": 2,
+      "stops": [
+        {
+          "order": 1,
+          "container_id": "TEX-059",
+          "barrio": "Guadalcacín",
+          "arrival_min": 596.9816,
+          "expected_kg": 220.0
+        },
+        {
+          "order": 2,
+          "container_id": "TEX-040",
+          "barrio": "La Granja",
+          "arrival_min": 612.0608,
+          "expected_kg": 205.54
+        },
+        {
+          "order": 3,
+          "container_id": "TEX-044",
+          "barrio": "La Granja",
+          "arrival_min": 619.4696,
+          "expected_kg": 220.0
+        },
+        {
+          "order": 4,
+          "container_id": "TEX-060",
+          "barrio": "Guadalcacín",
+          "arrival_min": 637.46,
+          "expected_kg": 184.21
+        }
+      ],
+      "km": 10.239999999999998,
+      "load_kg": 829.75,
+      "start_min": 596.348,
+      "end_min": 664.924
+    }
+  ],
+  "postponed": [],
+  "kpis": {
+    "n_containers": 11,
+    "kg": 2198.28,
+    "km": 32.885,
+    "end_min": 664.924,
+    "cost_eur": 78.54,
+    "route_cost_eur": 13.81,
+    "driver_cost_eur": 64.72,
+    "expected_overflows": 0.099
+  },
+  "solver": "ortools-gls (límite 1000 soluciones)",
+  "params_hash": "ca7959231b8b"
+}

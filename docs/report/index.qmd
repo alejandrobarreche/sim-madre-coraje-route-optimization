@@ -67,9 +67,30 @@ fill_time_vs_period(diagnosis_fill_rates());
 
 # Escenario 1: regla de selección y ruta {#sec-s1}
 
-## Regla de selección
+## Regla de selección {#sec-regla-s1}
 
-[PENDIENTE · M2]
+Con las lecturas del lunes a las 06:00 se estima, para cada contenedor $i$, su ritmo de llenado $r_i$ (%/día) como la pendiente común de sus tramos entre vaciados, con más peso a las lecturas recientes y sin las lecturas saturadas al 100 % (S-10). La gente no deposita igual todos los días: con los incrementos diarios de todos los contenedores, el sábado pesa `{python} m("plan_s1", "weekday_factors", "TEX", "5", digits=2)` veces la media en textil y el domingo `{python} m("plan_s1", "weekday_factors", "ACE", "6", digits=2)` en aceite. Llamamos $D(t_0, t_1)$ a los días de depósito equivalentes entre dos instantes, ponderados por ese factor.
+
+Si el contenedor no se recoge hoy, la siguiente oportunidad termina en $H$ (miércoles 25 a las 15:00 en textil y lunes 30 a las 15:00 en aceite). El nivel en $H$ se modela como normal:
+
+$$
+L_i(H) \sim \mathcal N\!\left(\ell_i + r_i\, D(t_0, H),\ \sigma_i^2\right), \qquad
+p_i = P\big(L_i(H) \ge 100\big) = 1 - \Phi\!\left(\frac{100 - \ell_i - r_i\, D(t_0, H)}{\sigma_i}\right)
+$$ {#eq-risk}
+
+$$
+\sigma_i^2 = \sigma_{\text{sensor}}^2 + \left(\Delta\, \mathrm{se}(r_i)\right)^2 + \Delta\, \eta^2
+$$ {#eq-risk-sd}
+
+donde $\ell_i$ es la lectura de las 06:00, $\sigma_{\text{sensor}} = 2$ puntos (±4 al 95 %), $\Delta$ son los días hasta $H$ y $\eta$ la variabilidad diaria de los depósitos, estimada con los residuos de los incrementos. Una lectura ausente se proyecta desde la última válida, con más varianza; nunca se interpreta como contenedor vacío. Un contenedor ya saturado tiene $p_i = 1$.
+
+La regla compara lo que cuesta no recogerlo con lo que cuesta recogerlo:
+
+$$
+\pi_i = p_i \cdot C_{\text{desborde}}, \qquad i \in N_m \iff p_i \ge \tau = `{python} pct("plan_s1", "policy_tau")`
+$$ {#eq-prize}
+
+Los contenedores con $p_i \ge \tau$ son obligatorios (nivel de servicio, restricción 4 del enunciado). Los que tienen un riesgo pequeño pero no despreciable entran como opcionales con premio $\pi_i$ en @eq-obj, y el optimizador los recoge solo si el desvío cuesta menos que su desborde esperado. El umbral $\tau$ es el punto de equilibrio entre el coste de un desborde (30 € / 20 €) y el coste marginal de añadir un contenedor a la ruta, unos 3 € (S-12, ADR-0002). La lista de contenedores ordenada por $p_i$ es el orden en que se aplazarían si no cupiera todo.
 
 ## Modelo matemático
 
@@ -134,9 +155,35 @@ $$ {#eq-sym}
 
 [PENDIENTE · M2] Exacto (MILP/HiGHS) frente a heurística (OR-Tools), con tiempos y gap en instancias pequeñas.
 
-## Ruta del 23-nov-2026
+## Ruta del 23-nov-2026 {#sec-ruta-s1}
 
-[PENDIENTE · M2] Contenedores, viajes, km, hora de fin, kg y coste.
+```{python}
+#| label: tbl-ruta-s1
+#| tbl-cap: "Escenario 1 (sensores): plan del lunes 23-nov-2026. Coste = km + conductor (S-11); desbordes esperados antes de la siguiente ruta entre los no recogidos."
+from madre_coraje.params import min_to_hhmm
+from madre_coraje.report import metrics
+s1 = metrics().get("plan_s1", {})
+def row(label, f):
+    return f"| {label} | " + " | ".join(f(w) for w in ("TEX", "ACE")) + " |"
+k = lambda w, key, **kw: m("plan_s1", w, "kpis", key, **kw)
+Markdown("\n".join([
+    "| | Textil | Aceite |", "|---|---:|---:|",
+    row("Contenedores obligatorios (p ≥ τ)", lambda w: m("plan_s1", w, "mandatory")),
+    row("Contenedores recogidos", lambda w: k(w, "n_containers")),
+    row("Aplazados", lambda w: str(len(s1.get(w, {}).get("postponed", [])))),
+    row("Viajes", lambda w: m("plan_s1", w, "trips")),
+    row("km", lambda w: k(w, "km", digits=1)),
+    row("Hora de fin (descargado)", lambda w: min_to_hhmm(s1[w]["kpis"]["end_min"]) if w in s1 else "**[PENDIENTE]**"),
+    row("kg previstos", lambda w: k(w, "kg")),
+    row("Coste km (€)", lambda w: k(w, "route_cost_eur", digits=2)),
+    row("Coste conductor (€)", lambda w: k(w, "driver_cost_eur", digits=2)),
+    row("Coste total (€)", lambda w: k(w, "cost_eur", digits=2)),
+    row("Desbordes esperados", lambda w: k(w, "expected_overflows", digits=2)),
+    row("Ya saturados a las 06:00", lambda w: m("plan_s1", w, "saturated_at_reading")),
+]))
+```
+
+El camión de textil necesita `{python} m("plan_s1", "TEX", "trips")` viajes porque los contenedores urgentes suman más que su carga útil de 1.400 kg; lo mismo le pasa a la furgoneta de aceite con 600 kg. Ninguno de los dos días se acerca a las 15:00, así que la restricción activa es la capacidad, no la jornada. Los `{python} m("plan_s1", "TEX", "saturated_at_reading")` contenedores de textil saturados a las 06:00 son herencia de las rutas fijas: ya se han desbordado o están a punto, y entran los primeros. La hoja de ruta completa está en `results/plans/S1_TEX.json` y `S1_ACE.json`, y todas las rutas pasan el validador independiente (`routing/validate.py`).
 
 # Escenario 2: estimación del llenado {#sec-s2}
 

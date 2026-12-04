@@ -58,6 +58,8 @@ sensor_model:
   rate_half_life_days: { value: 21, unit: "días", source: "assumption:S-10", status: "propuesto" }
 
 policy:
+  max_overflow_risk_s1: { value: 0.10, source: "assumption:S-12", status: "propuesto" }
+  min_candidate_risk: { value: 0.01, source: "assumption:S-12", status: "propuesto" }
   max_overflow_risk_s2: { value: 0.10, source: "assumption:S-03", status: "propuesto (valor final en #16)" }
 
 solver:
