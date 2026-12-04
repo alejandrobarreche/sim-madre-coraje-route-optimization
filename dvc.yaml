@@ -37,12 +37,31 @@ stages:
       - results/network.json:
           cache: false
 
+  diagnosis:
+    cmd: uv run mc diagnosis
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - src/madre_coraje/diagnosis
+      - src/madre_coraje/exports
+      - src/madre_coraje/pipeline.py
+    params:
+      - validation_split.diagnosis_year
+      - waste.TEX.fixed_policy_period_days
+      - waste.ACE.fixed_policy_period_days
+    outs:
+      - results/diagnosis.json:
+          cache: false
+      - results/exports/diagnostico_2025.xlsx:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
       - data/raw
       - params.yaml
       - src/madre_coraje/pipeline.py
+      - results/diagnosis.json
     metrics:
       - results/metrics.json:
           cache: false

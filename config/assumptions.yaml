@@ -69,6 +69,24 @@
   estado: validado
   responsable: "alejandrobarreche"
 
+- id: S-08
+  titulo: Pesos ausentes imputados por residuo y estado observado
+  supuesto: "Si una visita no tiene peso, se le asigna la media de kg de las visitas del mismo residuo y el mismo estado observado (casi vacío, medio, lleno o desbordado) del año analizado. Se publican las dos cifras: kg registrados y kg con imputación."
+  justificacion: "El estado observado sí está en todas las visitas y separa bien el peso (en 2025, textil «medio» ronda 109 kg y «lleno» 189 kg). Imputar por estado no sesga el total como lo haría descartar las visitas sin peso o rellenarlas con la media global."
+  impacto: "kg recogidos y coste por kg del diagnóstico (#4, #5). No afecta al modelo del escenario 2, que trata el peso ausente como censura por intervalo."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico); análisis de data/raw"
+  estado: propuesto
+  responsable: ""
+
+- id: S-09
+  titulo: Ritmo de llenado del diagnóstico con censura
+  supuesto: "Para el diagnóstico (#6), el ritmo de cada contenedor en 2025 se estima con un Tobit lognormal: log(kg acumulado) = log(ritmo) + log(días) + ruido normal con varianza común por residuo; las visitas desbordadas aportan la probabilidad de haber superado la capacidad. Se añade una contracción débil (desviación 1 en escala log) hacia la media del residuo para que los contenedores que se desbordan siempre tengan un valor finito. Un contenedor es «rápido» si tarda en llenarse menos que el periodo fijo y «lento» si tarda más del doble (llega por debajo de la mitad)."
+  justificacion: "Dividir kg entre días no sirve: los kg de un desborde son la capacidad, así que ningún contenedor saldría más rápido que el periodo fijo, cuando hay contenedores que se desbordaron en todas sus visitas (tests/test_heterogeneity.py). El Tobit es el modelo estándar para datos censurados. Para los que se desbordan siempre, el ritmo es aproximado: solo se sabe que se llenan antes de la visita."
+  impacto: "Gráfico y cifras de por qué la política fija provoca a la vez desbordes y visitas inútiles (#6). No es el modelo del escenario 2 (#14), que añade estacionalidad, tendencia y validación temporal."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico); ENUNCIADO#que-teneis-que-responder-y-exponer (1)"
+  estado: propuesto
+  responsable: ""
+
 - id: S-10
   titulo: Ritmo de llenado a partir de los sensores
   supuesto: "El error de ±4 puntos del sensor se toma como un intervalo del 95 % (σ = 4/2 = 2 puntos). Un vaciado es una caída de más de 5 σ de la diferencia de dos lecturas (5·√2·2 ≈ 14 puntos) respecto a la última lectura válida. El ritmo de cada contenedor es la pendiente común de sus tramos entre vaciados (regresión con un intercepto por tramo), ponderando cada lectura con una vida media de 21 días para seguir la estación actual. Las lecturas al 100 % están saturadas y no entran en la pendiente. El efecto del día de la semana se estima por residuo con los incrementos diarios de todos los contenedores."

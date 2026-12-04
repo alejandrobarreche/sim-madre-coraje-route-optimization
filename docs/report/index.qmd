@@ -23,7 +23,47 @@ Red de `{python} m("data", "containers", "total")` contenedores en `{python} m("
 
 # Diagnóstico del sistema actual (2025) {#sec-diagnostico}
 
-[PENDIENTE · M1] Por residuo: visitas, kg, % casi vacíos, % desbordes, km de rutas fijas y coste/kg. Por qué una misma política provoca a la vez desbordes y visitas inútiles.
+```{python}
+#| label: tbl-diagnostico
+#| tbl-cap: "Sistema actual de rutas fijas en 2025. kg con imputación de pesos ausentes según S-08."
+d = lambda w, k, **kw: m("diagnosis", "by_waste", w, k, **kw)
+p = lambda w, k: pct("diagnosis", "by_waste", w, k)
+Markdown("\n".join([
+    "| | Textil | Aceite |",
+    "|---|---:|---:|",
+    f"| Visitas | {d('TEX', 'visits')} | {d('ACE', 'visits')} |",
+    f"| Días de ruta | {d('TEX', 'route_days')} | {d('ACE', 'route_days')} |",
+    f"| kg registrados | {d('TEX', 'kg_recorded')} | {d('ACE', 'kg_recorded')} |",
+    f"| Visitas sin peso | {d('TEX', 'missing_weight_visits')} | {d('ACE', 'missing_weight_visits')} |",
+    f"| kg con imputación | {d('TEX', 'kg_estimated')} | {d('ACE', 'kg_estimated')} |",
+    f"| % visitas casi vacío | {p('TEX', 'near_empty_rate')} | {p('ACE', 'near_empty_rate')} |",
+    f"| % desbordes | {p('TEX', 'overflow_rate')} | {p('ACE', 'overflow_rate')} |",
+    f"| Llenado medio al vaciar | {p('TEX', 'mean_fill_at_visit')} | {p('ACE', 'mean_fill_at_visit')} |",
+]))
+```
+
+En `{python} m("diagnosis", "year")` el camión de textil hizo `{python} m("diagnosis", "by_waste", "TEX", "visits")` visitas en `{python} m("diagnosis", "by_waste", "TEX", "route_days")` días de ruta y la furgoneta de aceite `{python} m("diagnosis", "by_waste", "ACE", "visits")` en `{python} m("diagnosis", "by_waste", "ACE", "route_days")` (@tbl-diagnostico). El problema principal no son las visitas inútiles sino los desbordes: el `{python} pct("diagnosis", "by_waste", "TEX", "overflow_rate")` de las visitas de textil y el `{python} pct("diagnosis", "by_waste", "ACE", "overflow_rate")` de las de aceite encontraron el contenedor desbordado, frente a un `{python} pct("diagnosis", "by_waste", "TEX", "near_empty_rate")` y un `{python} pct("diagnosis", "by_waste", "ACE", "near_empty_rate")` de visitas a contenedores casi vacíos. Los kg de las visitas desbordadas son la capacidad, no lo depositado, así que los kg recogidos infravaloran lo que la gente llevó.
+
+La consulta `SELECT * FROM analisis.diagnostico_2025` en `data/processed/madre_coraje.duckdb` reproduce la tabla, y `results/exports/diagnostico_2025.xlsx` la desglosa por contenedor.
+
+[PENDIENTE · #5] km aproximados de las rutas fijas y coste por kg recogido.
+
+## Por qué una misma política provoca desbordes y visitas inútiles {#sec-heterogeneidad}
+
+La política fija trata igual a contenedores que se llenan a ritmos muy distintos. Estimando el ritmo de cada contenedor en 2025 con la censura de los desbordes (S-09), el más rápido de textil acumula `{python} m("diagnosis", "heterogeneity", "TEX", "kg_per_day_max", digits=1)` kg/día y el más lento `{python} m("diagnosis", "heterogeneity", "TEX", "kg_per_day_min", digits=1)`: `{python} m("diagnosis", "heterogeneity", "TEX", "kg_per_day_ratio", digits=1)` veces más. Con una visita cada `{python} m("diagnosis", "heterogeneity", "TEX", "period_days")` días (@fig-heterogeneidad):
+
+- `{python} m("diagnosis", "heterogeneity", "TEX", "fast_containers")` contenedores de textil se llenan antes de que pase el camión y concentran el `{python} pct("diagnosis", "heterogeneity", "TEX", "fast_share_of_overflows")` de los desbordes. En aceite son `{python} m("diagnosis", "heterogeneity", "ACE", "fast_containers")`, con el `{python} pct("diagnosis", "heterogeneity", "ACE", "fast_share_of_overflows")`.
+- `{python} m("diagnosis", "heterogeneity", "TEX", "slow_containers")` de textil y `{python} m("diagnosis", "heterogeneity", "ACE", "slow_containers")` de aceite tardan más del doble del periodo en llenarse: llegan a la visita por debajo de la mitad y acumulan el `{python} pct("diagnosis", "heterogeneity", "TEX", "slow_share_of_near_empty")` de las visitas casi vacías de textil.
+
+Acortar el periodo para todos reduciría los desbordes a costa de multiplicar las visitas inútiles, y alargarlo haría lo contrario. Ningún periodo único sirve: hay que decidir contenedor a contenedor, que es lo que hacen los escenarios 1 y 2.
+
+```{python}
+#| label: fig-heterogeneidad
+#| fig-cap: "Días que tarda cada contenedor en llenarse en 2025 frente al periodo fijo de visita. Para los que se desbordaron en todas sus visitas el valor es aproximado: solo se sabe que se llenan antes de la visita (S-09)."
+from madre_coraje.figures import fill_time_vs_period
+from madre_coraje.pipeline import diagnosis_fill_rates
+fill_time_vs_period(diagnosis_fill_rates());
+```
 
 # Escenario 1: regla de selección y ruta {#sec-s1}
 

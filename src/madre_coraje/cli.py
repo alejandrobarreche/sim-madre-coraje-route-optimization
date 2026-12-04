@@ -37,6 +37,12 @@ def contracts() -> None:
     typer.echo(pipeline.stage_contracts())
 
 
+@app.command("diagnosis")
+def diagnosis() -> None:
+    """Diagnóstico del año de params (2025): results/diagnosis.json y export a Excel."""
+    typer.echo(pipeline.stage_diagnosis())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""
