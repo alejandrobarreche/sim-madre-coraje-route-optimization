@@ -21,7 +21,7 @@ stages:
     outs:
     - path: data/processed/madre_coraje.duckdb
       hash: md5
-      md5: 8f4a4a68c74053844c9914f3ff9825c3
+      md5: a249f4c3e2895e7310a5ad726c5b6e50
       size: 1323008
   contracts:
     cmd: uv run mc contracts && pnpm -C web -s contracts
@@ -57,8 +57,8 @@ stages:
       nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 88cc216a97eb99b4f0644872cad9c017
-      size: 11545
+      md5: 4d8dfd15c466876bde8f53ea8beea2b9
+      size: 11554
     params:
       params.yaml:
         operations.depot_id:
@@ -95,8 +95,8 @@ stages:
       size: 3212
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 88cc216a97eb99b4f0644872cad9c017
-      size: 11545
+      md5: 4d8dfd15c466876bde8f53ea8beea2b9
+      size: 11554
     outs:
     - path: results/metrics.json
       hash: md5
@@ -151,8 +151,8 @@ stages:
       size: 143005
     - path: src/madre_coraje/diagnosis
       hash: md5
-      md5: c4c77004c3d62fd19f4026f2bc369aa5.dir
-      size: 7231
+      md5: dc340de34e39c8ebce59e14525383c0d.dir
+      size: 8170
       nfiles: 3
     - path: src/madre_coraje/exports
       hash: md5
@@ -161,8 +161,8 @@ stages:
       nfiles: 2
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 88cc216a97eb99b4f0644872cad9c017
-      size: 11545
+      md5: 4d8dfd15c466876bde8f53ea8beea2b9
+      size: 11554
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -181,8 +181,8 @@ stages:
       size: 1548
     - path: results/exports/diagnostico_2025.xlsx
       hash: md5
-      md5: d7975550f08fe3fcb2c3deccf134220e
-      size: 22121
+      md5: d1293a46edb5111d562abe073f7d2ade
+      size: 20057
   plan_s1:
     cmd: uv run mc plan-s1
     deps:
@@ -200,8 +200,8 @@ stages:
       size: 50035
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 88cc216a97eb99b4f0644872cad9c017
-      size: 11545
+      md5: 4d8dfd15c466876bde8f53ea8beea2b9
+      size: 11554
     - path: src/madre_coraje/planning.py
       hash: md5
       md5: f98f3b33432f2b1b24c9c68be3858dbc
@@ -213,8 +213,8 @@ stages:
       nfiles: 8
     - path: src/madre_coraje/selection
       hash: md5
-      md5: 37a9dc58b5a5a89158383f2942c3ddac.dir
-      size: 12081
+      md5: 3d418c4768de568937ec18d820c62bd3.dir
+      size: 12204
       nfiles: 3
     params:
       params.yaml:
@@ -397,5 +397,5 @@ stages:
       size: 15605
     - path: results/scenarios/S1_TEX.json
       hash: md5
-      md5: 15c94f6d8bc11c7f2b853a0bec77d7dc
+      md5: 4a7779e63788eb9dfb04385893621bdb
       size: 29767
