@@ -15,13 +15,13 @@ stages:
       nfiles: 1
     - path: src/madre_coraje/io
       hash: md5
-      md5: 439f7345e576a3c1e9545775a69509b2.dir
-      size: 18017
-      nfiles: 14
+      md5: a689474f2e92d9cbc5b6f5b1b162af04.dir
+      size: 5777
+      nfiles: 7
     outs:
     - path: data/processed/madre_coraje.duckdb
       hash: md5
-      md5: 5417f6f60837d19191ea328784f18a3a
+      md5: dc4110ae2622a114ee65c600e0c0883a
       size: 1323008
   contracts:
     cmd: uv run mc contracts && pnpm -C web -s contracts
@@ -52,9 +52,9 @@ stages:
       size: 2206
     - path: src/madre_coraje/io
       hash: md5
-      md5: 439f7345e576a3c1e9545775a69509b2.dir
-      size: 18017
-      nfiles: 14
+      md5: a689474f2e92d9cbc5b6f5b1b162af04.dir
+      size: 5777
+      nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
       md5: b4dfaa3c36981cf7a4d0ac98c4ddd9b2
