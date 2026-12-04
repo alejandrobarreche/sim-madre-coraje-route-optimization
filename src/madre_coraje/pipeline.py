@@ -10,6 +10,7 @@ import yaml
 
 from madre_coraje.contracts import CONTRACTS, ContainerState, Network
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
+from madre_coraje.estimation.eda import eda_summary, interval_rates
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot
@@ -22,7 +23,7 @@ README_PATH = ROOT / "README.md"
 ASSUMPTIONS_START = "<!-- assumptions:start (generado por `uv run mc docs-sync`, no editar) -->"
 ASSUMPTIONS_END = "<!-- assumptions:end -->"
 # Salidas de etapas que `stage_metrics` reúne en results/metrics.json (declararlas también en dvc.yaml).
-STAGE_RESULTS = {"diagnosis": RESULTS / "diagnosis.json"}
+STAGE_RESULTS = {"diagnosis": RESULTS / "diagnosis.json", "eda": RESULTS / "eda.json"}
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
     "id": "Contenedor",
@@ -136,6 +137,10 @@ def stage_diagnosis() -> Path:
     )
     payload = {"year": year, "by_waste": _records(by_waste)}
     return write_json(STAGE_RESULTS["diagnosis"], payload)
+
+
+def stage_eda() -> Path:
+    return write_json(STAGE_RESULTS["eda"], eda_summary(interval_rates(load_history(), load_containers())))
 
 
 def stage_results() -> dict[str, Any]:

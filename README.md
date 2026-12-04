@@ -360,6 +360,7 @@ Fuente: [`config/assumptions.yaml`](config/assumptions.yaml). Solo una persona d
 | S-06 | **Pesos de visitas desbordadas = capacidad con ruido de báscula.** En visitas «desbordado», kg_recogidos ≈ capacidad × (1 ± ~2 %), con extremos 0,95–1,06. Se tratan como censurados por la derecha en la capacidad, no como observaciones exactas. | descartado |
 | S-07 | **Ventana de Centro aplicada a la llegada.** Un contenedor de Centro debe empezar a vaciarse antes de las 11:00; el vaciado puede terminar después (hasta 6 min en textil y 4 min en aceite). | validado |
 | S-08 | **Pesos ausentes imputados por residuo y estado observado.** Si una visita no tiene peso, se le asigna la media de kg de las visitas del mismo residuo y el mismo estado observado (casi vacío, medio, lleno o desbordado) del año analizado. Se publican las dos cifras: kg registrados y kg con imputación. | propuesto |
+| S-15 | **Índices estacionales descriptivos del histórico.** Para la exploración (#13), cada visita con peso y sin desborde da un ritmo kg/día que se asigna al mes del punto medio de su intervalo y se divide por el ritmo medio de su contenedor. El índice mensual es la media de esos ritmos relativos (1 = mes normal). Como en los meses fuertes se censuran más visitas, el índice infravalora los picos; por eso se publica junto al % de visitas desbordadas de cada mes. La tendencia es el ritmo medio de 2026 frente a 2025 en enero-octubre y en los contenedores con visitas los dos años. | propuesto |
 <!-- assumptions:end -->
 
 ## 11. Forma de trabajo

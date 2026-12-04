@@ -21,7 +21,7 @@ stages:
     outs:
     - path: data/processed/madre_coraje.duckdb
       hash: md5
-      md5: 8742341517a9b3c3bbc024d34dfdee5b
+      md5: 45f0dba700a1b53cc64ccb21f4359514
       size: 1323008
   contracts:
     cmd: uv run mc contracts && pnpm -C web -s contracts
@@ -57,8 +57,8 @@ stages:
       nfiles: 7
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 0cbb3d812cbf9b728009a84f5dd2b897
-      size: 6286
+      md5: 439460b39def4617c0b02c9f5401663d
+      size: 6518
     params:
       params.yaml:
         operations.depot_id:
@@ -85,15 +85,19 @@ stages:
       hash: md5
       md5: bf751d11ec1851955f2990bb91b9a94c
       size: 738
+    - path: results/eda.json
+      hash: md5
+      md5: fa6a0304a5450068991c97cae4132d93
+      size: 1419
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 0cbb3d812cbf9b728009a84f5dd2b897
-      size: 6286
+      md5: 439460b39def4617c0b02c9f5401663d
+      size: 6518
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: 466399cb53caef16c9cd319abd710f21
-      size: 1202
+      md5: 0f54921011226d5dfdde9f940167dae1
+      size: 2805
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -153,8 +157,8 @@ stages:
       nfiles: 2
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 0cbb3d812cbf9b728009a84f5dd2b897
-      size: 6286
+      md5: 439460b39def4617c0b02c9f5401663d
+      size: 6518
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -169,3 +173,23 @@ stages:
       hash: md5
       md5: 56b53f5116e593af0005d832a5745e0b
       size: 12666
+  eda:
+    cmd: uv run mc eda
+    deps:
+    - path: data/raw/contenedores.csv
+      hash: md5
+      md5: 9b54f962d9d74d0da77a7413c0928e13
+      size: 6677
+    - path: data/raw/historico_recogidas.csv
+      hash: md5
+      md5: 9ec9529b46b82f206b54f985fca90012
+      size: 143005
+    - path: src/madre_coraje/estimation/eda.py
+      hash: md5
+      md5: 57ef48d0e4fbe4a9f628530c984d1013
+      size: 3440
+    outs:
+    - path: results/eda.json
+      hash: md5
+      md5: fa6a0304a5450068991c97cae4132d93
+      size: 1419

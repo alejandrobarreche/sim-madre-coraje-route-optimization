@@ -77,3 +77,12 @@
   fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico); análisis de data/raw"
   estado: propuesto
   responsable: ""
+
+- id: S-15
+  titulo: Índices estacionales descriptivos del histórico
+  supuesto: "Para la exploración (#13), cada visita con peso y sin desborde da un ritmo kg/día que se asigna al mes del punto medio de su intervalo y se divide por el ritmo medio de su contenedor. El índice mensual es la media de esos ritmos relativos (1 = mes normal). Como en los meses fuertes se censuran más visitas, el índice infravalora los picos; por eso se publica junto al % de visitas desbordadas de cada mes. La tendencia es el ritmo medio de 2026 frente a 2025 en enero-octubre y en los contenedores con visitas los dos años."
+  justificacion: "Es descriptivo y fácil de verificar a mano; separar el efecto de cada contenedor evita que el índice dependa de qué sector tocó cada mes. La corrección de la censura corresponde al modelo de estimación (#14)."
+  impacto: "Hallazgos de #13 (ADR-0004) y elección de los términos del modelo del escenario 2 (#14)."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Lo que mueve el llenado)"
+  estado: propuesto
+  responsable: ""

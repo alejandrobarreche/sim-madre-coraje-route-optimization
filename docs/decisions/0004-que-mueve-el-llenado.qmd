@@ -1,0 +1,35 @@
+---
+title: "ADR-0004 · Qué mueve el llenado según el histórico"
+date: 2026-12-04
+description: "Estacionalidad, colegios, eventos del aceite y crecimiento: términos que necesita el modelo del escenario 2"
+---
+
+**Estado:** propuesta (S-15).
+
+```{python}
+#| echo: false
+from madre_coraje.report import m, pct
+ix = lambda w, mo: m("eda", "monthly_index", w, str(mo), digits=2)
+ov = lambda w, mo: pct("eda", "monthly_overflow_share", w, str(mo), digits=0)
+```
+
+## Contexto
+
+El enunciado avisa de que el llenado depende de la estación, de los colegios, de los eventos del aceite, del día de la semana y de un crecimiento anual, pero que no viene explicado en los datos. El modelo del escenario 2 (#14) solo puede aprender del histórico de recogidas, así que primero hay que comprobar qué efectos se ven en él (`notebooks/historico.py`).
+
+## Hallazgos (índice 1 = ritmo medio del contenedor)
+
+- **Ropa:** cae en agosto (`{python} ix("TEX", 8)`) y sube con los cambios de armario: abril `{python} ix("TEX", 4)`, mayo `{python} ix("TEX", 5)` y octubre `{python} ix("TEX", 10)`. Los meses fuertes son también los de más desbordes: `{python} ov("TEX", 4)` en abril y `{python} ov("TEX", 10)` en octubre, frente a `{python} ov("TEX", 8)` en agosto.
+- **Colegios:** casi se paran en julio (`{python} m("eda", "school_index_tex", "7", digits=2)`) y agosto (`{python} m("eda", "school_index_tex", "8", digits=2)`).
+- **Aceite:** sube en enero, después de Navidad (`{python} ix("ACE", 1)`), en abril, por Semana Santa (`{python} ix("ACE", 4)`), y sobre todo en mayo con la Feria del Caballo (`{python} ix("ACE", 5)`). El único contenedor de zona de bares (ACE-017) se desbordó en todas sus visitas: su pico no se puede medir en kg, solo acotar.
+- **Crecimiento:** en los mismos meses, el ritmo de 2026 supera al de 2025 en un `{python} pct("eda", "yearly_growth", "TEX")` en textil y un `{python} pct("eda", "yearly_growth", "ACE")` en aceite.
+- **Fin de semana:** no se puede medir con el histórico. Los intervalos de 14 y 28 días contienen siempre los mismos días de la semana, y solo `{python} m("eda", "irregular_interval_visits", "TEX")` visitas de textil y `{python} m("eda", "irregular_interval_visits", "ACE")` de aceite tienen intervalos irregulares.
+
+## Decisión
+
+El modelo del escenario 2 incluirá un efecto mensual por residuo, un efecto específico de colegio en julio y agosto, una tendencia lineal en escala log y un nivel propio por contenedor. Tratará los desbordes como censura porque los índices descriptivos infravaloran los picos. El fin de semana no entra en el modelo; se documenta como limitación del escenario sin sensores.
+
+## Consecuencias
+
+- Noviembre (el mes del 23-nov) es un mes normal en ropa y aceite, así que el error del escenario 2 ese día dependerá sobre todo de cada contenedor y de la censura, no de la estación.
+- El efecto de fin de semana es una ventaja que solo aportan los sensores; pesa en la comparación de escenarios (#18).
