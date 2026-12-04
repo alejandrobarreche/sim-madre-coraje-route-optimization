@@ -33,7 +33,62 @@ Red de `{python} m("data", "containers", "total")` contenedores en `{python} m("
 
 ## Modelo matemático
 
-[PENDIENTE · M2] Conjuntos, variables de decisión, función objetivo y restricciones: carga, varios viajes, jornada y ventana de Centro. Numerar las ecuaciones (`{#eq-...}`) para referenciarlas desde el código.
+Cada día y para cada residuo se resuelve un **problema de rutas con premios, un solo vehículo que hace varios viajes y ventana horaria en Centro**. Es la misma formulación en los dos escenarios; solo cambia de dónde salen los kg previstos y la urgencia de cada contenedor. El código cita cada restricción por su etiqueta (`# ec. @eq-capacity`).
+
+**Conjuntos y datos.** $N$ son los contenedores candidatos del día, $0$ la base de Guadalcacín y $V = N \cup \{0\}$. $K = \{1, \dots, \bar K\}$ son los viajes posibles del vehículo. $N_c \subseteq N$ son los de Centro y $N_m \subseteq N$ los obligatorios según la regla de selección. $d_{ij}$ es la distancia de la matriz (km) y $\tau_{ij} = 60\, d_{ij} / v$ el tiempo de viaje (min) con $v = 25$ km/h. $s$ es el tiempo de vaciado, $u$ el de descarga en la base, $q_i$ los kg que se cargan en $i$, $Q$ la carga útil, $c_{km}$ el coste por km, $c_h$ el coste del conductor por minuto y $\pi_i$ el coste de no recoger $i$ hoy. $T_0 = 08{:}00$, $T_1 = 15{:}00$ y $T_c = 11{:}00$.
+
+**Variables.** $x_{ijk} \in \{0,1\}$ vale 1 si el viaje $k$ va de $i$ a $j$. $y_{ik} \in \{0,1\}$ vale 1 si $i$ se vacía en el viaje $k$ y $z_i \in \{0,1\}$ si $i$ se aplaza. $w_k \in \{0,1\}$ vale 1 si se hace el viaje $k$. $a_i \ge 0$ es la hora de llegada a $i$, y $S_k$, $E_k$ la salida del viaje $k$ y el fin de su descarga.
+
+**Función objetivo.** Coste de km y de conductor de las rutas, más el coste de lo que se deja sin recoger:
+
+$$
+\min \sum_{k \in K} \sum_{i,j \in V} \left(c_{km}\, d_{ij} + c_h\, \tau_{ij}\right) x_{ijk}
++ c_h\, s \sum_{i \in N} \sum_{k \in K} y_{ik} + c_h\, u \sum_{k \in K} w_k + \sum_{i \in N} \pi_i\, z_i
+$$ {#eq-obj}
+
+**Restricciones.**
+
+$$
+\sum_{k \in K} y_{ik} + z_i = 1 \quad \forall i \in N, \qquad z_i = 0 \quad \forall i \in N_m
+$$ {#eq-assign}
+
+$$
+\sum_{j \in V} x_{ijk} = \sum_{j \in V} x_{jik} = y_{ik} \quad \forall i \in N,\ k \in K, \qquad
+\sum_{j \in N} x_{0jk} = \sum_{j \in N} x_{j0k} = w_k \quad \forall k \in K
+$$ {#eq-flow}
+
+$$
+\sum_{i \in N} q_i\, y_{ik} \le Q\, w_k \quad \forall k \in K
+$$ {#eq-capacity}
+
+$$
+a_j \ge S_k + \tau_{0j} - M (1 - x_{0jk}), \qquad
+a_j \ge a_i + s + \tau_{ij} - M (1 - x_{ijk}) \quad \forall i, j \in N,\ k \in K
+$$ {#eq-time}
+
+$$
+E_k \ge a_i + s + \tau_{i0} + u - M (1 - x_{i0k}) \quad \forall i \in N,\ k \in K
+$$ {#eq-return}
+
+$$
+S_1 = T_0, \qquad S_{k+1} \ge E_k \quad \forall k < \bar K
+$$ {#eq-chain}
+
+$$
+E_k \le T_1 \quad \forall k \in K
+$$ {#eq-shift}
+
+$$
+a_i \le T_c \quad \forall i \in N_c
+$$ {#eq-window}
+
+$$
+w_{k+1} \le w_k \quad \forall k < \bar K
+$$ {#eq-sym}
+
+@eq-assign obliga a recoger o aplazar cada candidato y prohíbe aplazar un obligatorio. @eq-flow conserva el flujo y hace que cada viaje salga de la base y vuelva a ella. @eq-capacity limita la carga de cada viaje (restricción 1 del enunciado). @eq-time y @eq-return propagan las horas e impiden subciclos, como las restricciones MTZ. @eq-chain encadena los viajes: el siguiente sale cuando termina la descarga del anterior. @eq-shift exige estar de vuelta y descargado antes de las 15:00 (S-05). @eq-window aplica la ventana de Centro a la hora de llegada (S-07). @eq-sym rompe la simetría entre viajes. El coste del conductor cuenta el tiempo trabajado de las 08:00 al fin de la última descarga (S-11).
+
+**Prioridad cuando no cabe todo.** En OR-Tools la obligatoriedad de @eq-assign se implementa como una penalización enorme por aplazar, proporcional a la urgencia: $\pi_i = M (1 + p_i)$ para $i \in N_m$. Si la jornada o la capacidad no dan para todos, el modelo sigue siendo factible y aplaza primero a los de menor $p_i$, que la hoja de ruta lista como aplazados (restricción 5 del enunciado).
 
 ## Método de resolución
 
