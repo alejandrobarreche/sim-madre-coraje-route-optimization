@@ -21,6 +21,7 @@ class _Frozen(BaseModel):
 
 
 class WasteParams(_Frozen):
+    vehicle_name: str = ""
     container_capacity_kg: float
     vehicle_capacity_kg: float
     cost_per_km_eur: float

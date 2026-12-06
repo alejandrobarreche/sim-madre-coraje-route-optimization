@@ -112,7 +112,18 @@
       "expected_overflows": 0.099
     },
     "solver": "ortools-gls (límite 1000 soluciones)",
-    "params_hash": "ca7959231b8b"
+    "params_hash": "a1ea987c5ac4",
+    "context": {
+      "vehicle": "Camión de textil",
+      "vehicle_capacity_kg": 1400.0,
+      "service_min": 6.0,
+      "unload_min": 20.0,
+      "shift_start_min": 480.0,
+      "shift_end_min": 900.0,
+      "restricted_end_min": 660.0,
+      "reading_time": "06:00",
+      "next_opportunity": "2026-11-25"
+    }
   },
   "containers": [
     {

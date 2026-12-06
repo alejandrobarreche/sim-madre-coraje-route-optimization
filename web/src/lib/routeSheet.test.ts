@@ -8,6 +8,7 @@ const plan: DailyPlan = {
   date: "2026-11-23",
   solver: "test",
   params_hash: "x",
+  context: null,
   postponed: ["ACE-009"],
   kpis: {
     n_containers: 1,

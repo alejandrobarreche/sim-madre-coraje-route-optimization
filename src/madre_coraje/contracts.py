@@ -68,6 +68,20 @@ class Kpis(Contract):
     expected_overflows: float
 
 
+class PlanContext(Contract):
+    """Lo que el front necesita para dibujar la jornada y la hoja de ruta sin leer params.yaml."""
+
+    vehicle: str
+    vehicle_capacity_kg: float
+    service_min: float
+    unload_min: float
+    shift_start_min: float
+    shift_end_min: float
+    restricted_end_min: float = Field(description="Hora límite para empezar a vaciar en Centro (S-07)")
+    reading_time: str
+    next_opportunity: dt.date
+
+
 class DailyPlan(Contract):
     scenario: Scenario
     waste: Waste
@@ -77,6 +91,7 @@ class DailyPlan(Contract):
     kpis: Kpis
     solver: str
     params_hash: str
+    context: PlanContext | None = None
 
 
 class ScenarioResult(Contract):
