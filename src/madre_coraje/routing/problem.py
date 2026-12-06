@@ -144,7 +144,8 @@ def build_daily_plan(
             kg=round(sum(t.load_kg for t in trips), 2),
             km=round(km_total, 3),
             end_min=end,
-            cost_eur=round(route_cost + driver_cost, 2),
+            # el total es la suma de las dos partes publicadas, al céntimo
+            cost_eur=round(round(route_cost, 2) + round(driver_cost, 2), 2),
             route_cost_eur=round(route_cost, 2),
             driver_cost_eur=round(driver_cost, 2),
             expected_overflows=round(expected_overflows, 3),

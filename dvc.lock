@@ -87,11 +87,11 @@ stages:
       size: 1548
     - path: results/fixed_routes.json
       hash: md5
-      md5: 1eaec5d7490c40fde059fa893b514349
+      md5: d810511cb9b1dbd0ace5c8a77fbd6721
       size: 730
     - path: results/plan_s1.json
       hash: md5
-      md5: 30586366e4e65a617afddd8862c38560
+      md5: d54f798acb8f2f6681bb12bf82c11d5c
       size: 1418
     - path: src/madre_coraje/pipeline.py
       hash: md5
@@ -100,7 +100,7 @@ stages:
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: a7b0fd0396e1c6001c3c4f590d4d71f8
+      md5: 9c37f9d4cd05e5d62f217760dacc6cf8
       size: 4461
   tokens:
     cmd: uv run mc tokens
@@ -208,8 +208,8 @@ stages:
       size: 5019
     - path: src/madre_coraje/routing
       hash: md5
-      md5: 85f0a286a3b44291a4c12f1a86283242.dir
-      size: 17558
+      md5: b921c1f82f7d1f362311651af878978e.dir
+      size: 17654
       nfiles: 6
     - path: src/madre_coraje/selection
       hash: md5
@@ -373,7 +373,7 @@ stages:
     outs:
     - path: results/plan_s1.json
       hash: md5
-      md5: 30586366e4e65a617afddd8862c38560
+      md5: d54f798acb8f2f6681bb12bf82c11d5c
       size: 1418
     - path: results/plans/S1_ACE.json
       hash: md5
@@ -381,7 +381,7 @@ stages:
       size: 2346
     - path: results/plans/S1_TEX.json
       hash: md5
-      md5: 5226bb28733d57ff35a519d723be4b6e
+      md5: 64b32069e78e5298c77f7ede450759e0
       size: 3052
     - path: results/scenarios/S1_ACE.json
       hash: md5
@@ -389,7 +389,7 @@ stages:
       size: 15924
     - path: results/scenarios/S1_TEX.json
       hash: md5
-      md5: c525ba0bd572dab98a24aeca59209bd5
+      md5: c88270e2d178ce327848d13f049a0d58
       size: 30085
   fixed_routes:
     cmd: uv run mc fixed-routes
@@ -421,8 +421,8 @@ stages:
       nfiles: 2
     - path: src/madre_coraje/routing
       hash: md5
-      md5: 85f0a286a3b44291a4c12f1a86283242.dir
-      size: 17558
+      md5: b921c1f82f7d1f362311651af878978e.dir
+      size: 17654
       nfiles: 6
     params:
       params.yaml:
@@ -517,9 +517,9 @@ stages:
     outs:
     - path: results/exports/rutas_fijas_2025.xlsx
       hash: md5
-      md5: 5cda70dfa88c122f4423d0f7d1b55b12
+      md5: 435b2019cb3d2c11c0516b3796bb983f
       size: 18998
     - path: results/fixed_routes.json
       hash: md5
-      md5: 1eaec5d7490c40fde059fa893b514349
+      md5: d810511cb9b1dbd0ace5c8a77fbd6721
       size: 730
