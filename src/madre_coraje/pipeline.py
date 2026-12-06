@@ -11,6 +11,7 @@ import yaml
 from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioResult
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
 from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
+from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot, load_distances
@@ -27,7 +28,11 @@ README_PATH = ROOT / "README.md"
 ASSUMPTIONS_START = "<!-- assumptions:start (generado por `uv run mc docs-sync`, no editar) -->"
 ASSUMPTIONS_END = "<!-- assumptions:end -->"
 # Salidas de etapas que `stage_metrics` reúne en results/metrics.json (declararlas también en dvc.yaml).
-STAGE_RESULTS = {"diagnosis": RESULTS / "diagnosis.json", "plan_s1": RESULTS / "plan_s1.json"}
+STAGE_RESULTS = {
+    "diagnosis": RESULTS / "diagnosis.json",
+    "fixed_routes": RESULTS / "fixed_routes.json",
+    "plan_s1": RESULTS / "plan_s1.json",
+}
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
     "id": "Contenedor",
@@ -196,6 +201,34 @@ def stage_plan_s1() -> Path:
         write_json(RESULTS / "scenarios" / f"S1_{waste}.json", scenario.model_dump(mode="json"))
         summary[waste] = day_summary(day)
     return write_json(STAGE_RESULTS["plan_s1"], summary)
+
+
+FIXED_ROUTE_LABELS = {
+    "tipo": "Residuo",
+    "fecha": "Fecha",
+    "containers": "Contenedores",
+    "trips": "Viajes",
+    "kg": "kg (S-08)",
+    "km": "km",
+    "end": "Fin (descargado)",
+    "hours": "Horas de conductor",
+    "route_cost_eur": "Coste km (€)",
+    "driver_cost_eur": "Coste conductor (€)",
+    "cost_eur": "Coste total (€)",
+    "overflows": "Desbordes",
+    "sequence": "Orden de visita (viajes separados por |)",
+}
+
+
+def stage_fixed_routes() -> Path:
+    params = load_params()
+    days = fixed_route_days(load_history(), load_containers(), load_distances(), params)
+    year = params.validation_split.diagnosis_year
+    write_workbook(
+        RESULTS / "exports" / f"rutas_fijas_{year}.xlsx",
+        {"Días de ruta": days.rename(columns=FIXED_ROUTE_LABELS)},
+    )
+    return write_json(STAGE_RESULTS["fixed_routes"], {"year": year, **fixed_route_summary(days, params)})
 
 
 def stage_results() -> dict[str, Any]:
