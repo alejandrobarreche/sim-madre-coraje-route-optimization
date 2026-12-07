@@ -79,6 +79,18 @@ def validate_s2() -> None:
     typer.echo(pipeline.stage_validate_s2())
 
 
+@app.command("plan-s2")
+def plan_s2() -> None:
+    """Escenario 2: selección con el modelo de llenado y rutas del día de planificación (S-20)."""
+    typer.echo(pipeline.stage_plan_s2())
+
+
+@app.command("evaluate-s2")
+def evaluate_s2() -> None:
+    """Escenario 2 frente a las lecturas reales del 23-nov: error por contenedor y decisiones (S-21)."""
+    typer.echo(pipeline.stage_evaluate_s2())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

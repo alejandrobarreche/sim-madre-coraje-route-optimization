@@ -14,7 +14,9 @@ from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summa
 from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
 from madre_coraje.estimation.eda import eda_summary, interval_rates
 from madre_coraje.estimation.fill_model import FillModel, fit_fill_model
+from madre_coraje.estimation.plan_rule import model_selection
 from madre_coraje.estimation.validation import predict_visits, validation_summary
+from madre_coraje.evaluation import readings_at, sensor_check, sensor_check_summary
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot, load_distances
@@ -24,7 +26,7 @@ from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, hhmm_to_min, load_par
 from madre_coraje.planning import day_summary, nodes_from_selection, plan_day
 from madre_coraje.routing.benchmark import run_benchmark, synthetic_problem, with_tight_trips
 from madre_coraje.routing.problem import RoutingProblem
-from madre_coraje.selection.rule import risk_horizon, sensor_selection
+from madre_coraje.selection.rule import at_minute, risk_horizon, sensor_selection
 from madre_coraje.selection.sensors import fit_sensor_model
 
 ASSUMPTIONS_PATH = ROOT / "config" / "assumptions.yaml"
@@ -40,6 +42,8 @@ STAGE_RESULTS = {
     "eda": RESULTS / "eda.json",
     "estimation_s2": RESULTS / "estimation_s2.json",
     "validation_s2": RESULTS / "validation_s2.json",
+    "plan_s2": RESULTS / "plan_s2.json",
+    "evaluation_s2": RESULTS / "evaluation_s2.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
@@ -339,6 +343,96 @@ def stage_estimate_s2() -> Path:
         "by_waste": by_waste,
     }
     return write_json(STAGE_RESULTS["estimation_s2"], payload)
+
+
+def stage_plan_s2() -> Path:
+    """Escenario 2: selección con el modelo de llenado y rutas del día de planificación (S-20)."""
+    params = load_params()
+    containers, distances = load_containers(), load_distances()
+    at = planning_moment()
+    model = fill_model(at)
+    shift_end = at_minute(at, params.operations.shift_end_min)
+    summary: dict[str, Any] = {"policy_tau": params.policy.max_overflow_risk_s2}
+    for waste in WASTES:
+        selection = model_selection(
+            model, params, waste, at=at, horizon=risk_horizon(params, waste), shift_end=shift_end
+        )
+        day = plan_day(
+            selection,
+            containers,
+            distances,
+            params,
+            waste=waste,
+            scenario="S2",
+            date=params.planning.date,
+            params_hash=params_hash(),
+            fill_source="estimated",
+        )
+        write_json(RESULTS / "plans" / f"S2_{waste}.json", day.plan.model_dump(mode="json"))
+        scenario = ScenarioResult(plan=day.plan, containers=day.states)
+        write_json(RESULTS / "scenarios" / f"S2_{waste}.json", scenario.model_dump(mode="json"))
+        summary[waste] = day_summary(day)
+    return write_json(STAGE_RESULTS["plan_s2"], summary)
+
+
+EVALUATION_LABELS = {
+    "id": "Contenedor",
+    "tipo": "Residuo",
+    "barrio": "Barrio",
+    "capacity_kg": "Capacidad (kg)",
+    "kg_mean": "kg estimados (S2)",
+    "kg_low": "Límite inferior del intervalo",
+    "kg_high": "Límite superior del intervalo",
+    "sensor_pct": "Lectura del sensor (%)",
+    "sensor_kg": "kg según el sensor",
+    "sensor_missing": "Lectura ausente",
+    "sensor_saturated": "Sensor al 100 % (censurado)",
+    "error_kg": "Error (estimado − sensor, kg)",
+    "in_interval": "Lectura dentro del intervalo",
+    "p_s2": "P(desborde) según el modelo",
+    "p_s1": "P(desborde) según los sensores",
+    "s2_collects": "Lo recoge S2",
+    "s1_collects": "Lo recoge S1",
+    "decision": "Decisión",
+}
+
+
+def _scenario_decisions(scenario: str) -> pd.DataFrame:
+    rows = []
+    for waste in WASTES:
+        result = ScenarioResult.model_validate_json(
+            (RESULTS / "scenarios" / f"{scenario}_{waste}.json").read_text(encoding="utf-8")
+        )
+        trips = result.plan.trips if result.plan else []
+        visited = {s.container_id for t in trips for s in t.stops}
+        rows += [{"id": c.id, "p": c.overflow_prob, "collects": c.id in visited} for c in result.containers]
+    return pd.DataFrame(rows).set_index("id")
+
+
+def stage_evaluate_s2() -> Path:
+    """Escenario 2 frente a las lecturas reales del día de planificación (#17). Solo evalúa, no decide."""
+    at = planning_moment()
+    states = pd.read_json(RESULTS / "estimation" / "S2_states.json").set_index("id")
+    containers = load_containers().set_index("id")
+    estimates = states[["tipo", "capacity_kg", "kg_mean", "kg_low", "kg_high"]].join(containers["barrio"])
+    s1, s2 = _scenario_decisions("S1"), _scenario_decisions("S2")
+    decisions = pd.DataFrame(
+        {"p_s1": s1["p"], "p_s2": s2["p"], "s1_collects": s1["collects"], "s2_collects": s2["collects"]}
+    )
+    table = sensor_check(estimates, readings_at(load_sensor_readings(), at), decisions)
+    out = table.reset_index()[list(EVALUATION_LABELS)]
+    numeric = out.select_dtypes("number").columns
+    out[numeric] = out[numeric].round(4)
+    write_json(
+        RESULTS / "evaluation" / "S2_vs_sensors.json",
+        [{str(k): (None if pd.isna(v) else v) for k, v in row.items()} for row in out.to_dict("records")],
+    )
+    write_workbook(
+        RESULTS / "exports" / "evaluacion_s2_sensores.xlsx",
+        {"Contenedores": out.rename(columns=EVALUATION_LABELS)},
+    )
+    payload = {"reading_moment": at.strftime("%Y-%m-%dT%H:%M"), "by_waste": sensor_check_summary(table)}
+    return write_json(STAGE_RESULTS["evaluation_s2"], payload)
 
 
 VALIDATION_LABELS = {

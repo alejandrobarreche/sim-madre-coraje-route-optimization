@@ -176,3 +176,21 @@
   fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (3)"
   estado: propuesto
   responsable: ""
+
+- id: S-20
+  titulo: Regla de selección del escenario 2
+  supuesto: "La misma regla que S-12, con el riesgo del modelo de llenado (S-16) en lugar del de los sensores: p = P(acumulado desde el último vaciado ≥ capacidad) antes del fin de la siguiente ruta (miércoles 25 a las 15:00 en textil y lunes 30 a las 15:00 en aceite). Si p ≥ params.yaml → policy.max_overflow_risk_s2 el contenedor es obligatorio; si policy.min_candidate_risk ≤ p < umbral es opcional y se recoge si su premio (p × coste del desborde) paga el desvío; por debajo no se visita. La carga de cada contenedor es E[min(acumulado, capacidad)] a las 15:00 de hoy. El último vaciado de cada contenedor es su última visita del histórico, fechada a las 08:00."
+  justificacion: "Usar la misma regla y el mismo optimizador en los dos escenarios hace que la comparación (#18) solo mida lo que cambia la información: lecturas frente a estimación. La esperanza topada es la carga que se espera subir al camión; la incertidumbre ya entra en la selección a través de p."
+  impacto: "Contenedores, viajes, km, coste y desbordes esperados de la ruta del escenario 2 del 23-nov (#17); umbral que fija #16."
+  fuente: "ENUNCIADO#restricciones (4 y 5)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-21
+  titulo: Evaluación del escenario 2 frente a las lecturas del 23-nov
+  supuesto: "Solo la etapa evaluate_s2 lee los sensores, después de publicar la ruta del escenario 2, y no cambia ninguna decisión. Se compara la lectura de las 06:00 del 23-nov × capacidad con los kg esperados por el modelo en ese instante. Las lecturas que no llegaron se excluyen (no se sustituyen por la del día anterior) y las del 100 % se tratan como censuradas: cuentan en las decisiones, no en el error. La lectura lleva su error de ±4 puntos, así que la cobertura del intervalo del 80 % es algo menor que la real. Los desbordes esperados de lo que deja el escenario 2 se miden también con el riesgo de los sensores (S-12)."
+  justificacion: "Es lo que pide el enunciado: usar las lecturas reales del 23-nov para medir cuánto se equivocó el algoritmo, sin que entren en la estimación. Separarlo en una etapa propia hace verificable en dvc.yaml que plan_s2 no depende de los sensores."
+  impacto: "Error por contenedor, cobertura y decisiones coincidentes o distintas entre escenarios de la pregunta 4 (#17, #18)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (4)"
+  estado: propuesto
+  responsable: ""

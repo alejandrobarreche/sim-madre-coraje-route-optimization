@@ -154,6 +154,59 @@ stages:
       - results/exports/validacion_s2.xlsx:
           cache: false
 
+  plan_s2:
+    cmd: uv run mc plan-s2
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - data/raw/matriz_distancias.csv
+      - src/madre_coraje/estimation
+      - src/madre_coraje/routing
+      - src/madre_coraje/planning.py
+      - src/madre_coraje/pipeline.py
+    params:
+      - planning
+      - waste
+      - operations
+      - estimation
+      - policy.max_overflow_risk_s2
+      - policy.min_candidate_risk
+      - solver
+    outs:
+      - results/plans/S2_TEX.json:
+          cache: false
+      - results/plans/S2_ACE.json:
+          cache: false
+      - results/scenarios/S2_TEX.json:
+          cache: false
+      - results/scenarios/S2_ACE.json:
+          cache: false
+      - results/plan_s2.json:
+          cache: false
+
+  # única etapa que cruza el escenario 2 con los sensores: evalúa después, no decide (S-21)
+  evaluate_s2:
+    cmd: uv run mc evaluate-s2
+    deps:
+      - data/raw/lecturas_sensores.csv
+      - data/raw/contenedores.csv
+      - src/madre_coraje/evaluation.py
+      - src/madre_coraje/pipeline.py
+      - results/estimation/S2_states.json
+      - results/scenarios/S1_TEX.json
+      - results/scenarios/S1_ACE.json
+      - results/scenarios/S2_TEX.json
+      - results/scenarios/S2_ACE.json
+    params:
+      - planning
+    outs:
+      - results/evaluation/S2_vs_sensors.json:
+          cache: false
+      - results/exports/evaluacion_s2_sensores.xlsx:
+          cache: false
+      - results/evaluation_s2.json:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -167,6 +220,8 @@ stages:
       - results/eda.json
       - results/estimation_s2.json
       - results/validation_s2.json
+      - results/plan_s2.json
+      - results/evaluation_s2.json
     metrics:
       - results/metrics.json:
           cache: false

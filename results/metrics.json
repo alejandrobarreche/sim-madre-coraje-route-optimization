@@ -577,6 +577,113 @@
       }
     }
   },
+  "plan_s2": {
+    "policy_tau": 0.1,
+    "TEX": {
+      "kpis": {
+        "n_containers": 13,
+        "kg": 2205.75,
+        "km": 33.383,
+        "end_min": 678.1192000000001,
+        "cost_eur": 83.36,
+        "route_cost_eur": 14.02,
+        "driver_cost_eur": 69.34,
+        "expected_overflows": 0.492
+      },
+      "trips": 2,
+      "trip_loads_kg": [
+        900.8,
+        1304.9
+      ],
+      "mandatory": 13,
+      "candidates": 23,
+      "optional_taken": 0,
+      "postponed": [],
+      "saturated_at_reading": 3,
+      "imputed_readings": 0,
+      "solver_stopped_by_time": false
+    },
+    "ACE": {
+      "kpis": {
+        "n_containers": 6,
+        "kg": 546.3,
+        "km": 21.372,
+        "end_min": 570.2928,
+        "cost_eur": 37.16,
+        "route_cost_eur": 5.56,
+        "driver_cost_eur": 31.6,
+        "expected_overflows": 0.027
+      },
+      "trips": 1,
+      "trip_loads_kg": [
+        546.3
+      ],
+      "mandatory": 5,
+      "candidates": 6,
+      "optional_taken": 1,
+      "postponed": [],
+      "saturated_at_reading": 1,
+      "imputed_readings": 0,
+      "solver_stopped_by_time": false
+    }
+  },
+  "evaluation_s2": {
+    "reading_moment": "2026-11-23T06:00",
+    "by_waste": {
+      "ACE": {
+        "containers": 30,
+        "readings_used": 27,
+        "missing_readings": 2,
+        "saturated_readings": 1,
+        "mae_kg": 5.77,
+        "bias_kg": -1.77,
+        "rmse_kg": 6.78,
+        "mae_pct": 4.44,
+        "coverage": 0.4815,
+        "worst": {
+          "id": "ACE-015",
+          "error_kg": -13.6
+        },
+        "kg_estimated": 1405.0,
+        "kg_measured": 1326.0,
+        "decisions": {
+          "ambos": 5,
+          "solo S2": 1,
+          "solo S1": 2,
+          "ninguno": 22
+        },
+        "saturated_left_by_s2": 0,
+        "expected_overflows_by_sensors": 0.612,
+        "expected_overflows_by_model": 0.027
+      },
+      "TEX": {
+        "containers": 60,
+        "readings_used": 54,
+        "missing_readings": 1,
+        "saturated_readings": 5,
+        "mae_kg": 17.39,
+        "bias_kg": -3.83,
+        "rmse_kg": 24.15,
+        "mae_pct": 7.9,
+        "coverage": 0.6852,
+        "worst": {
+          "id": "TEX-023",
+          "error_kg": -68.9
+        },
+        "kg_estimated": 5467.9,
+        "kg_measured": 5688.8,
+        "decisions": {
+          "ambos": 8,
+          "solo S2": 5,
+          "solo S1": 3,
+          "ninguno": 44
+        },
+        "saturated_left_by_s2": 0,
+        "expected_overflows_by_sensors": 1.371,
+        "expected_overflows_by_model": 0.492
+      }
+    }
+  },
   "solver_benchmark": {
     "milp_time_limit_s": 60.0,
     "instances": [
