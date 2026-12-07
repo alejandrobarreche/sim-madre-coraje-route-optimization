@@ -73,6 +73,12 @@ def estimate_s2() -> None:
     typer.echo(pipeline.stage_estimate_s2())
 
 
+@app.command("validate-s2")
+def validate_s2() -> None:
+    """Escenario 2: valida el modelo entrenado hasta el 31-ago con las visitas posteriores (#15)."""
+    typer.echo(pipeline.stage_validate_s2())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

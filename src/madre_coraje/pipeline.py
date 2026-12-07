@@ -14,6 +14,7 @@ from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summa
 from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
 from madre_coraje.estimation.eda import eda_summary, interval_rates
 from madre_coraje.estimation.fill_model import FillModel, fit_fill_model
+from madre_coraje.estimation.validation import predict_visits, validation_summary
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot, load_distances
@@ -38,6 +39,7 @@ STAGE_RESULTS = {
     "plan_s1": RESULTS / "plan_s1.json",
     "eda": RESULTS / "eda.json",
     "estimation_s2": RESULTS / "estimation_s2.json",
+    "validation_s2": RESULTS / "validation_s2.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
@@ -337,6 +339,62 @@ def stage_estimate_s2() -> Path:
         "by_waste": by_waste,
     }
     return write_json(STAGE_RESULTS["estimation_s2"], payload)
+
+
+VALIDATION_LABELS = {
+    "fecha": "Fecha",
+    "id": "Contenedor",
+    "tipo": "Residuo",
+    "dias_desde_ultima": "Días desde la visita anterior",
+    "kg_recogidos": "kg recogidos (real)",
+    "estado_observado": "Estado observado",
+    "capacity_kg": "Capacidad (kg)",
+    "kg_pred": "kg previstos (esperanza topada)",
+    "kg_low": "Límite inferior del intervalo",
+    "kg_high": "Límite superior del intervalo",
+    "p_overflow": "P(desborde en la visita)",
+    "kg_naive": "kg previstos (referencia ingenua)",
+    "overflow": "Desbordado (real)",
+    "alarm": "Alarma (P ≥ umbral)",
+    "in_mae": "Entra en el MAE",
+    "new_container": "Instalado en 2026",
+    "abs_error": "|error| (kg)",
+}
+
+
+def stage_validate_s2() -> Path:
+    """Validación temporal del escenario 2: entrena hasta el corte y predice las visitas posteriores (#15)."""
+    params = load_params()
+    containers = load_containers()
+    level, threshold = params.estimation.interval_level, params.policy.max_overflow_risk_s2
+    model = fill_model(pd.Timestamp(params.validation_split.train_until))
+    visits = predict_visits(model, load_history(), containers, level)
+    summary = validation_summary(visits, threshold, level)
+    table = visits.assign(
+        fecha=visits["fecha"].dt.date,
+        alarm=visits["p_overflow"] >= threshold,
+        abs_error=(visits["kg_pred"] - visits["kg_recogidos"]).abs().where(visits["in_mae"]),
+    )[list(VALIDATION_LABELS)]
+    numeric = table.select_dtypes("number").columns
+    table[numeric] = table[numeric].round(4)
+    confusion = pd.DataFrame(
+        [{"Residuo": w, **v["confusion"]} for w, v in summary["by_waste"].items()]
+    ).rename(
+        columns={
+            "anticipated": "Desbordes anticipados",
+            "missed": "Desbordes no anticipados",
+            "false_alarms": "Falsas alarmas",
+            "quiet_ok": "Sin alarma ni desborde",
+        }
+    )
+    write_workbook(
+        RESULTS / "exports" / "validacion_s2.xlsx",
+        {"Visitas": table.rename(columns=VALIDATION_LABELS), "Matriz de confusión": confusion},
+    )
+    return write_json(
+        STAGE_RESULTS["validation_s2"],
+        {"trained_until": str(params.validation_split.train_until), **summary},
+    )
 
 
 def stage_results() -> dict[str, Any]:

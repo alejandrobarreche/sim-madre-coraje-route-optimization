@@ -254,9 +254,41 @@ con $\sum_m \alpha_m = 0$, $u_i \sim \mathcal N(0, \tau^2)$ y todos los parámet
 
 Los parámetros se ajustan por máxima verosimilitud penalizada con gradiente analítico, y $\tau$ maximizando la marginal. Con todo el histórico hasta el 23-nov, el modelo espera a las 06:00 `{python} s2("TEX", "expected_kg_now", digits=0)` kg en los contenedores de textil y `{python} s2("ACE", "expected_kg_now", digits=0)` kg en los de aceite. No ve las lecturas de los sensores: import-linter y `tests/test_no_leakage.py` lo impiden.
 
-## Validación, riesgo y ruta {#sec-ruta-s2}
+## Validación temporal {#sec-validacion-s2}
 
-[PENDIENTE · M3] Validación temporal (entrenamiento hasta el 31-08-2026): error medio en kg, desbordes anticipados y falsas alarmas. Riesgo máximo aceptado y su justificación con costes. Ruta del 23-nov.
+Como pide el enunciado, el modelo se ajusta solo con las visitas hasta el `{python} m("validation_s2", "trained_until")` y se queda fijo. Con él se predice cada recogida posterior (del `{python} m("validation_s2", "test_from")` al `{python} m("validation_s2", "test_to")`) a partir de su intervalo real, sin saber qué se encontró (S-19). Un desborde se da por anticipado si el modelo le daba una probabilidad de al menos el `{python} pct("validation_s2", "alarm_threshold", digits=0)` (el riesgo máximo provisional de S-03).
+
+```{python}
+#| label: tbl-validacion-s2
+#| tbl-cap: "Validación temporal del escenario 2: modelo entrenado hasta el 31-08-2026 y fijo. El error en kg se mide en las visitas con peso y sin desborde (S-19). La referencia ingenua es el kg/día medio de cada contenedor por los días del intervalo."
+v = lambda w, *k, **kw: m("validation_s2", "by_waste", w, *k, **kw)
+vp = lambda w, *k: pct("validation_s2", "by_waste", w, *k, digits=0)
+Markdown("\n".join([
+    "| | Textil | Aceite |",
+    "|---|---:|---:|",
+    f"| Visitas posteriores al corte | {v('TEX', 'test_visits')} | {v('ACE', 'test_visits')} |",
+    f"| Visitas en el error en kg | {v('TEX', 'visits')} | {v('ACE', 'visits')} |",
+    f"| Error medio absoluto (kg) | {v('TEX', 'mae_kg', digits=1)} | {v('ACE', 'mae_kg', digits=1)} |",
+    f"| Error medio de la referencia ingenua (kg) | {v('TEX', 'mae_naive_kg', digits=1)} | {v('ACE', 'mae_naive_kg', digits=1)} |",
+    f"| Sesgo (kg, + = sobrestima) | {v('TEX', 'bias_kg', digits=1)} | {v('ACE', 'bias_kg', digits=1)} |",
+    f"| Cobertura del intervalo del 80 % | {vp('TEX', 'coverage')} | {vp('ACE', 'coverage')} |",
+    f"| Desbordes reales | {v('TEX', 'overflows')} | {v('ACE', 'overflows')} |",
+    f"| Desbordes anticipados | {v('TEX', 'confusion', 'anticipated')} | {v('ACE', 'confusion', 'anticipated')} |",
+    f"| Desbordes no anticipados | {v('TEX', 'confusion', 'missed')} | {v('ACE', 'confusion', 'missed')} |",
+    f"| Falsas alarmas | {v('TEX', 'confusion', 'false_alarms')} | {v('ACE', 'confusion', 'false_alarms')} |",
+    f"| Sin alarma ni desborde | {v('TEX', 'confusion', 'quiet_ok')} | {v('ACE', 'confusion', 'quiet_ok')} |",
+]))
+```
+
+El error medio es de `{python} v("TEX", "mae_kg", digits=1)` kg por visita en textil y `{python} v("ACE", "mae_kg", digits=1)` kg en aceite, frente a `{python} v("TEX", "mae_naive_kg", digits=1)` y `{python} v("ACE", "mae_naive_kg", digits=1)` kg con la referencia ingenua (@tbl-validacion-s2). El intervalo del 80 % contiene el valor real en el `{python} vp("TEX", "coverage")` y el `{python} vp("ACE", "coverage")` de las visitas, así que la incertidumbre está bien medida. Con el umbral del `{python} pct("validation_s2", "alarm_threshold", digits=0)` se habrían anticipado `{python} v("TEX", "confusion", "anticipated")` de los `{python} v("TEX", "overflows")` desbordes de textil y `{python} v("ACE", "confusion", "anticipated")` de los `{python} v("ACE", "overflows")` de aceite, a cambio de `{python} v("TEX", "confusion", "false_alarms")` y `{python} v("ACE", "confusion", "false_alarms")` falsas alarmas. Una falsa alarma cuesta una visita algo adelantada; un desborde no anticipado, 30 € o 20 €. La curva de aciertos y falsas alarmas por umbral (`results/validation_s2.json`) es la base para fijar el riesgo máximo en la siguiente sección.
+
+El punto débil son los `{python} v("TEX", "new_containers", "visits")` pesajes de los contenedores instalados en 2026. Dos de ellos no tienen ninguna visita antes del corte y el modelo, fijo, solo puede predecirlos con la media de su tipo de ubicación. Su error medio sube a `{python} v("TEX", "new_containers", "mae_kg", digits=0)` kg y su intervalo solo acierta en el `{python} vp("TEX", "new_containers", "coverage")` de los casos. En operación el modelo se reajustaría con cada ruta, pero un contenedor nuevo es precisamente donde un sensor aporta más (@sec-economia).
+
+`results/exports/validacion_s2.xlsx` trae cada visita con su predicción, su intervalo, su probabilidad de desborde y si sonó la alarma, para recalcular cualquier cifra de la tabla.
+
+## Riesgo máximo y ruta {#sec-ruta-s2}
+
+[PENDIENTE · M3] Riesgo máximo aceptado y su justificación con costes (#16). Ruta del 23-nov y error frente a las lecturas reales (#17).
 
 # Sensores sí o no {#sec-economia}
 
