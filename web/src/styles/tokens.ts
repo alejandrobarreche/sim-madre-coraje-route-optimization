@@ -7,46 +7,46 @@ export const tokens = {
   },
   "color": {
     "brand": {
-      "primary": "#00463C",
-      "primary-strong": "#002F28",
-      "primary-soft": "#E6F5C8",
-      "accent": "#FF6F59",
-      "accent-soft": "#FFE3DD"
+      "primary": "#161412",
+      "primary-strong": "#000000",
+      "primary-soft": "#E6E6E2",
+      "accent": "#E3A21A",
+      "accent-soft": "#F6E7C1"
     },
     "neutral": {
       "0": "#FFFFFF",
-      "50": "#F7F6F2",
-      "100": "#EDEBE4",
-      "300": "#C9C5B9",
-      "500": "#8A867B",
-      "700": "#4A473F",
-      "900": "#1E1D1A"
+      "50": "#F2F2F0",
+      "100": "#E6E6E2",
+      "300": "#CDCCC6",
+      "500": "#8A8780",
+      "700": "#4A4741",
+      "900": "#161412"
     },
     "waste": {
       "TEX": "#3B5BA9",
       "ACE": "#D69A1F"
     },
     "fill": {
-      "0": "#EEF6E2",
-      "25": "#C3E3A6",
-      "50": "#6FBF8E",
-      "75": "#1F8A7A",
-      "100": "#0B4F4A",
-      "overflow": "#B3261E"
+      "0": "#F3EEDF",
+      "25": "#EED9A0",
+      "50": "#E3A21A",
+      "75": "#A9690F",
+      "100": "#5C3A0A",
+      "overflow": "#161412"
     },
     "trip": {
-      "1": "#0072B2",
-      "2": "#E69F00",
-      "3": "#009E73",
-      "4": "#CC79A7",
-      "5": "#56B4E9",
-      "6": "#D55E00"
+      "1": "#3D82D6",
+      "2": "#C74A2A",
+      "3": "#161412",
+      "4": "#6FA8E8",
+      "5": "#E07A5F",
+      "6": "#8A8780"
     },
     "semantic": {
       "ok": "#2E7D4F",
       "warning": "#B7791F",
       "danger": "#B3261E",
-      "info": "#2F6690"
+      "info": "#3D82D6"
     }
   },
   "font": {

@@ -26,6 +26,12 @@ function results(): Plugin {
 export default defineConfig({
   base: "./",
   plugins: [react(), results()],
+  // dos páginas: la portada del trabajo (index.html) y la app de planificación (app.html)
+  build: {
+    rollupOptions: {
+      input: { index: resolve(__dirname, "index.html"), app: resolve(__dirname, "app.html") },
+    },
+  },
   server: { proxy: { "/api": "http://127.0.0.1:8000" } },
   test: { environment: "jsdom" },
 });

@@ -61,6 +61,18 @@ function Nav({ route, onPick }: { route: Route; onPick?: () => void }) {
   );
 }
 
+/** Vuelta a la portada del trabajo (index.html), la web desde la que se entra a la app. */
+function BackToSite() {
+  return (
+    <a className="nav-item back-link" href="./">
+      <Icon>
+        <path d="M9.5 3.5 5 8l4.5 4.5M5.5 8H13" strokeLinecap="round" strokeLinejoin="round" />
+      </Icon>
+      Volver a la web
+    </a>
+  );
+}
+
 function Mark() {
   return (
     <a className="mark" href={toHash({ view: "plan", scenario: "S1", waste: "TEX" })}>
@@ -83,6 +95,7 @@ export function Shell(props: { route: Route; source: Source | null; date: string
         </div>
         <Nav route={route} />
         <div className="sidebar-foot">
+          <BackToSite />
           <p>{tokens.brand.tagline}</p>
           <p className="faint">Caso Madre Coraje · datos sintéticos con fines docentes</p>
         </div>
@@ -120,6 +133,7 @@ export function Shell(props: { route: Route; source: Source | null; date: string
             <span className="scope-meta">60 contenedores de textil · 30 de aceite</span>
           </div>
           <Nav route={route} onPick={() => setMenuOpen(false)} />
+          <BackToSite />
         </div>
       )}
       <main className="sheet">{props.children}</main>
