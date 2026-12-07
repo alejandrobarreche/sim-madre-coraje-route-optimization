@@ -11,6 +11,16 @@ import yaml
 from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioResult, Waste
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
 from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
+from madre_coraje.economics.backtest import (
+    BacktestInputs,
+    backtest_params,
+    fixed_planner,
+    reconstruct_deposits,
+    run_backtest,
+    s1_planner,
+    s2_planner,
+)
+from madre_coraje.economics.comparison import annual_comparison, seasonal_factor, window_totals
 from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
 from madre_coraje.economics.risk_threshold import (
     break_even_risk,
@@ -25,6 +35,7 @@ from madre_coraje.estimation.fill_model import FillModel, fit_fill_model
 from madre_coraje.estimation.plan_rule import model_selection
 from madre_coraje.estimation.validation import predict_visits, validation_summary
 from madre_coraje.evaluation import readings_at, sensor_check, sensor_check_summary
+from madre_coraje.exports.comparison_workbook import write_comparison_workbook
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot, load_distances
@@ -53,6 +64,7 @@ STAGE_RESULTS = {
     "plan_s2": RESULTS / "plan_s2.json",
     "evaluation_s2": RESULTS / "evaluation_s2.json",
     "risk_threshold": RESULTS / "risk_threshold.json",
+    "economics": RESULTS / "economics.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
@@ -578,6 +590,102 @@ def stage_risk_threshold() -> Path:
         curves[waste] = {"validation": _curve_records(val_curve), "day": _curve_records(curve)}
     write_json(RISK_CURVES_PATH, curves)
     return write_json(STAGE_RESULTS["risk_threshold"], payload)
+
+
+def _same_day(params: Any) -> dict[str, Any]:
+    """El 23-nov con los dos escenarios: coste y desbordes esperados medidos con los sensores (S-21)."""
+    s1 = json.loads(STAGE_RESULTS["plan_s1"].read_text(encoding="utf-8"))
+    s2 = json.loads(STAGE_RESULTS["plan_s2"].read_text(encoding="utf-8"))
+    ev = json.loads(STAGE_RESULTS["evaluation_s2"].read_text(encoding="utf-8"))["by_waste"]
+    out: dict[str, Any] = {}
+    for waste in WASTES:
+        cost = params.waste[waste].overflow_cost_eur
+        rows = {
+            "S1": (s1[waste]["kpis"]["cost_eur"], s1[waste]["kpis"]["expected_overflows"]),
+            "S2": (s2[waste]["kpis"]["cost_eur"], ev[waste]["expected_overflows_by_sensors"]),
+        }
+        out[waste] = {
+            k: {
+                "operating_cost_eur": op,
+                "expected_overflows": round(eo, 3),
+                "total_cost_eur": round(op + eo * cost, 2),
+            }
+            for k, (op, eo) in rows.items()
+        }
+    return out
+
+
+def stage_economics() -> Path:
+    """Tres políticas con los depósitos reales de los sensores y su coste anual (#18, S-23 a S-25)."""
+    params = load_params()
+    e = params.economics
+    containers, history = load_containers(), load_history()
+    deposits = reconstruct_deposits(
+        load_sensor_readings(), containers, params, e.backtest_from, e.backtest_to
+    )
+    model = fit_fill_model(
+        history,
+        containers,
+        pd.Timestamp(e.backtest_from) - pd.Timedelta(days=1),
+        hhmm_to_min(params.operations.shift_start) / (24 * 60),
+        params.estimation.location_prior_sd_log,
+    )
+    inputs = BacktestInputs(
+        backtest_params(params),
+        containers,
+        load_distances(),
+        load_sensor_readings(),
+        history,
+        model,
+        deposits,
+    )
+    days = run_backtest(inputs, {"fixed": fixed_planner, "S1": s1_planner, "S2": s2_planner})
+    totals = window_totals(days)
+    weeks = len(deposits.pct.index) / 7
+    seasonal: dict[str, float] = {
+        w: seasonal_factor(model.summary()[w]["monthly_factor"], e.backtest_from, e.backtest_to)  # type: ignore[arg-type]
+        for w in WASTES
+    }
+    n_sensors = int(containers["tipo"].isin(WASTES).sum())
+    annual = annual_comparison(totals, params, weeks, seasonal, n_sensors)
+    window = history[
+        (history["fecha"].dt.date >= e.backtest_from) & (history["fecha"].dt.date <= e.backtest_to)
+    ]
+    real_overflows = window[window["estado_observado"] == "desbordado"].groupby("tipo").size()
+    out = days.assign(fecha=days["fecha"].astype(str)).round(3)
+    write_json(RESULTS / "economics" / "backtest_days.json", _curve_records(out))
+    write_comparison_workbook(
+        RESULTS / "exports" / "comparativa_sensores.xlsx",
+        params,
+        totals=totals,
+        weeks_simulated=weeks,
+        seasonal=seasonal,
+        n_sensors=n_sensors,
+    )
+    payload = {
+        "backtest_from": str(e.backtest_from),
+        "backtest_to": str(e.backtest_to),
+        "weeks_simulated": round(weeks, 3),
+        "deposits_from_rate_share": {
+            w: round(
+                float(
+                    deposits.from_rate[[c for c in deposits.from_rate.columns if str(c).startswith(w)]]
+                    .to_numpy()
+                    .mean()
+                ),
+                4,
+            )
+            for w in WASTES
+        },
+        "window": {
+            policy: {w: {k: round(v, 2) for k, v in totals[policy][w].items()} for w in WASTES}
+            for policy in ("fixed", "S1", "S2")
+        },
+        "fixed_real_overflows": {w: int(real_overflows.get(w, 0)) for w in WASTES},
+        "annual": annual,
+        "same_day": _same_day(params),
+    }
+    return write_json(STAGE_RESULTS["economics"], payload)
 
 
 def stage_results() -> dict[str, Any]:

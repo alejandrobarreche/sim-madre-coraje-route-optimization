@@ -236,6 +236,42 @@ stages:
       - results/risk_threshold/curves.json:
           cache: false
 
+  # simula las tres políticas con los depósitos reales de los sensores: solo evalúa, no decide (S-23)
+  economics:
+    cmd: uv run mc economics
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - data/raw/matriz_distancias.csv
+      - data/raw/lecturas_sensores.csv
+      - src/madre_coraje/economics
+      - src/madre_coraje/estimation
+      - src/madre_coraje/selection
+      - src/madre_coraje/routing
+      - src/madre_coraje/planning.py
+      - src/madre_coraje/exports
+      - src/madre_coraje/pipeline.py
+      - results/plan_s1.json
+      - results/plan_s2.json
+      - results/evaluation_s2.json
+    params:
+      - planning
+      - waste
+      - operations
+      - sensors
+      - sensor_model
+      - estimation
+      - policy
+      - economics
+      - solver
+    outs:
+      - results/economics.json:
+          cache: false
+      - results/economics/backtest_days.json:
+          cache: false
+      - results/exports/comparativa_sensores.xlsx:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -252,6 +288,7 @@ stages:
       - results/plan_s2.json
       - results/evaluation_s2.json
       - results/risk_threshold.json
+      - results/economics.json
     metrics:
       - results/metrics.json:
           cache: false

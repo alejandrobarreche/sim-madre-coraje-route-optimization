@@ -203,3 +203,30 @@
   fuente: "ENUNCIADO#datos-de-la-operacion; ENUNCIADO#restricciones (4)"
   estado: propuesto
   responsable: ""
+
+- id: S-23
+  titulo: Simulación de las tres políticas con los depósitos reales de los sensores
+  supuesto: "Lo que se deposita cada día en cada contenedor sale de la diferencia entre dos lecturas consecutivas del mismo tramo entre vaciados (S-10), interpolando una lectura ausente dentro del tramo. Donde no hay diferencia útil (vaciado histórico en el intervalo, lectura al 100 % o hueco en un extremo del tramo) se usa el ritmo de S-10 con su efecto del día de la semana. Con esos depósitos se simulan del 12-oct al 22-nov de 2026 (params.yaml → economics.backtest_from/to) tres políticas que parten del mismo nivel real: las rutas fijas (las visitas que se hicieron de verdad), el escenario 1 (lectura simulada = nivel real + error N(0, 2 puntos), 2 % de lecturas ausentes, semilla fija; el ritmo sigue saliendo de las lecturas reales) y el escenario 2 (modelo de llenado ajustado con el histórico hasta el 11-oct, fijo, cuyo último vaciado pasa a ser cada visita propia). Las dos primeras semanas de lecturas solo sirven para que el escenario 1 estime ritmos. Lo depositado en un día se reparte uniformemente y la visita recoge lo que entró antes de su llegada; un desborde es un episodio que cuenta una vez hasta que el contenedor se vacía. Los VRP de la simulación paran a las 100 soluciones (economics.solution_limit) con 20 s de red de seguridad."
+  justificacion: "Un solo día no basta para decidir si compensan los sensores: el saldo está cerca de cero. Con los depósitos reales las tres políticas se comparan con los mismos datos, y sumar diferencias de lecturas de un mismo tramo no acumula el error del sensor. La simulación de las rutas fijas se contrasta con los desbordes que anotaron los conductores en esas semanas. Los depósitos con el contenedor al 100 % se desconocen y el ritmo de S-10 excluye esas lecturas, así que en los contenedores que más se desbordan los depósitos se infravaloran y la simulación favorece algo a las políticas que los recogen tarde."
+  impacto: "Coste de cada política, ahorro de los sensores y saldo anual (#18); base de la sensorización parcial (#19) y de la sensibilidad (#20)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (4)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-24
+  titulo: Coste anual de los sensores por amortización lineal
+  supuesto: "Coste anual de sensorizar n contenedores = n × (165 € / 5 años + 12 × 1,80 €), sin descuento financiero ni valor residual."
+  justificacion: "El enunciado da el precio instalado, la cuota mensual y la vida útil, pero no un tipo de interés. Con un descuento positivo el coste anual equivalente sería algo mayor, así que la cuenta favorece ligeramente a los sensores."
+  impacto: "Saldo anual de los sensores y precio de equilibrio del sensor (#18, #20)."
+  fuente: "ENUNCIADO#datos-de-la-operacion"
+  estado: propuesto
+  responsable: ""
+
+- id: S-25
+  titulo: Proyección a un año con el factor estacional del modelo de llenado
+  supuesto: "Lo de las semanas simuladas se lleva a un año multiplicando por 52 semanas / semanas simuladas (params.yaml → economics.weeks_per_year) y por el factor estacional de cada residuo: la media de los factores mensuales del modelo de llenado (S-16) en un año frente a su media en el periodo simulado. Se aplica igual al coste operativo, a los desbordes y a los kg. No se incluyen festivos ni el crecimiento interanual."
+  justificacion: "Octubre y noviembre son meses de cambio de armario en el textil, así que escalar sin corregir sobrestimaría el año. El factor sale del propio modelo del escenario 2 y no de los sensores. Escalar el coste operativo con el llenado es una aproximación: parte del coste (salir a la ruta) no depende del volumen. Como el mismo factor se aplica a las tres políticas, afecta poco a la diferencia entre ellas."
+  impacto: "Coste anual de cada política y saldo de los sensores (#18)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (4)"
+  estado: propuesto
+  responsable: ""
