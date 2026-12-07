@@ -5,25 +5,25 @@ logo:
   medium: assets/logo.svg
 color:
   palette:
-    primary: '#00463C'
-    primary-strong: '#002F28'
-    primary-soft: '#E6F5C8'
-    accent: '#FF6F59'
-    accent-soft: '#FFE3DD'
+    primary: '#161412'
+    primary-strong: '#000000'
+    primary-soft: '#E6E6E2'
+    accent: '#E3A21A'
+    accent-soft: '#F6E7C1'
     ok: '#2E7D4F'
     warning: '#B7791F'
     danger: '#B3261E'
-    info: '#2F6690'
+    info: '#3D82D6'
     tex: '#3B5BA9'
     ace: '#D69A1F'
-  primary: '#00463C'
-  secondary: '#FF6F59'
-  foreground: '#1E1D1A'
-  background: '#F7F6F2'
+  primary: '#161412'
+  secondary: '#E3A21A'
+  foreground: '#161412'
+  background: '#F2F2F0'
   success: '#2E7D4F'
   warning: '#B7791F'
   danger: '#B3261E'
-  info: '#2F6690'
+  info: '#3D82D6'
 typography:
   fonts:
   - family: Inter Tight

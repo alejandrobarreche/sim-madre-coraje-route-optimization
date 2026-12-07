@@ -213,7 +213,12 @@ export function MapView(props: {
       <CircleMarker
         center={base}
         radius={9}
-        pathOptions={{ color: "#ffffff", weight: 2, fillColor: tokens.color.brand.primary, fillOpacity: 1 }}
+        pathOptions={{
+          color: tokens.color.brand.primary,
+          weight: 2,
+          fillColor: tokens.color.brand.accent,
+          fillOpacity: 1,
+        }}
       >
         <Tooltip direction="left" offset={[-10, 0]} permanent className="base-label">
           Base · Guadalcacín

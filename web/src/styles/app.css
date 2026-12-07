@@ -1,5 +1,6 @@
 /*
- * Vuelta · app de recogida. Estilo «framed sheet»: un marco teñido (barra lateral + barra superior) y el
+ * Vuelta · app de recogida. Paleta B de la portada (cal y albero) y su misma grotesca, Mona Sans.
+ * Estilo «framed sheet»: un marco teñido (barra lateral + barra superior) y el
  * trabajo sobre una hoja blanca con borde de 1 px, sin sombras. El color va en los datos: niveles de
  * llenado, viajes y estados. Los colores de marca salen de tokens.css (design/tokens.json).
  *
@@ -7,18 +8,20 @@
  * 1204 − 2 − 48 = 1154 útiles = mapa 758 + 16 + columna 380 = dos tarjetas de 569 + 16 + 569.
  */
 :root {
-  --ground: #f1f4f0;
+  --ground: var(--color-neutral-50);
   --surface: #ffffff;
-  --raised: #f7f8f6;
-  --active: #e4eae2;
-  --border: #e3e7e1;
-  --rule: #eef1ec;
-  --control: #c9d0c6;
+  --raised: #f7f7f5;
+  --active: var(--color-neutral-100);
+  --border: #e3e3de;
+  --rule: #eeeeea;
+  --control: var(--color-neutral-300);
   --text: var(--color-neutral-900);
-  --muted: #565b53;
-  --faint: #676b64;
+  --muted: #5c5850;
+  --faint: #6b675f;
   --primary: var(--color-brand-primary);
   --primary-strong: var(--color-brand-primary-strong);
+  --action: var(--color-brand-accent);
+  --action-hover: #efb43c;
   --negative: var(--color-fill-overflow);
   --pill-negative-bg: #fdecea;
   --pill-negative-ink: #8a1c16;
@@ -35,8 +38,8 @@
   --radius-card: 12px;
   --radius-control: 8px;
   --control-height: 34px;
-  --font: var(--font-family-body), system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* una sola grotesca (Inter) para todo; la mono solo para los identificadores de contenedor */
+  --font: "Mona Sans Variable", var(--font-family-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* una sola grotesca (Mona Sans, la de la portada) para todo; la mono solo para los identificadores */
   --font-head: var(--font);
   --font-mono: var(--font-family-mono), ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -174,6 +177,12 @@ nav {
   display: grid;
   gap: 6px;
   padding: 0 8px;
+}
+
+.back-link {
+  margin: 0 -8px 10px;
+  color: var(--text);
+  font-weight: 500;
 }
 
 .topbar {
@@ -325,12 +334,12 @@ h1 {
 }
 
 .button.primary {
-  background: var(--primary);
-  color: #fff;
+  background: var(--action);
+  color: var(--text);
 }
 
 .button.primary:hover {
-  background: var(--primary-strong);
+  background: var(--action-hover);
 }
 
 .button.secondary {
