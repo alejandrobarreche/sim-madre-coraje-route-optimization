@@ -12,6 +12,7 @@ from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioR
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
 from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
 from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
+from madre_coraje.estimation.eda import eda_summary, interval_rates
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot, load_distances
@@ -34,6 +35,7 @@ STAGE_RESULTS = {
     "diagnosis": RESULTS / "diagnosis.json",
     "fixed_routes": RESULTS / "fixed_routes.json",
     "plan_s1": RESULTS / "plan_s1.json",
+    "eda": RESULTS / "eda.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
@@ -282,6 +284,10 @@ def benchmark_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "max_ortools_s": max(r["ortools_s"] for r in rows),
         "max_milp_s": max(r["milp_s"] for r in rows),
     }
+
+
+def stage_eda() -> Path:
+    return write_json(STAGE_RESULTS["eda"], eda_summary(interval_rates(load_history(), load_containers())))
 
 
 def stage_results() -> dict[str, Any]:

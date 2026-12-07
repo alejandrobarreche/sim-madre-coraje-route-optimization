@@ -61,6 +61,12 @@ def benchmark() -> None:
     typer.echo(pipeline.run_solver_benchmark())
 
 
+@app.command("eda")
+def eda() -> None:
+    """Estacionalidad, colegios, eventos del aceite y tendencia en el histórico (#13)."""
+    typer.echo(pipeline.stage_eda())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""
