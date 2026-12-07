@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-from madre_coraje.contracts import DailyPlan, Kpis, Scenario, Stop, Trip, Waste
+from madre_coraje.contracts import DailyPlan, Kpis, PlanContext, Scenario, Stop, Trip, Waste
 from madre_coraje.params import Params
 
 MANDATORY_PENALTY_EUR = 1_000_000.0
@@ -144,11 +144,23 @@ def build_daily_plan(
             kg=round(sum(t.load_kg for t in trips), 2),
             km=round(km_total, 3),
             end_min=end,
-            cost_eur=round(route_cost + driver_cost, 2),
+            # el total es la suma de las dos partes publicadas, al céntimo
+            cost_eur=round(round(route_cost, 2) + round(driver_cost, 2), 2),
             route_cost_eur=round(route_cost, 2),
             driver_cost_eur=round(driver_cost, 2),
             expected_overflows=round(expected_overflows, 3),
         ),
         solver=solution.solver,
         params_hash=params_hash,
+        context=PlanContext(
+            vehicle=wp.vehicle_name,
+            vehicle_capacity_kg=wp.vehicle_capacity_kg,
+            service_min=wp.service_time_min,
+            unload_min=wp.unload_time_min,
+            shift_start_min=ops.shift_start_min,
+            shift_end_min=ops.shift_end_min,
+            restricted_end_min=ops.restricted_end_min,
+            reading_time=problem.params.planning.sensor_reading_time,
+            next_opportunity=problem.params.planning.next_opportunity[problem.waste],
+        ),
     )

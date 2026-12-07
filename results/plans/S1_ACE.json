@@ -83,5 +83,16 @@
     "expected_overflows": 0.257
   },
   "solver": "ortools-gls (límite 1000 soluciones)",
-  "params_hash": "a2a2132b8dfd"
+  "params_hash": "a1ea987c5ac4",
+  "context": {
+    "vehicle": "Furgoneta de aceite",
+    "vehicle_capacity_kg": 600.0,
+    "service_min": 4.0,
+    "unload_min": 15.0,
+    "shift_start_min": 480.0,
+    "shift_end_min": 900.0,
+    "restricted_end_min": 660.0,
+    "reading_time": "06:00",
+    "next_opportunity": "2026-11-30"
+  }
 }

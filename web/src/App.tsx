@@ -1,20 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
-import { Kpis } from "./components/Kpis";
-import { Legend } from "./components/Legend";
-import { MapView } from "./components/MapView";
-import { RouteSheet } from "./components/RouteSheet";
-import { Segmented } from "./components/Segmented";
-import type { DailyPlan, Network, Scenario, Waste } from "./contracts/types";
-import { loadNetwork, loadPlan, type Source } from "./lib/data";
-import { tokens } from "./styles/tokens";
+import { useEffect, useRef, useState } from "react";
+import { Shell } from "./components/Shell";
+import type { Network, ScenarioResult } from "./contracts/types";
+import { loadMetrics, loadNetwork, loadScenario, type Metrics, type Source } from "./lib/data";
+import { useRoute } from "./lib/route";
+import { CompareView } from "./views/CompareView";
+import { DriverView } from "./views/DriverView";
+import { PlanView } from "./views/PlanView";
+
+const PLANNING_DATE = "2026-11-23";
 
 export function App() {
-  const [scenario, setScenario] = useState<Scenario>("S1");
-  const [waste, setWaste] = useState<Waste>("TEX");
+  const [route, navigate] = useRoute();
   const [network, setNetwork] = useState<Network | null>(null);
   const [source, setSource] = useState<Source | null>(null);
-  const [plan, setPlan] = useState<DailyPlan | null>(null);
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [results, setResults] = useState<Record<string, ScenarioResult | null>>({});
+  const requested = useRef(new Set<string>());
 
   useEffect(() => {
     loadNetwork()
@@ -23,68 +25,50 @@ export function App() {
         setSource(source);
       })
       .catch((e: unknown) => setError(String(e)));
+    loadMetrics().then(setMetrics);
   }, []);
 
   useEffect(() => {
-    loadPlan(scenario, waste).then(setPlan);
-  }, [scenario, waste]);
+    for (const scenario of ["S1", "S2"] as const) {
+      const key = `${scenario}_${route.waste}`;
+      if (requested.current.has(key)) continue;
+      requested.current.add(key);
+      loadScenario(scenario, route.waste).then((r) => setResults((prev) => ({ ...prev, [key]: r })));
+    }
+  }, [route.waste]);
 
-  const containers = useMemo(
-    () => (network?.containers ?? []).filter((c) => c.waste === waste),
-    [network, waste],
-  );
+  const result = results[`${route.scenario}_${route.waste}`] ?? null;
+  const date = result?.plan?.date ?? PLANNING_DATE;
+
+  useEffect(() => {
+    const names = { plan: "Plan del día", conductor: "Hoja del conductor", comparar: "Comparar escenarios" };
+    document.title = `${names[route.view]} · Vuelta`;
+  }, [route.view]);
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <img src="./logo.svg" alt="" width={32} height={32} />
-          <div>
-            <h1>{tokens.brand.name}</h1>
-            <p>{tokens.brand.tagline}</p>
-          </div>
-        </div>
-        <div className="controls">
-          <Segmented
-            label="Escenario"
-            value={scenario}
-            onChange={setScenario}
-            options={[
-              { value: "S1", label: "Con sensores" },
-              { value: "S2", label: "Sin sensores" },
-            ]}
-          />
-          <Segmented
-            label="Residuo"
-            value={waste}
-            onChange={setWaste}
-            options={[
-              { value: "TEX", label: "Textil" },
-              { value: "ACE", label: "Aceite" },
-            ]}
-          />
-          {source && (
-            <span className={`badge ${source}`} title="En vivo = API FastAPI; estático = results/*.json">
-              {source === "live" ? "En vivo" : "Estático"}
-            </span>
-          )}
-        </div>
-      </header>
-      {error && <p className="error">No se pudo cargar la red: {error}. ¿Has ejecutado `make all`?</p>}
-      <main className="layout">
-        <div className="map-wrap">
-          {network && <MapView network={network} plan={plan} containers={containers} />}
-          <Legend />
-        </div>
-        <aside className="panel">
-          <p className="eyebrow">
-            Lunes 23 nov 2026 · {waste === "TEX" ? "Camión de textil" : "Furgoneta de aceite"}
-          </p>
-          <Kpis plan={plan} />
-          <RouteSheet plan={plan} />
-        </aside>
-      </main>
-      <footer className="foot">{tokens.brand.case} · Datos sintéticos con fines docentes</footer>
-    </div>
+    <Shell route={route} source={source} date={date}>
+      {error && (
+        <p className="notice error" role="alert">
+          No se pudo cargar la red: {error}. Ejecuta `make all` y vuelve a abrir la app.
+        </p>
+      )}
+      {!network && !error && <p className="empty">Cargando la red de contenedores…</p>}
+      {network && route.view === "plan" && (
+        <PlanView route={route} navigate={navigate} network={network} result={result} date={date} />
+      )}
+      {network && route.view === "conductor" && (
+        <DriverView route={route} navigate={navigate} result={result} date={date} />
+      )}
+      {network && route.view === "comparar" && (
+        <CompareView
+          route={route}
+          navigate={navigate}
+          metrics={metrics}
+          s1={results[`S1_${route.waste}`] ?? null}
+          s2={results[`S2_${route.waste}`] ?? null}
+          date={date}
+        />
+      )}
+    </Shell>
   );
 }

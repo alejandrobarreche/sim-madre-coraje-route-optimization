@@ -46,7 +46,29 @@ En `{python} m("diagnosis", "year")` el camión de textil hizo `{python} m("diag
 
 La consulta `SELECT * FROM analisis.diagnostico_2025` en `data/processed/madre_coraje.duckdb` reproduce la tabla, y `results/exports/diagnostico_2025.xlsx` la desglosa por contenedor.
 
-[PENDIENTE · #5] km aproximados de las rutas fijas y coste por kg recogido.
+### km y coste por kg de las rutas fijas {#sec-coste-fijo}
+
+El histórico dice qué contenedores se vaciaron cada día, pero no en qué orden. Cada día de ruta de 2025 se reconstruye con el mismo modelo de rutas que usan los escenarios dinámicos (@sec-s1), con los contenedores visitados como obligatorios y sus kg como carga (S-13). Los km son, por tanto, una cota inferior de los reales.
+
+```{python}
+#| label: tbl-coste-fijo
+#| tbl-cap: "Rutas fijas de 2025 reconstruidas (S-13). Coste = km + conductor por tiempo trabajado (S-11); desbordes a 30 € (textil) y 20 € (aceite)."
+f = lambda w, key, **kw: m("fixed_routes", w, key, **kw)
+Markdown("\n".join([
+    "| | Textil | Aceite |", "|---|---:|---:|",
+    f"| Días de ruta | {f('TEX', 'route_days')} | {f('ACE', 'route_days')} |",
+    f"| Días con dos viajes o más | {f('TEX', 'days_with_two_or_more_trips')} | {f('ACE', 'days_with_two_or_more_trips')} |",
+    f"| km | {f('TEX', 'km')} | {f('ACE', 'km')} |",
+    f"| Horas de conductor | {f('TEX', 'hours')} | {f('ACE', 'hours')} |",
+    f"| Coste km (€) | {f('TEX', 'route_cost_eur')} | {f('ACE', 'route_cost_eur')} |",
+    f"| Coste conductor (€) | {f('TEX', 'driver_cost_eur')} | {f('ACE', 'driver_cost_eur')} |",
+    f"| **Coste por kg recogido (€/kg)** | **{f('TEX', 'cost_per_kg_eur', digits=3)}** | **{f('ACE', 'cost_per_kg_eur', digits=3)}** |",
+    f"| Coste de los desbordes (€) | {f('TEX', 'overflow_cost_eur')} | {f('ACE', 'overflow_cost_eur')} |",
+    f"| Coste por kg con desbordes (€/kg) | {f('TEX', 'cost_per_kg_with_overflows_eur', digits=3)} | {f('ACE', 'cost_per_kg_with_overflows_eur', digits=3)} |",
+]))
+```
+
+Recoger un kg de ropa cuesta unos `{python} m("fixed_routes", "TEX", "cost_per_kg_eur", digits=3)` € y uno de aceite `{python} m("fixed_routes", "ACE", "cost_per_kg_eur", digits=3)` €, sobre todo por el tiempo del conductor, no por los km. Pero en textil los desbordes cuestan `{python} m("fixed_routes", "TEX", "overflow_cost_eur")` €, tanto como toda la operación de rutas (`{python} m("fixed_routes", "TEX", "cost_eur")` €): contándolos, el coste por kg se duplica. `results/exports/rutas_fijas_2025.xlsx` tiene cada día con su orden de visita, km y coste.
 
 ## Por qué una misma política provoca desbordes y visitas inútiles {#sec-heterogeneidad}
 

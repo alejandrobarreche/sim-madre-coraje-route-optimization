@@ -237,6 +237,17 @@
         "params_hash": {
           "title": "Params Hash",
           "type": "string"
+        },
+        "context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanContext"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -247,7 +258,8 @@
         "postponed",
         "kpis",
         "solver",
-        "params_hash"
+        "params_hash",
+        "context"
       ],
       "title": "DailyPlan",
       "type": "object"
@@ -306,6 +318,63 @@
         "expected_overflows"
       ],
       "title": "Kpis",
+      "type": "object"
+    },
+    "PlanContext": {
+      "additionalProperties": false,
+      "description": "Lo que el front necesita para dibujar la jornada y la hoja de ruta sin leer params.yaml.",
+      "properties": {
+        "vehicle": {
+          "title": "Vehicle",
+          "type": "string"
+        },
+        "vehicle_capacity_kg": {
+          "title": "Vehicle Capacity Kg",
+          "type": "number"
+        },
+        "service_min": {
+          "title": "Service Min",
+          "type": "number"
+        },
+        "unload_min": {
+          "title": "Unload Min",
+          "type": "number"
+        },
+        "shift_start_min": {
+          "title": "Shift Start Min",
+          "type": "number"
+        },
+        "shift_end_min": {
+          "title": "Shift End Min",
+          "type": "number"
+        },
+        "restricted_end_min": {
+          "description": "Hora límite para empezar a vaciar en Centro (S-07)",
+          "title": "Restricted End Min",
+          "type": "number"
+        },
+        "reading_time": {
+          "title": "Reading Time",
+          "type": "string"
+        },
+        "next_opportunity": {
+          "format": "date",
+          "title": "Next Opportunity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vehicle",
+        "vehicle_capacity_kg",
+        "service_min",
+        "unload_min",
+        "shift_start_min",
+        "shift_end_min",
+        "restricted_end_min",
+        "reading_time",
+        "next_opportunity"
+      ],
+      "title": "PlanContext",
       "type": "object"
     },
     "Stop": {

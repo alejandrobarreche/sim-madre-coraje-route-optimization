@@ -235,3 +235,6 @@ web/node_modules/
 web/dist/
 .claude/settings.local.json
 !web/src/lib/
+
+# Ficheros de trabajo de la skill de diseño (capturas e inspección)
+.taste-skill/

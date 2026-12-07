@@ -18,6 +18,7 @@ validation_split:
 
 waste:
   TEX:
+    vehicle_name: { value: "Camión de textil", source: "ENUNCIADO#datos-de-la-operacion" }
     container_capacity_kg: { value: 220, source: "ENUNCIADO#datos-de-la-operacion" }
     vehicle_capacity_kg: { value: 1400, source: "ENUNCIADO#datos-de-la-operacion" }
     cost_per_km_eur: { value: 0.42, source: "ENUNCIADO#datos-de-la-operacion" }
@@ -26,6 +27,7 @@ waste:
     overflow_cost_eur: { value: 30, source: "ENUNCIADO#datos-de-la-operacion" }
     fixed_policy_period_days: { value: 14, source: "ENUNCIADO#el-problema-la-recogida-en-jerez" }
   ACE:
+    vehicle_name: { value: "Furgoneta de aceite", source: "ENUNCIADO#datos-de-la-operacion" }
     container_capacity_kg: { value: 130, source: "ENUNCIADO#datos-de-la-operacion" }
     vehicle_capacity_kg: { value: 600, source: "ENUNCIADO#datos-de-la-operacion" }
     cost_per_km_eur: { value: 0.26, source: "ENUNCIADO#datos-de-la-operacion" }
