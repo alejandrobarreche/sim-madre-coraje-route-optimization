@@ -107,6 +107,16 @@ stages:
       - results/exports/rutas_fijas_2025.xlsx:
           cache: false
 
+  eda:
+    cmd: uv run mc eda
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - src/madre_coraje/estimation/eda.py
+    outs:
+      - results/eda.json:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -116,6 +126,7 @@ stages:
       - results/diagnosis.json
       - results/plan_s1.json
       - results/fixed_routes.json
+      - results/eda.json
     metrics:
       - results/metrics.json:
           cache: false
