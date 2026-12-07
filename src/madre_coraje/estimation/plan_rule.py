@@ -20,8 +20,12 @@ def model_selection(
     at: pd.Timestamp,
     horizon: pd.Timestamp,
     shift_end: pd.Timestamp,
+    threshold: float | None = None,
 ) -> pd.DataFrame:
-    """Riesgo, carga prevista y clase de cada contenedor de `waste` con el mismo esquema que S1."""
+    """Riesgo, carga prevista y clase de cada contenedor de `waste` con el mismo esquema que S1.
+
+    `threshold` sustituye al riesgo máximo de params.yaml (barrido de S-22)."""
+    tau = params.policy.max_overflow_risk_s2[waste] if threshold is None else threshold
     level = params.estimation.interval_level
     states = model.state(at, horizon, level)
     states = states[states["tipo"] == waste]
@@ -50,7 +54,7 @@ def model_selection(
             "rate_kg_per_min": np.maximum(load_kg - level_kg, 0.0) / minutes_today,
             "load_kg": load_kg,
             "capacity_kg": capacity,
-            "mandatory": risk >= policy.max_overflow_risk_s2,
+            "mandatory": risk >= tau,
             "penalty_eur": risk * overflow_cost,  # ec. @eq-prize
             "fill_q50": states["fill_q50"],
         },

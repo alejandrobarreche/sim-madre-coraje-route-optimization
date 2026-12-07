@@ -24,11 +24,11 @@
 
 - id: S-03
   titulo: Riesgo máximo de desborde aceptado en el escenario 2
-  supuesto: "Se recoge un contenedor si P(desborde antes de la siguiente oportunidad) > umbral. El umbral es un parámetro de negocio (params.yaml → policy.max_overflow_risk_s2) que se fija comparando el coste del desborde con el coste marginal de la visita."
-  justificacion: "El enunciado pide fijarlo y justificarlo con los costes, y lo propone como parámetro de sensibilidad. Compensa recoger si P × coste de desborde (30 €/20 €) > coste marginal de la visita (desvío en km + tiempo de conductor). Se valida la regla; el valor (10 % provisional) se calcula en el issue #16."
-  impacto: Selección de contenedores del escenario 2, comparación económica y análisis de sensibilidad.
+  supuesto: "Un contenedor es obligatorio si P(desborde antes de la siguiente oportunidad) ≥ τ, con un τ por residuo (params.yaml → policy.max_overflow_risk_s2): 12 % en textil y 14 % en aceite. τ es el umbral que minimiza el coste de la validación temporal (S-19): falsas alarmas × coste marginal de una visita (S-22) + desbordes no anticipados × coste del desborde (30 € y 20 €); ante empate, el menor. Por debajo de τ el contenedor sigue siendo opcional y el optimizador lo recoge si p × coste del desborde paga su desvío (S-20)."
+  justificacion: "El enunciado pide fijar el riesgo máximo y justificarlo con los costes. El umbral de equilibrio p* = coste marginal / coste del desborde es 8,3 % en textil (2,48 €/30 €) y 9,1 % en aceite (1,82 €/20 €), pero supone que el modelo está bien calibrado; la validación mide sus aciertos y falsas alarmas reales, y su mínimo cae en 12 % y 14 %. La curva es asimétrica: por debajo del mínimo sube despacio (cada falsa alarma cuesta unos 2 €) y por encima sube a saltos (cada desborde no anticipado cuesta 30 € o 20 €; en aceite, pasar del 15 % al 16 % ya pierde uno). Por eso, ante la duda, conviene quedarse por debajo. En la ruta del 23-nov, cualquier τ ≥ 12 % da la misma ruta, porque los opcionales con premio suficiente se recogen igual; τ solo cambia el plan cuando baja del umbral de equilibrio y obliga a visitas que no se pagan. Con el riesgo de los sensores (solo para comprobar, S-21) un τ del 5 % en textil ahorraría unos 2,5 € ese día: es la señal de que el modelo infravalora algunos riesgos (#17), no una razón para cambiar τ con un solo día. Datos: results/risk_threshold.json y results/risk_threshold/curves.json."
+  impacto: "Selección y ruta del escenario 2, alarmas de la validación, comparación económica (#18) y análisis de sensibilidad (#20)."
   fuente: "ENUNCIADO#restricciones (4); ENUNCIADO#que-teneis-que-responder (6)"
-  estado: validado
+  estado: propuesto
   responsable: "alejandrobarreche"
 
 - id: S-04
@@ -192,5 +192,14 @@
   justificacion: "Es lo que pide el enunciado: usar las lecturas reales del 23-nov para medir cuánto se equivocó el algoritmo, sin que entren en la estimación. Separarlo en una etapa propia hace verificable en dvc.yaml que plan_s2 no depende de los sensores."
   impacto: "Error por contenedor, cobertura y decisiones coincidentes o distintas entre escenarios de la pregunta 4 (#17, #18)."
   fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (4)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-22
+  titulo: Coste marginal de una visita y rejillas del análisis del umbral
+  supuesto: "El coste marginal de visitar un contenedor es el desvío respecto a una ruta que ya pasa por sus dos puntos más cercanos de su residuo o la base, d(a, i) + d(i, b) − d(a, b), pagado en km (0,42 €/km o 0,26 €/km) y en tiempo de conductor a 25 km/h, más el vaciado (6 o 4 min a 21 €/h). Se usa la mediana por residuo. Una falsa alarma de la validación cuesta una visita marginal. El umbral se busca en una rejilla de paso 0,01 (params.yaml → threshold_analysis.validation_grid_step) y la ruta del día se recalcula con los umbrales de threshold_analysis.day_grid, más el elegido y el vigente."
+  justificacion: "Es el mismo coste que paga el premio del optimizador (ec. eq-obj): km y minutos de conductor. Tomar los dos vecinos más cercanos lo hace independiente del umbral y de la ruta de un día concreto. Una visita aplazada no se ahorra: se hace más tarde. Por eso el coste marginal sobrestima lo que se ahorra al no recoger hoy, y p* es un tope prudente del umbral."
+  impacto: "Umbral de equilibrio y curva de coste de S-03 (#16)."
+  fuente: "ENUNCIADO#datos-de-la-operacion; ENUNCIADO#restricciones (4)"
   estado: propuesto
   responsable: ""

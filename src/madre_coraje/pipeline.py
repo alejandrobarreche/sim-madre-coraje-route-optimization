@@ -8,10 +8,18 @@ from typing import Any
 import pandas as pd
 import yaml
 
-from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioResult
+from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioResult, Waste
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
 from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
 from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
+from madre_coraje.economics.risk_threshold import (
+    break_even_risk,
+    choose_threshold,
+    day_curve,
+    validation_cost_curve,
+    validation_grid,
+    visit_cost,
+)
 from madre_coraje.estimation.eda import eda_summary, interval_rates
 from madre_coraje.estimation.fill_model import FillModel, fit_fill_model
 from madre_coraje.estimation.plan_rule import model_selection
@@ -23,7 +31,7 @@ from madre_coraje.io.network import load_containers, load_depot, load_distances
 from madre_coraje.io.paths import RESULTS
 from madre_coraje.io.sensors import load_sensor_readings
 from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, hhmm_to_min, load_params
-from madre_coraje.planning import day_summary, nodes_from_selection, plan_day
+from madre_coraje.planning import DayResult, day_summary, nodes_from_selection, plan_day
 from madre_coraje.routing.benchmark import run_benchmark, synthetic_problem, with_tight_trips
 from madre_coraje.routing.problem import RoutingProblem
 from madre_coraje.selection.rule import at_minute, risk_horizon, sensor_selection
@@ -44,9 +52,12 @@ STAGE_RESULTS = {
     "validation_s2": RESULTS / "validation_s2.json",
     "plan_s2": RESULTS / "plan_s2.json",
     "evaluation_s2": RESULTS / "evaluation_s2.json",
+    "risk_threshold": RESULTS / "risk_threshold.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
+# curvas fuera de metrics.json para no inflar el diff de métricas del PR
+RISK_CURVES_PATH = RESULTS / "risk_threshold" / "curves.json"
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
     "id": "Contenedor",
@@ -352,7 +363,7 @@ def stage_plan_s2() -> Path:
     at = planning_moment()
     model = fill_model(at)
     shift_end = at_minute(at, params.operations.shift_end_min)
-    summary: dict[str, Any] = {"policy_tau": params.policy.max_overflow_risk_s2}
+    summary: dict[str, Any] = {"policy_tau": dict(params.policy.max_overflow_risk_s2)}
     for waste in WASTES:
         selection = model_selection(
             model, params, waste, at=at, horizon=risk_horizon(params, waste), shift_end=shift_end
@@ -460,13 +471,13 @@ def stage_validate_s2() -> Path:
     """Validación temporal del escenario 2: entrena hasta el corte y predice las visitas posteriores (#15)."""
     params = load_params()
     containers = load_containers()
-    level, threshold = params.estimation.interval_level, params.policy.max_overflow_risk_s2
+    level, thresholds = params.estimation.interval_level, params.policy.max_overflow_risk_s2
     model = fill_model(pd.Timestamp(params.validation_split.train_until))
     visits = predict_visits(model, load_history(), containers, level)
-    summary = validation_summary(visits, threshold, level)
+    summary = validation_summary(visits, thresholds, level)
     table = visits.assign(
         fecha=visits["fecha"].dt.date,
-        alarm=visits["p_overflow"] >= threshold,
+        alarm=visits["p_overflow"] >= visits["tipo"].map(thresholds),
         abs_error=(visits["kg_pred"] - visits["kg_recogidos"]).abs().where(visits["in_mae"]),
     )[list(VALIDATION_LABELS)]
     numeric = table.select_dtypes("number").columns
@@ -489,6 +500,84 @@ def stage_validate_s2() -> Path:
         STAGE_RESULTS["validation_s2"],
         {"trained_until": str(params.validation_split.train_until), **summary},
     )
+
+
+def _curve_records(df: pd.DataFrame) -> list[dict[str, Any]]:
+    return [{str(k): v for k, v in row.items()} for row in df.round(4).to_dict("records")]
+
+
+def stage_risk_threshold() -> Path:
+    """Riesgo máximo del escenario 2 por residuo con la curva de coste frente al umbral (#16, S-03, S-22).
+
+    El umbral se elige solo con la validación temporal; la curva del día y su contraste con los sensores
+    (riesgo de S1, como en S-21) se publican para verificar, no deciden."""
+    params = load_params()
+    containers, distances = load_containers(), load_distances()
+    analysis = params.threshold_analysis
+    validation_model = fill_model(pd.Timestamp(params.validation_split.train_until))
+    visits = predict_visits(validation_model, load_history(), containers, params.estimation.interval_level)
+    at = planning_moment()
+    model = fill_model(at)
+    shift_end = at_minute(at, params.operations.shift_end_min)
+    sensor_risk = _scenario_decisions("S1")["p"]
+    payload: dict[str, Any] = {"by_waste": {}}
+    curves: dict[str, Any] = {}
+    for waste in WASTES:
+        overflow_cost = params.waste[waste].overflow_cost_eur
+        costs = visit_cost(containers, distances, params, waste)
+        median_cost = float(costs.median())
+        val_curve = validation_cost_curve(
+            visits[visits["tipo"] == waste],
+            validation_grid(analysis.validation_grid_step),
+            median_cost,
+            overflow_cost,
+        )
+        chosen = choose_threshold(val_curve)
+        current = params.policy.max_overflow_risk_s2[waste]
+        horizon = risk_horizon(params, waste)
+
+        def plan_for(tau: float, waste: Waste = waste, horizon: pd.Timestamp = horizon) -> DayResult:
+            selection = model_selection(
+                model, params, waste, at=at, horizon=horizon, shift_end=shift_end, threshold=tau
+            )
+            return plan_day(
+                selection,
+                containers,
+                distances,
+                params,
+                waste=waste,
+                scenario="S2",
+                date=params.planning.date,
+                params_hash=params_hash(),
+                fill_source="estimated",
+            )
+
+        grid = sorted({*analysis.day_grid, chosen, current})
+        curve = day_curve(plan_for, grid, overflow_cost, sensor_risk)
+        at_chosen = curve.loc[curve["threshold"] == chosen].iloc[0]
+        payload["by_waste"][waste] = {
+            "visit_cost_eur": {
+                "median": round(median_cost, 2),
+                "p10": round(float(costs.quantile(0.1)), 2),
+                "p90": round(float(costs.quantile(0.9)), 2),
+            },
+            "overflow_cost_eur": overflow_cost,
+            "break_even_risk": round(break_even_risk(median_cost, overflow_cost), 4),
+            "recommended": chosen,
+            "current": current,
+            "validation_cost_at_recommended": round(float(val_curve["cost_eur"].min()), 2),
+            "day_at_recommended": {
+                "postponed": int(at_chosen["postponed"]),
+                "operating_cost_eur": round(float(at_chosen["operating_cost_eur"]), 2),
+                "expected_overflows": round(float(at_chosen["expected_overflows"]), 3),
+                "expected_overflows_sensors": round(float(at_chosen["expected_overflows_sensors"]), 3),
+                "total_cost_eur": round(float(at_chosen["total_cost_eur"]), 2),
+                "total_cost_sensors_eur": round(float(at_chosen["total_cost_sensors_eur"]), 2),
+            },
+        }
+        curves[waste] = {"validation": _curve_records(val_curve), "day": _curve_records(curve)}
+    write_json(RISK_CURVES_PATH, curves)
+    return write_json(STAGE_RESULTS["risk_threshold"], payload)
 
 
 def stage_results() -> dict[str, Any]:

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from madre_coraje.contracts import Waste
 from madre_coraje.estimation.fill_model import OVERFLOW, FillModel
 
 CURVE_THRESHOLDS = (0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50, 0.70, 0.90)
@@ -78,12 +80,14 @@ def _errors(rows: pd.DataFrame) -> dict[str, Any]:
     }
 
 
-def validation_summary(visits: pd.DataFrame, threshold: float, level: float) -> dict[str, Any]:
+def validation_summary(
+    visits: pd.DataFrame, thresholds: Mapping[Waste, float], level: float
+) -> dict[str, Any]:
     by_waste: dict[str, Any] = {}
     for waste, group in visits.groupby("tipo"):
         mae_rows = group[group["in_mae"]]
         weighted = group[group["weighted"]]
-        cm = confusion(group, threshold)
+        cm = confusion(group, thresholds[waste])  # type: ignore[index]
         overflows = cm["anticipated"] + cm["missed"]
         alarms = cm["anticipated"] + cm["false_alarms"]
         by_waste[str(waste)] = {
@@ -105,7 +109,7 @@ def validation_summary(visits: pd.DataFrame, threshold: float, level: float) -> 
     return {
         "test_from": str((visits["fecha"].min()).date()),
         "test_to": str((visits["fecha"].max()).date()),
-        "alarm_threshold": threshold,
+        "alarm_threshold": dict(thresholds),
         "interval_level": level,
         "by_waste": by_waste,
     }

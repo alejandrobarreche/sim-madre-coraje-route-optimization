@@ -39,7 +39,7 @@ def test_model_selection_follows_s20(model: FillModel, params: Params, waste: st
     assert (sel["load_kg"] >= sel["level_kg"] - 1e-9).all()
     assert (sel["level_low_pct"] <= sel["level_pct"] + 1e-9).all()
     assert (sel["level_pct"] <= sel["level_high_pct"] + 1e-9).all()
-    assert sel["mandatory"].eq(sel["overflow_prob"] >= params.policy.max_overflow_risk_s2).all()
+    assert sel["mandatory"].eq(sel["overflow_prob"] >= params.policy.max_overflow_risk_s2[waste]).all()
     assert sel["overflow_prob"].is_monotonic_decreasing
 
 
@@ -56,7 +56,7 @@ def test_published_s2_plans_are_feasible(
         json.loads((RESULTS / "scenarios" / f"S2_{waste}.json").read_text())
     )
     visited = {s.container_id for t in plan.trips for s in t.stops}
-    tau = params.policy.max_overflow_risk_s2
+    tau = params.policy.max_overflow_risk_s2[waste]
     mandatory = {c.id for c in scenario.containers if c.overflow_prob is not None and c.overflow_prob >= tau}
     assert mandatory <= visited | set(plan.postponed), "obligatorio ni recogido ni aplazado"
     assert {c.fill_source for c in scenario.containers} == {"estimated"}

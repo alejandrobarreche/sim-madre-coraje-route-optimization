@@ -1,5 +1,5 @@
 {
-  "params_hash": "cc61d8dd1771",
+  "params_hash": "ff5967916b84",
   "data": {
     "containers": {
       "total": 90,
@@ -368,7 +368,10 @@
     "trained_until": "2026-08-31",
     "test_from": "2026-09-02",
     "test_to": "2026-11-20",
-    "alarm_threshold": 0.1,
+    "alarm_threshold": {
+      "TEX": 0.12,
+      "ACE": 0.14
+    },
     "interval_level": 0.8,
     "by_waste": {
       "ACE": {
@@ -385,11 +388,11 @@
         "confusion": {
           "anticipated": 10,
           "missed": 0,
-          "false_alarms": 8,
-          "quiet_ok": 72
+          "false_alarms": 6,
+          "quiet_ok": 74
         },
         "recall": 1.0,
-        "precision": 0.5556,
+        "precision": 0.625,
         "curve": [
           {
             "threshold": 0.01,
@@ -490,11 +493,11 @@
         "confusion": {
           "anticipated": 81,
           "missed": 0,
-          "false_alarms": 66,
-          "quiet_ok": 190
+          "false_alarms": 59,
+          "quiet_ok": 197
         },
         "recall": 1.0,
-        "precision": 0.551,
+        "precision": 0.5786,
         "curve": [
           {
             "threshold": 0.01,
@@ -578,26 +581,29 @@
     }
   },
   "plan_s2": {
-    "policy_tau": 0.1,
+    "policy_tau": {
+      "TEX": 0.12,
+      "ACE": 0.14
+    },
     "TEX": {
       "kpis": {
         "n_containers": 13,
-        "kg": 2205.75,
-        "km": 33.383,
-        "end_min": 678.1192000000001,
-        "cost_eur": 83.36,
-        "route_cost_eur": 14.02,
-        "driver_cost_eur": 69.34,
-        "expected_overflows": 0.492
+        "kg": 2195.08,
+        "km": 31.46,
+        "end_min": 673.5040000000001,
+        "cost_eur": 80.94,
+        "route_cost_eur": 13.21,
+        "driver_cost_eur": 67.73,
+        "expected_overflows": 0.523
       },
       "trips": 2,
       "trip_loads_kg": [
-        900.8,
-        1304.9
+        1288.9,
+        906.2
       ],
-      "mandatory": 13,
+      "mandatory": 11,
       "candidates": 23,
-      "optional_taken": 0,
+      "optional_taken": 2,
       "postponed": [],
       "saturated_at_reading": 3,
       "imputed_readings": 0,
@@ -618,9 +624,9 @@
       "trip_loads_kg": [
         546.3
       ],
-      "mandatory": 5,
+      "mandatory": 4,
       "candidates": 6,
-      "optional_taken": 1,
+      "optional_taken": 2,
       "postponed": [],
       "saturated_at_reading": 1,
       "imputed_readings": 0,
@@ -673,14 +679,58 @@
         "kg_estimated": 5467.9,
         "kg_measured": 5688.8,
         "decisions": {
-          "ambos": 8,
-          "solo S2": 5,
-          "solo S1": 3,
-          "ninguno": 44
+          "ambos": 9,
+          "solo S2": 4,
+          "solo S1": 2,
+          "ninguno": 45
         },
         "saturated_left_by_s2": 0,
-        "expected_overflows_by_sensors": 1.371,
-        "expected_overflows_by_model": 0.492
+        "expected_overflows_by_sensors": 1.238,
+        "expected_overflows_by_model": 0.523
+      }
+    }
+  },
+  "risk_threshold": {
+    "by_waste": {
+      "TEX": {
+        "visit_cost_eur": {
+          "median": 2.48,
+          "p10": 2.12,
+          "p90": 3.02
+        },
+        "overflow_cost_eur": 30.0,
+        "break_even_risk": 0.0826,
+        "recommended": 0.12,
+        "current": 0.12,
+        "validation_cost_at_recommended": 146.28,
+        "day_at_recommended": {
+          "postponed": 0,
+          "operating_cost_eur": 80.94,
+          "expected_overflows": 0.523,
+          "expected_overflows_sensors": 1.238,
+          "total_cost_eur": 96.62,
+          "total_cost_sensors_eur": 118.09
+        }
+      },
+      "ACE": {
+        "visit_cost_eur": {
+          "median": 1.82,
+          "p10": 1.44,
+          "p90": 2.57
+        },
+        "overflow_cost_eur": 20.0,
+        "break_even_risk": 0.0911,
+        "recommended": 0.14,
+        "current": 0.14,
+        "validation_cost_at_recommended": 10.94,
+        "day_at_recommended": {
+          "postponed": 0,
+          "operating_cost_eur": 37.16,
+          "expected_overflows": 0.027,
+          "expected_overflows_sensors": 0.612,
+          "total_cost_eur": 37.71,
+          "total_cost_sensors_eur": 49.4
+        }
       }
     }
   },

@@ -8,124 +8,124 @@
       "stops": [
         {
           "order": 1,
-          "container_id": "TEX-042",
-          "barrio": "La Granja",
-          "arrival_min": 490.0584,
-          "expected_kg": 143.78
+          "container_id": "TEX-028",
+          "barrio": "Picadueñas",
+          "arrival_min": 498.06,
+          "expected_kg": 218.38
         },
         {
           "order": 2,
-          "container_id": "TEX-044",
-          "barrio": "La Granja",
-          "arrival_min": 498.23040000000003,
-          "expected_kg": 210.81
+          "container_id": "TEX-025",
+          "barrio": "Picadueñas",
+          "arrival_min": 506.7648,
+          "expected_kg": 133.94
         },
         {
           "order": 3,
-          "container_id": "TEX-040",
-          "barrio": "La Granja",
-          "arrival_min": 505.6392,
-          "expected_kg": 185.05
+          "container_id": "TEX-020",
+          "barrio": "La Plata",
+          "arrival_min": 514.6632,
+          "expected_kg": 159.35
         },
         {
           "order": 4,
-          "container_id": "TEX-059",
-          "barrio": "Guadalcacín",
-          "arrival_min": 520.7184,
-          "expected_kg": 188.73
+          "container_id": "TEX-008",
+          "barrio": "San Miguel",
+          "arrival_min": 524.8199999999999,
+          "expected_kg": 194.48
         },
         {
           "order": 5,
-          "container_id": "TEX-060",
-          "barrio": "Guadalcacín",
-          "arrival_min": 528.3672,
-          "expected_kg": 172.46
+          "container_id": "TEX-007",
+          "barrio": "San Miguel",
+          "arrival_min": 531.324,
+          "expected_kg": 211.39
+        },
+        {
+          "order": 6,
+          "container_id": "TEX-001",
+          "barrio": "Centro",
+          "arrival_min": 538.4376,
+          "expected_kg": 96.09
+        },
+        {
+          "order": 7,
+          "container_id": "TEX-005",
+          "barrio": "Centro",
+          "arrival_min": 546.7103999999999,
+          "expected_kg": 123.36
+        },
+        {
+          "order": 8,
+          "container_id": "TEX-046",
+          "barrio": "Zona Norte",
+          "arrival_min": 560.3711999999999,
+          "expected_kg": 151.9
         }
       ],
-      "km": 10.762999999999998,
-      "load_kg": 900.83,
+      "km": 20.697000000000003,
+      "load_kg": 1288.8899999999999,
       "start_min": 480.0,
-      "end_min": 555.8312000000001
+      "end_min": 597.6727999999999
     },
     {
       "index": 2,
       "stops": [
         {
           "order": 1,
-          "container_id": "TEX-028",
-          "barrio": "Picadueñas",
-          "arrival_min": 573.8912,
-          "expected_kg": 218.45
+          "container_id": "TEX-042",
+          "barrio": "La Granja",
+          "arrival_min": 607.7312,
+          "expected_kg": 145.99
         },
         {
           "order": 2,
-          "container_id": "TEX-020",
-          "barrio": "La Plata",
-          "arrival_min": 584.0912000000001,
-          "expected_kg": 159.92
+          "container_id": "TEX-044",
+          "barrio": "La Granja",
+          "arrival_min": 615.9032,
+          "expected_kg": 211.15
         },
         {
           "order": 3,
-          "container_id": "TEX-031",
-          "barrio": "Hijuela de Lérida",
-          "arrival_min": 594.6008,
-          "expected_kg": 144.42
+          "container_id": "TEX-040",
+          "barrio": "La Granja",
+          "arrival_min": 623.312,
+          "expected_kg": 185.81
         },
         {
           "order": 4,
-          "container_id": "TEX-008",
-          "barrio": "San Miguel",
-          "arrival_min": 605.2664000000001,
-          "expected_kg": 194.92
+          "container_id": "TEX-059",
+          "barrio": "Guadalcacín",
+          "arrival_min": 638.3912,
+          "expected_kg": 189.73
         },
         {
           "order": 5,
-          "container_id": "TEX-007",
-          "barrio": "San Miguel",
-          "arrival_min": 611.7704000000001,
-          "expected_kg": 211.61
-        },
-        {
-          "order": 6,
-          "container_id": "TEX-001",
-          "barrio": "Centro",
-          "arrival_min": 618.8840000000001,
-          "expected_kg": 97.86
-        },
-        {
-          "order": 7,
-          "container_id": "TEX-005",
-          "barrio": "Centro",
-          "arrival_min": 627.1568000000001,
-          "expected_kg": 124.72
-        },
-        {
-          "order": 8,
-          "container_id": "TEX-046",
-          "barrio": "Zona Norte",
-          "arrival_min": 640.8176000000001,
-          "expected_kg": 153.02
+          "container_id": "TEX-060",
+          "barrio": "Guadalcacín",
+          "arrival_min": 646.0400000000001,
+          "expected_kg": 173.51
         }
       ],
-      "km": 22.62,
-      "load_kg": 1304.92,
-      "start_min": 555.8312000000001,
-      "end_min": 678.1192000000001
+      "km": 10.762999999999998,
+      "load_kg": 906.19,
+      "start_min": 597.6727999999999,
+      "end_min": 673.5040000000001
     }
   ],
   "postponed": [],
   "kpis": {
     "n_containers": 13,
-    "kg": 2205.75,
-    "km": 33.383,
-    "end_min": 678.1192000000001,
-    "cost_eur": 83.36,
-    "route_cost_eur": 14.02,
-    "driver_cost_eur": 69.34,
-    "expected_overflows": 0.492
+    "kg": 2195.08,
+    "km": 31.46,
+    "end_min": 673.5040000000001,
+    "cost_eur": 80.94,
+    "route_cost_eur": 13.21,
+    "driver_cost_eur": 67.73,
+    "expected_overflows": 0.523
   },
   "solver": "ortools-gls (límite 1000 soluciones)",
-  "params_hash": "cc61d8dd1771",
+  "params_hash": "ff5967916b84",
   "context": {
     "vehicle": "Camión de textil",
     "vehicle_capacity_kg": 1400.0,

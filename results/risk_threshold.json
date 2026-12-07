@@ -1,0 +1,44 @@
+{
+  "by_waste": {
+    "TEX": {
+      "visit_cost_eur": {
+        "median": 2.48,
+        "p10": 2.12,
+        "p90": 3.02
+      },
+      "overflow_cost_eur": 30.0,
+      "break_even_risk": 0.0826,
+      "recommended": 0.12,
+      "current": 0.12,
+      "validation_cost_at_recommended": 146.28,
+      "day_at_recommended": {
+        "postponed": 0,
+        "operating_cost_eur": 80.94,
+        "expected_overflows": 0.523,
+        "expected_overflows_sensors": 1.238,
+        "total_cost_eur": 96.62,
+        "total_cost_sensors_eur": 118.09
+      }
+    },
+    "ACE": {
+      "visit_cost_eur": {
+        "median": 1.82,
+        "p10": 1.44,
+        "p90": 2.57
+      },
+      "overflow_cost_eur": 20.0,
+      "break_even_risk": 0.0911,
+      "recommended": 0.14,
+      "current": 0.14,
+      "validation_cost_at_recommended": 10.94,
+      "day_at_recommended": {
+        "postponed": 0,
+        "operating_cost_eur": 37.16,
+        "expected_overflows": 0.027,
+        "expected_overflows_sensors": 0.612,
+        "total_cost_eur": 37.71,
+        "total_cost_sensors_eur": 49.4
+      }
+    }
+  }
+}
