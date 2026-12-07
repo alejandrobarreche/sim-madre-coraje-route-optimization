@@ -1,0 +1,57 @@
+{
+  "reading_moment": "2026-11-23T06:00",
+  "by_waste": {
+    "ACE": {
+      "containers": 30,
+      "readings_used": 27,
+      "missing_readings": 2,
+      "saturated_readings": 1,
+      "mae_kg": 5.77,
+      "bias_kg": -1.77,
+      "rmse_kg": 6.78,
+      "mae_pct": 4.44,
+      "coverage": 0.4815,
+      "worst": {
+        "id": "ACE-015",
+        "error_kg": -13.6
+      },
+      "kg_estimated": 1405.0,
+      "kg_measured": 1326.0,
+      "decisions": {
+        "ambos": 5,
+        "solo S2": 1,
+        "solo S1": 2,
+        "ninguno": 22
+      },
+      "saturated_left_by_s2": 0,
+      "expected_overflows_by_sensors": 0.612,
+      "expected_overflows_by_model": 0.027
+    },
+    "TEX": {
+      "containers": 60,
+      "readings_used": 54,
+      "missing_readings": 1,
+      "saturated_readings": 5,
+      "mae_kg": 17.39,
+      "bias_kg": -3.83,
+      "rmse_kg": 24.15,
+      "mae_pct": 7.9,
+      "coverage": 0.6852,
+      "worst": {
+        "id": "TEX-023",
+        "error_kg": -68.9
+      },
+      "kg_estimated": 5467.9,
+      "kg_measured": 5688.8,
+      "decisions": {
+        "ambos": 8,
+        "solo S2": 5,
+        "solo S1": 3,
+        "ninguno": 44
+      },
+      "saturated_left_by_s2": 0,
+      "expected_overflows_by_sensors": 1.371,
+      "expected_overflows_by_model": 0.492
+    }
+  }
+}

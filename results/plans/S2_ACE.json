@@ -1,0 +1,82 @@
+{
+  "scenario": "S2",
+  "waste": "ACE",
+  "date": "2026-11-23",
+  "trips": [
+    {
+      "index": 1,
+      "stops": [
+        {
+          "order": 1,
+          "container_id": "ACE-029",
+          "barrio": "Estancia Barrera",
+          "arrival_min": 491.508,
+          "expected_kg": 90.52
+        },
+        {
+          "order": 2,
+          "container_id": "ACE-014",
+          "barrio": "Picadueñas",
+          "arrival_min": 501.7792,
+          "expected_kg": 109.07
+        },
+        {
+          "order": 3,
+          "container_id": "ACE-016",
+          "barrio": "Hijuela de Lérida",
+          "arrival_min": 512.5472,
+          "expected_kg": 129.87
+        },
+        {
+          "order": 4,
+          "container_id": "ACE-017",
+          "barrio": "Hijuela de Lérida",
+          "arrival_min": 518.6328,
+          "expected_kg": 46.58
+        },
+        {
+          "order": 5,
+          "container_id": "ACE-019",
+          "barrio": "Chapín",
+          "arrival_min": 533.6752,
+          "expected_kg": 88.53
+        },
+        {
+          "order": 6,
+          "container_id": "ACE-022",
+          "barrio": "La Granja",
+          "arrival_min": 541.5392,
+          "expected_kg": 81.73
+        }
+      ],
+      "km": 21.372,
+      "load_kg": 546.3,
+      "start_min": 480.0,
+      "end_min": 570.2928
+    }
+  ],
+  "postponed": [],
+  "kpis": {
+    "n_containers": 6,
+    "kg": 546.3,
+    "km": 21.372,
+    "end_min": 570.2928,
+    "cost_eur": 37.16,
+    "route_cost_eur": 5.56,
+    "driver_cost_eur": 31.6,
+    "expected_overflows": 0.027
+  },
+  "solver": "ortools-gls (límite 1000 soluciones)",
+  "params_hash": "cc61d8dd1771",
+  "context": {
+    "vehicle": "Furgoneta de aceite",
+    "vehicle_capacity_kg": 600.0,
+    "service_min": 4.0,
+    "unload_min": 15.0,
+    "shift_start_min": 480.0,
+    "shift_end_min": 900.0,
+    "restricted_end_min": 660.0,
+    "reading_time": "06:00",
+    "next_opportunity": "2026-11-30"
+  }
+}

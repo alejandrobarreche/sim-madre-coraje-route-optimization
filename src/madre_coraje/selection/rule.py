@@ -13,6 +13,7 @@ from madre_coraje.params import Params, hhmm_to_min
 from madre_coraje.selection.sensors import SensorFillModel
 
 FULL_PCT = 100.0
+Z90 = 1.645
 
 
 def at_minute(day: dt.date | pd.Timestamp, minute: float) -> pd.Timestamp:
@@ -57,6 +58,8 @@ def sensor_selection(model: SensorFillModel, params: Params, waste: Waste) -> pd
         {
             "level_pct": states["level_pct"],
             "level_sd_pct": states["level_sd_pct"],
+            "level_low_pct": np.clip(states["level_pct"] - Z90 * states["level_sd_pct"], 0.0, FULL_PCT),
+            "level_high_pct": np.clip(states["level_pct"] + Z90 * states["level_sd_pct"], 0.0, FULL_PCT),
             "level_source": states["level_source"],
             "saturated": states["saturated"],
             "forecast_pct": mean,

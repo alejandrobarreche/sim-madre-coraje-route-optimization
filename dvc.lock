@@ -57,8 +57,8 @@ stages:
       nfiles: 14
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 7211ce5e1194a90b1a365593e058df1e
-      size: 17415
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
     params:
       params.yaml:
         operations.depot_id:
@@ -93,6 +93,10 @@ stages:
       hash: md5
       md5: 6d3f9ac2f4e2661a81191b666b887c09
       size: 2104
+    - path: results/evaluation_s2.json
+      hash: md5
+      md5: 6a640553d92a140516339c9c9c4820d6
+      size: 1310
     - path: results/fixed_routes.json
       hash: md5
       md5: d810511cb9b1dbd0ace5c8a77fbd6721
@@ -101,6 +105,10 @@ stages:
       hash: md5
       md5: d54f798acb8f2f6681bb12bf82c11d5c
       size: 1418
+    - path: results/plan_s2.json
+      hash: md5
+      md5: e06ed56835a583ecfbaea02b78cf554a
+      size: 1028
     - path: results/solver_benchmark.json
       hash: md5
       md5: 762b6bb247bbd3434425252397e85bd4
@@ -111,13 +119,13 @@ stages:
       size: 4717
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 7211ce5e1194a90b1a365593e058df1e
-      size: 17415
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: c0c94981aaf1d777235e8360785642c7
-      size: 17038
+      md5: 79d5a329729f66b4ffffa0cccca58f5c
+      size: 19620
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -177,8 +185,8 @@ stages:
       nfiles: 4
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 7211ce5e1194a90b1a365593e058df1e
-      size: 17415
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -216,12 +224,12 @@ stages:
       size: 50035
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 7211ce5e1194a90b1a365593e058df1e
-      size: 17415
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
     - path: src/madre_coraje/planning.py
       hash: md5
-      md5: f98f3b33432f2b1b24c9c68be3858dbc
-      size: 5019
+      md5: 247fa030fc5e2eee0076109025cd9db2
+      size: 4925
     - path: src/madre_coraje/routing
       hash: md5
       md5: f0244ee40b319d60cb09a0a0c513948c.dir
@@ -229,8 +237,8 @@ stages:
       nfiles: 16
     - path: src/madre_coraje/selection
       hash: md5
-      md5: 5204eaf8217ee5643dc98b4aea09da0f.dir
-      size: 32260
+      md5: 0a52384f522e36304cc63fce57796045.dir
+      size: 32806
       nfiles: 6
     params:
       params.yaml:
@@ -600,13 +608,13 @@ stages:
       size: 143005
     - path: src/madre_coraje/estimation
       hash: md5
-      md5: 42bac9d35da56bae318baa43c194b4eb.dir
-      size: 87454
-      nfiles: 8
+      md5: 670d03c52be304ce3f4715784a45d8b7.dir
+      size: 93472
+      nfiles: 10
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 7211ce5e1194a90b1a365593e058df1e
-      size: 17415
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
     params:
       params.yaml:
         estimation:
@@ -675,9 +683,9 @@ stages:
       size: 143005
     - path: src/madre_coraje/estimation
       hash: md5
-      md5: 42bac9d35da56bae318baa43c194b4eb.dir
-      size: 87454
-      nfiles: 8
+      md5: 670d03c52be304ce3f4715784a45d8b7.dir
+      size: 93472
+      nfiles: 10
     - path: src/madre_coraje/exports
       hash: md5
       md5: e50dadae13a76732dc001d7be08a860b.dir
@@ -685,8 +693,8 @@ stages:
       nfiles: 4
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 7211ce5e1194a90b1a365593e058df1e
-      size: 17415
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
     params:
       params.yaml:
         estimation:
@@ -719,3 +727,285 @@ stages:
       hash: md5
       md5: f943b5822215b06dee33b3d9793c9c29
       size: 4717
+  plan_s2:
+    cmd: uv run mc plan-s2
+    deps:
+    - path: data/raw/contenedores.csv
+      hash: md5
+      md5: 9b54f962d9d74d0da77a7413c0928e13
+      size: 6677
+    - path: data/raw/historico_recogidas.csv
+      hash: md5
+      md5: 9ec9529b46b82f206b54f985fca90012
+      size: 143005
+    - path: data/raw/matriz_distancias.csv
+      hash: md5
+      md5: 4ca726487785bb98549e57bdc23baa48
+      size: 50035
+    - path: src/madre_coraje/estimation
+      hash: md5
+      md5: 670d03c52be304ce3f4715784a45d8b7.dir
+      size: 93472
+      nfiles: 10
+    - path: src/madre_coraje/pipeline.py
+      hash: md5
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
+    - path: src/madre_coraje/planning.py
+      hash: md5
+      md5: 247fa030fc5e2eee0076109025cd9db2
+      size: 4925
+    - path: src/madre_coraje/routing
+      hash: md5
+      md5: f0244ee40b319d60cb09a0a0c513948c.dir
+      size: 80421
+      nfiles: 16
+    params:
+      params.yaml:
+        estimation:
+          interval_level:
+            value: 0.8
+            unit: probabilidad
+            source: assumption:S-16
+            status: propuesto
+          location_prior_sd_log:
+            value: 1.0
+            unit: escala log
+            source: assumption:S-18
+            status: propuesto
+        operations:
+          speed_kmh:
+            value: 25
+            source: ENUNCIADO#datos-de-la-operacion
+          driver_cost_eur_per_hour:
+            value: 21
+            source: ENUNCIADO#datos-de-la-operacion
+          shift_start:
+            value: 08:00
+            source: ENUNCIADO#restricciones (2)
+          shift_end:
+            value: 15:00
+            source: ENUNCIADO#restricciones (2)
+          restricted_window_start:
+            value: 08:00
+            source: ENUNCIADO#restricciones (3)
+          restricted_window_end:
+            value: 11:00
+            source: ENUNCIADO#restricciones (3)
+          vehicles_per_waste:
+            value: 1
+            source: ENUNCIADO#restricciones (2)
+          depot_id:
+            value: BASE
+            source: README#5-1-inventario-de-contenedores
+        planning:
+          date:
+            value: '2026-11-23'
+            source: ENUNCIADO#condiciones-de-cada-escenario
+          sensor_reading_time:
+            value: 06:00
+            source: ENUNCIADO#condiciones-de-cada-escenario
+          next_opportunity:
+            TEX:
+              value: '2026-11-25'
+              source: ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)
+            ACE:
+              value: '2026-11-30'
+              source: ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)
+          dynamic_weekdays:
+            TEX:
+              value:
+              - 0
+              - 2
+              - 4
+              unit: weekday (0=lunes)
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+            ACE:
+              value:
+              - 0
+              unit: weekday (0=lunes)
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+        policy.max_overflow_risk_s2:
+          value: 0.1
+          source: assumption:S-03
+          status: 'propuesto (valor final en #16)'
+        policy.min_candidate_risk:
+          value: 0.01
+          source: assumption:S-12
+          status: propuesto
+        solver:
+          solution_limit:
+            value: 1000
+            source: assumption:S-04
+            status: propuesto
+          time_limit_s:
+            value: 120
+            source: assumption:S-04
+            status: propuesto
+          milp_time_limit_s:
+            value: 60
+            unit: s por instancia
+            source: assumption:S-14
+            status: propuesto
+          benchmark_sizes:
+            value:
+            - 6
+            - 9
+            - 12
+            - 15
+            unit: contenedores
+            source: assumption:S-14
+            status: propuesto
+        waste:
+          TEX:
+            vehicle_name:
+              value: Camión de textil
+              source: ENUNCIADO#datos-de-la-operacion
+            container_capacity_kg:
+              value: 220
+              source: ENUNCIADO#datos-de-la-operacion
+            vehicle_capacity_kg:
+              value: 1400
+              source: ENUNCIADO#datos-de-la-operacion
+            cost_per_km_eur:
+              value: 0.42
+              source: ENUNCIADO#datos-de-la-operacion
+            service_time_min:
+              value: 6
+              source: ENUNCIADO#datos-de-la-operacion
+            unload_time_min:
+              value: 20
+              source: ENUNCIADO#datos-de-la-operacion
+            overflow_cost_eur:
+              value: 30
+              source: ENUNCIADO#datos-de-la-operacion
+            fixed_policy_period_days:
+              value: 14
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+          ACE:
+            vehicle_name:
+              value: Furgoneta de aceite
+              source: ENUNCIADO#datos-de-la-operacion
+            container_capacity_kg:
+              value: 130
+              source: ENUNCIADO#datos-de-la-operacion
+            vehicle_capacity_kg:
+              value: 600
+              source: ENUNCIADO#datos-de-la-operacion
+            cost_per_km_eur:
+              value: 0.26
+              source: ENUNCIADO#datos-de-la-operacion
+            service_time_min:
+              value: 4
+              source: ENUNCIADO#datos-de-la-operacion
+            unload_time_min:
+              value: 15
+              source: ENUNCIADO#datos-de-la-operacion
+            overflow_cost_eur:
+              value: 20
+              source: ENUNCIADO#datos-de-la-operacion
+            fixed_policy_period_days:
+              value: 28
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+    outs:
+    - path: results/plan_s2.json
+      hash: md5
+      md5: e06ed56835a583ecfbaea02b78cf554a
+      size: 1028
+    - path: results/plans/S2_ACE.json
+      hash: md5
+      md5: cff3e3d887ae89aacdbaf61d5738a8e2
+      size: 1948
+    - path: results/plans/S2_TEX.json
+      hash: md5
+      md5: fe9ede91646a84b53f125682a4efd0d5
+      size: 3473
+    - path: results/scenarios/S2_ACE.json
+      hash: md5
+      md5: 08b984f15d7d29d4ebc9e05cd7cacfac
+      size: 15499
+    - path: results/scenarios/S2_TEX.json
+      hash: md5
+      md5: d755729cf26e137ffa7098a25fa1c8c6
+      size: 30646
+  evaluate_s2:
+    cmd: uv run mc evaluate-s2
+    deps:
+    - path: data/raw/contenedores.csv
+      hash: md5
+      md5: 9b54f962d9d74d0da77a7413c0928e13
+      size: 6677
+    - path: data/raw/lecturas_sensores.csv
+      hash: md5
+      md5: 5efc1102f757ca0bd08f822bf9bbea0b
+      size: 173042
+    - path: results/estimation/S2_states.json
+      hash: md5
+      md5: 708295570e6d524085c9d4bb6f01347d
+      size: 37956
+    - path: results/scenarios/S1_ACE.json
+      hash: md5
+      md5: 74e6bcdf303129fbb3e139ad19eec879
+      size: 15924
+    - path: results/scenarios/S1_TEX.json
+      hash: md5
+      md5: 079e18e5874030cb5283685d662da046
+      size: 30085
+    - path: results/scenarios/S2_ACE.json
+      hash: md5
+      md5: 08b984f15d7d29d4ebc9e05cd7cacfac
+      size: 15499
+    - path: results/scenarios/S2_TEX.json
+      hash: md5
+      md5: d755729cf26e137ffa7098a25fa1c8c6
+      size: 30646
+    - path: src/madre_coraje/evaluation.py
+      hash: md5
+      md5: 9ef635201533d2f4cc1d18c1f7d08582
+      size: 3591
+    - path: src/madre_coraje/pipeline.py
+      hash: md5
+      md5: fc92921c6ee133dff5707cff535d09f7
+      size: 21541
+    params:
+      params.yaml:
+        planning:
+          date:
+            value: '2026-11-23'
+            source: ENUNCIADO#condiciones-de-cada-escenario
+          sensor_reading_time:
+            value: 06:00
+            source: ENUNCIADO#condiciones-de-cada-escenario
+          next_opportunity:
+            TEX:
+              value: '2026-11-25'
+              source: ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)
+            ACE:
+              value: '2026-11-30'
+              source: ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)
+          dynamic_weekdays:
+            TEX:
+              value:
+              - 0
+              - 2
+              - 4
+              unit: weekday (0=lunes)
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+            ACE:
+              value:
+              - 0
+              unit: weekday (0=lunes)
+              source: ENUNCIADO#el-problema-la-recogida-en-jerez
+    outs:
+    - path: results/evaluation/S2_vs_sensors.json
+      hash: md5
+      md5: 758fac391e607295ef6e604ced3826b8
+      size: 39917
+    - path: results/evaluation_s2.json
+      hash: md5
+      md5: 6a640553d92a140516339c9c9c4820d6
+      size: 1310
+    - path: results/exports/evaluacion_s2_sensores.xlsx
+      hash: md5
+      md5: 2148e1ce4502fa02bd6945c37d1e0d73
+      size: 13758

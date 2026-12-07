@@ -15,8 +15,6 @@ from madre_coraje.routing.problem import Node, RoutingProblem, RoutingSolution, 
 from madre_coraje.routing.solvers.ortools_vrp import solve_ortools
 from madre_coraje.routing.validate import validate_plan
 
-Z90 = 1.645
-
 
 @dataclass(frozen=True)
 class DayResult:
@@ -89,7 +87,6 @@ def container_states(
     states = []
     for cid, row in selection.iterrows():
         meta: dict[Any, Any] = info.loc[str(cid)].to_dict()
-        spread = Z90 * float(row["level_sd_pct"])
         states.append(
             ContainerState(
                 id=str(cid),
@@ -102,8 +99,8 @@ def container_states(
                 restricted=meta["zona_restringida"],
                 current_sector=meta["sector_actual"],
                 fill_pct=round(float(row["level_pct"]), 1),
-                fill_pct_low=round(max(float(row["level_pct"]) - spread, 0.0), 1),
-                fill_pct_high=round(min(float(row["level_pct"]) + spread, 100.0), 1),
+                fill_pct_low=round(float(row["level_low_pct"]), 1),
+                fill_pct_high=round(float(row["level_high_pct"]), 1),
                 fill_source=fill_source if row["level_source"] == "reading" else "estimated",
                 overflow_prob=round(float(row["overflow_prob"]), 4),
                 selected=bool(row["mandatory"]) or str(cid) in visited,
