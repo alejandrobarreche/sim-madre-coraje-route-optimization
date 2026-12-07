@@ -1,0 +1,103 @@
+import type { ContainerState, DailyPlan, Network, ScenarioResult, Waste } from "../contracts/types";
+import { loadNetwork, loadScenario, type WasteDiagnosis, type WasteFixedRoutes } from "../lib/data";
+import { planCost } from "../lib/format";
+
+/** Bloques de results/metrics.json que lee la portada; cada uno falta hasta que su etapa existe. */
+type Heterogeneity = {
+  period_days: number;
+  containers: number;
+  kg_per_day_median: number;
+  kg_per_day_ratio: number;
+  days_to_fill_min: number;
+  days_to_fill_max: number;
+  fast_containers: number;
+  slow_containers: number;
+  fast_share_of_overflows: number;
+  slow_share_of_near_empty: number;
+};
+type Diagnosis = WasteDiagnosis & { kg_recorded: number; missing_weight_visits: number; containers: number };
+type FixedRoutes = WasteFixedRoutes & { route_cost_eur: number; driver_cost_eur: number; hours: number };
+
+export type LandingMetrics = {
+  data?: {
+    containers: { total: number; by_waste: Record<Waste, number>; restricted: number; barrios: number };
+    history: { visits: number; missing_weight_rate: number; overflow_rate: number };
+  };
+  diagnosis?: {
+    year: number;
+    by_waste: Record<Waste, Diagnosis>;
+    heterogeneity: Record<Waste, Heterogeneity>;
+  };
+  fixed_routes?: { year: number } & Record<Waste, FixedRoutes>;
+  plan_s1?: { policy_tau: number };
+};
+
+export type LandingData = {
+  network: Network;
+  metrics: LandingMetrics | null;
+  s1: Record<Waste, ScenarioResult | null>;
+  s2: Record<Waste, ScenarioResult | null>;
+};
+
+async function loadLandingMetrics(): Promise<LandingMetrics | null> {
+  for (const url of ["/api/metrics", "./data/metrics.json"]) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(2500) });
+      if (response.ok) return (await response.json()) as LandingMetrics;
+    } catch {
+      // siguiente fuente
+    }
+  }
+  return null;
+}
+
+export async function loadLanding(): Promise<LandingData> {
+  const [network, metrics, s1TEX, s1ACE, s2TEX, s2ACE] = await Promise.all([
+    loadNetwork().then((r) => r.data),
+    loadLandingMetrics(),
+    loadScenario("S1", "TEX"),
+    loadScenario("S1", "ACE"),
+    loadScenario("S2", "TEX"),
+    loadScenario("S2", "ACE"),
+  ]);
+  return {
+    network,
+    metrics,
+    s1: { TEX: s1TEX, ACE: s1ACE },
+    s2: { TEX: s2TEX?.plan ? s2TEX : null, ACE: s2ACE?.plan ? s2ACE : null },
+  };
+}
+
+const cents = (v: number) => Math.round(v * 100) / 100;
+
+export type DayCost = { route: number; overflow: number; total: number };
+
+/** Coste medio de un día de rutas fijas: ruta y conductor más los desbordes observados, como en la app. */
+export function fixedDayCost(m: LandingMetrics | null, waste: Waste): DayCost | null {
+  const fixed = m?.fixed_routes?.[waste];
+  if (!fixed) return null;
+  const route = cents(fixed.cost_eur / fixed.route_days);
+  const overflow = cents(fixed.overflow_cost_eur / fixed.route_days);
+  return { route, overflow, total: cents(route + overflow) };
+}
+
+/** Coste del día planificado: ruta y conductor más los desbordes esperados al coste unitario del diagnóstico. */
+export function planDayCost(m: LandingMetrics | null, plan: DailyPlan | null | undefined, waste: Waste) {
+  const diag = m?.diagnosis?.by_waste[waste];
+  const fixed = m?.fixed_routes?.[waste];
+  if (!plan || !diag || !fixed || !diag.overflow_visits) return null;
+  const unit = fixed.overflow_cost_eur / diag.overflow_visits;
+  const route = planCost(plan);
+  const overflow = cents(plan.kpis.expected_overflows * unit);
+  return { route, overflow, total: cents(route + overflow) };
+}
+
+export type RiskClass = "mandatory" | "optional" | "wait";
+
+/** Clase de la regla de selección (S-12): obligatorio si p ≥ τ, opcional si p ≥ 1 %, si no puede esperar. */
+export function riskClass(c: ContainerState, tau: number): RiskClass {
+  const p = c.overflow_prob ?? 0;
+  if (p >= tau) return "mandatory";
+  if (p >= 0.01) return "optional";
+  return "wait";
+}
