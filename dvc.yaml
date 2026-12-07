@@ -117,6 +117,24 @@ stages:
       - results/eda.json:
           cache: false
 
+  estimate_s2:
+    cmd: uv run mc estimate-s2
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - src/madre_coraje/estimation
+      - src/madre_coraje/pipeline.py
+    params:
+      - planning
+      - operations.shift_start
+      - operations.shift_end
+      - estimation
+    outs:
+      - results/estimation_s2.json:
+          cache: false
+      - results/estimation/S2_states.json:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -128,6 +146,7 @@ stages:
       - results/fixed_routes.json
       - results/solver_benchmark.json
       - results/eda.json
+      - results/estimation_s2.json
     metrics:
       - results/metrics.json:
           cache: false

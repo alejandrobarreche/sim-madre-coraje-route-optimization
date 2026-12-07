@@ -59,6 +59,10 @@ sensor_model:
   drop_threshold_sigmas: { value: 5, unit: "σ de la diferencia de dos lecturas", source: "assumption:S-10", status: "propuesto" }
   rate_half_life_days: { value: 21, unit: "días", source: "assumption:S-10", status: "propuesto" }
 
+estimation:
+  interval_level: { value: 0.80, unit: "probabilidad", source: "assumption:S-16", status: "propuesto" }
+  location_prior_sd_log: { value: 1.0, unit: "escala log", source: "assumption:S-18", status: "propuesto" }
+
 policy:
   max_overflow_risk_s1: { value: 0.10, source: "assumption:S-12", status: "propuesto" }
   min_candidate_risk: { value: 0.01, source: "assumption:S-12", status: "propuesto" }

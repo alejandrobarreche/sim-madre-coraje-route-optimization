@@ -84,6 +84,11 @@ class SensorModel(_Frozen):
     rate_half_life_days: float
 
 
+class Estimation(_Frozen):
+    interval_level: float
+    location_prior_sd_log: float
+
+
 class Policy(_Frozen):
     max_overflow_risk_s1: float
     min_candidate_risk: float
@@ -104,6 +109,7 @@ class Params(_Frozen):
     operations: Operations
     sensors: Sensors
     sensor_model: SensorModel
+    estimation: Estimation
     policy: Policy
     solver: Solver
 

@@ -1,0 +1,91 @@
+{
+  "trained_until": "2026-11-23",
+  "planning_moment": "2026-11-23T06:00",
+  "interval_level": 0.8,
+  "by_waste": {
+    "TEX": {
+      "sigma_log": 0.2245,
+      "tau_log": 0.4778,
+      "base_kg_per_day": 9.767,
+      "yearly_growth": 0.0559,
+      "school_break_factor": 0.299,
+      "monthly_factor": {
+        "1": 1.096,
+        "2": 0.881,
+        "3": 1.011,
+        "4": 1.201,
+        "5": 1.146,
+        "6": 1.046,
+        "7": 0.858,
+        "8": 0.693,
+        "9": 1.024,
+        "10": 1.251,
+        "11": 1.021,
+        "12": 0.915
+      },
+      "location_factor": {
+        "calle": 0.786,
+        "colegio": 0.663,
+        "parroquia": 1.052,
+        "punto limpio": 1.415,
+        "supermercado": 1.289
+      },
+      "observations": {
+        "exact": 2236,
+        "censored": 579,
+        "interval": 93
+      },
+      "containers_without_history": 0,
+      "state_cuts": {
+        "medio": 0.2507,
+        "lleno": 0.742
+      },
+      "risk_horizon": "2026-11-25T15:00",
+      "expected_kg_now": 5467.9,
+      "expected_full_now": 3.53,
+      "expected_full_by_horizon": 6.73
+    },
+    "ACE": {
+      "sigma_log": 0.0972,
+      "tau_log": 0.3893,
+      "base_kg_per_day": 3.119,
+      "yearly_growth": 0.0489,
+      "school_break_factor": 1.012,
+      "monthly_factor": {
+        "1": 1.305,
+        "2": 1.016,
+        "3": 0.937,
+        "4": 1.087,
+        "5": 1.397,
+        "6": 0.946,
+        "7": 0.788,
+        "8": 0.69,
+        "9": 0.882,
+        "10": 0.958,
+        "11": 0.989,
+        "12": 1.233
+      },
+      "location_factor": {
+        "calle": 0.736,
+        "colegio": 0.499,
+        "mercado": 1.061,
+        "supermercado": 1.052,
+        "zona de bares": 2.436
+      },
+      "observations": {
+        "exact": 621,
+        "censored": 129,
+        "interval": 31
+      },
+      "containers_without_history": 0,
+      "state_cuts": {
+        "medio": 0.2488,
+        "lleno": 0.7435
+      },
+      "risk_horizon": "2026-11-30T15:00",
+      "expected_kg_now": 1405.0,
+      "expected_full_now": 1.01,
+      "expected_full_by_horizon": 2.47
+    }
+  }
+}

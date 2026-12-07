@@ -228,7 +228,35 @@ El camión de textil necesita `{python} m("plan_s1", "TEX", "trips")` viajes por
 
 # Escenario 2: estimación del llenado {#sec-s2}
 
-[PENDIENTE · M3] Estacionalidad, tendencia, censura, poca historia e incertidumbre. Validación temporal (entrenamiento hasta el 31-08-2026): error medio en kg, desbordes anticipados y falsas alarmas. Riesgo máximo aceptado y su justificación con costes. Ruta del 23-nov.
+```{python}
+#| echo: false
+s2 = lambda *k, digits=2: m("estimation_s2", "by_waste", *k, digits=digits)
+s2p = lambda *k, digits=0: pct("estimation_s2", "by_waste", *k, digits=digits)
+```
+
+## Modelo de llenado {#sec-modelo-s2}
+
+Sin sensores solo se sabe cuándo se vació cada contenedor y qué se encontró en cada visita. El modelo estima los kg que acumula el contenedor $i$ entre dos instantes $t_0 < t_1$ como una lognormal cuya media integra día a día lo que mueve el llenado (S-16, términos de ADR-0004):
+
+$$
+\log A_i(t_0, t_1) = \mu + \gamma_{g(i)} + u_i + \log \int_{t_0}^{t_1} e^{\,\alpha_{m(t)} + \delta\, \mathbb 1[i \in \text{colegio},\ m(t) \in \{7, 8\}] + \beta\, t}\, dt + \varepsilon, \qquad \varepsilon \sim \mathcal N(0, \sigma^2)
+$$ {#eq-s2-model}
+
+con $\sum_m \alpha_m = 0$, $u_i \sim \mathcal N(0, \tau^2)$ y todos los parámetros por residuo. Cada término responde a una de las trampas del enunciado:
+
+- **Estacionalidad.** $e^{\alpha_m}$ es el factor del mes. La ropa cae en agosto (`{python} s2("TEX", "monthly_factor", "8")`) y sube en abril (`{python} s2("TEX", "monthly_factor", "4")`) y octubre (`{python} s2("TEX", "monthly_factor", "10")`). El aceite sube en enero (`{python} s2("ACE", "monthly_factor", "1")`) y en mayo, con la Feria (`{python} s2("ACE", "monthly_factor", "5")`). Los contenedores de colegio se quedan en julio y agosto en un `{python} s2p("TEX", "school_break_factor")` de su ritmo en textil ($e^\delta$).
+- **Tendencia.** $\beta$ da un crecimiento anual del `{python} s2p("TEX", "yearly_growth", digits=1)` en textil y del `{python} s2p("ACE", "yearly_growth", digits=1)` en aceite.
+- **Datos censurados.** Una visita desbordada aporta $P(A_i \ge \text{capacidad})$ en lugar de sus kg (Tobit). Por eso los picos salen más altos que en los índices descriptivos de ADR-0004, que no corrigen la censura.
+- **Pesos ausentes.** Una visita sin peso aporta la probabilidad de que los kg cayeran entre las fronteras de su estado observado, que se leen en los propios datos pesados: en textil, casi vacío por debajo del `{python} s2p("TEX", "state_cuts", "medio")` de la capacidad, medio hasta el `{python} s2p("TEX", "state_cuts", "lleno")` y lleno hasta la capacidad (S-17).
+- **Poca historia.** El nivel propio $u_i$ se contrae hacia la media de su residuo y su tipo de ubicación ($\gamma_g$). La dispersión entre contenedores $\tau$ se estima con la verosimilitud marginal de Laplace: `{python} s2("TEX", "tau_log")` en textil y `{python} s2("ACE", "tau_log")` en aceite, en escala log (S-18). Un contenedor con pocas visitas queda cerca de sus vecinos y con un intervalo más ancho; uno sin visitas, en su media de grupo con varianza $\tau^2$.
+- **Intervalos irregulares.** Como la exposición se integra sobre las fechas reales, los festivos y las rutas canceladas solo cambian la longitud del intervalo.
+- **Incertidumbre.** La predicción de $A_i$ es lognormal con varianza $\sigma^2 + \operatorname{Var}(u_i \mid \text{datos})$, con $\sigma =$ `{python} s2("TEX", "sigma_log")` en textil y `{python} s2("ACE", "sigma_log")` en aceite. De ahí salen los kg esperados (topados en la capacidad), el intervalo del `{python} pct("estimation_s2", "interval_level", digits=0)`, $P(\text{desborde antes de } H)$ y los cuantiles de la fecha en que se llena cada contenedor.
+
+Los parámetros se ajustan por máxima verosimilitud penalizada con gradiente analítico, y $\tau$ maximizando la marginal. Con todo el histórico hasta el 23-nov, el modelo espera a las 06:00 `{python} s2("TEX", "expected_kg_now", digits=0)` kg en los contenedores de textil y `{python} s2("ACE", "expected_kg_now", digits=0)` kg en los de aceite. No ve las lecturas de los sensores: import-linter y `tests/test_no_leakage.py` lo impiden.
+
+## Validación, riesgo y ruta {#sec-ruta-s2}
+
+[PENDIENTE · M3] Validación temporal (entrenamiento hasta el 31-08-2026): error medio en kg, desbordes anticipados y falsas alarmas. Riesgo máximo aceptado y su justificación con costes. Ruta del 23-nov.
 
 # Sensores sí o no {#sec-economia}
 
