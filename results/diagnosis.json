@@ -27,5 +27,35 @@
       "near_empty_rate": 0.0667,
       "overflow_rate": 0.1964
     }
+  },
+  "heterogeneity": {
+    "ACE": {
+      "period_days": 28,
+      "containers": 30,
+      "kg_per_day_min": 1.33,
+      "kg_per_day_median": 2.56,
+      "kg_per_day_max": 7.65,
+      "kg_per_day_ratio": 5.7,
+      "days_to_fill_min": 17.0,
+      "days_to_fill_max": 97.7,
+      "fast_containers": 4,
+      "slow_containers": 11,
+      "fast_share_of_overflows": 0.5588,
+      "slow_share_of_near_empty": 1.0
+    },
+    "TEX": {
+      "period_days": 14,
+      "containers": 57,
+      "kg_per_day_min": 4.0,
+      "kg_per_day_median": 9.47,
+      "kg_per_day_max": 33.41,
+      "kg_per_day_ratio": 8.3,
+      "days_to_fill_min": 6.6,
+      "days_to_fill_max": 55.0,
+      "fast_containers": 9,
+      "slow_containers": 19,
+      "fast_share_of_overflows": 0.6825,
+      "slow_share_of_near_empty": 1.0
+    }
   }
 }

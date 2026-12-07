@@ -46,27 +46,166 @@ En `{python} m("diagnosis", "year")` el camión de textil hizo `{python} m("diag
 
 La consulta `SELECT * FROM analisis.diagnostico_2025` en `data/processed/madre_coraje.duckdb` reproduce la tabla, y `results/exports/diagnostico_2025.xlsx` la desglosa por contenedor.
 
-[PENDIENTE · #5] km aproximados de las rutas fijas y coste por kg recogido.
+### km y coste por kg de las rutas fijas {#sec-coste-fijo}
 
-[PENDIENTE · #6] Por qué una misma política provoca a la vez desbordes y visitas inútiles.
+El histórico dice qué contenedores se vaciaron cada día, pero no en qué orden. Cada día de ruta de 2025 se reconstruye con el mismo modelo de rutas que usan los escenarios dinámicos (@sec-s1), con los contenedores visitados como obligatorios y sus kg como carga (S-13). Los km son, por tanto, una cota inferior de los reales.
+
+```{python}
+#| label: tbl-coste-fijo
+#| tbl-cap: "Rutas fijas de 2025 reconstruidas (S-13). Coste = km + conductor por tiempo trabajado (S-11); desbordes a 30 € (textil) y 20 € (aceite)."
+f = lambda w, key, **kw: m("fixed_routes", w, key, **kw)
+Markdown("\n".join([
+    "| | Textil | Aceite |", "|---|---:|---:|",
+    f"| Días de ruta | {f('TEX', 'route_days')} | {f('ACE', 'route_days')} |",
+    f"| Días con dos viajes o más | {f('TEX', 'days_with_two_or_more_trips')} | {f('ACE', 'days_with_two_or_more_trips')} |",
+    f"| km | {f('TEX', 'km')} | {f('ACE', 'km')} |",
+    f"| Horas de conductor | {f('TEX', 'hours')} | {f('ACE', 'hours')} |",
+    f"| Coste km (€) | {f('TEX', 'route_cost_eur')} | {f('ACE', 'route_cost_eur')} |",
+    f"| Coste conductor (€) | {f('TEX', 'driver_cost_eur')} | {f('ACE', 'driver_cost_eur')} |",
+    f"| **Coste por kg recogido (€/kg)** | **{f('TEX', 'cost_per_kg_eur', digits=3)}** | **{f('ACE', 'cost_per_kg_eur', digits=3)}** |",
+    f"| Coste de los desbordes (€) | {f('TEX', 'overflow_cost_eur')} | {f('ACE', 'overflow_cost_eur')} |",
+    f"| Coste por kg con desbordes (€/kg) | {f('TEX', 'cost_per_kg_with_overflows_eur', digits=3)} | {f('ACE', 'cost_per_kg_with_overflows_eur', digits=3)} |",
+]))
+```
+
+Recoger un kg de ropa cuesta unos `{python} m("fixed_routes", "TEX", "cost_per_kg_eur", digits=3)` € y uno de aceite `{python} m("fixed_routes", "ACE", "cost_per_kg_eur", digits=3)` €, sobre todo por el tiempo del conductor, no por los km. Pero en textil los desbordes cuestan `{python} m("fixed_routes", "TEX", "overflow_cost_eur")` €, tanto como toda la operación de rutas (`{python} m("fixed_routes", "TEX", "cost_eur")` €): contándolos, el coste por kg se duplica. `results/exports/rutas_fijas_2025.xlsx` tiene cada día con su orden de visita, km y coste.
+
+## Por qué una misma política provoca desbordes y visitas inútiles {#sec-heterogeneidad}
+
+La política fija trata igual a contenedores que se llenan a ritmos muy distintos. Estimando el ritmo de cada contenedor en 2025 con la censura de los desbordes (S-09), el más rápido de textil acumula `{python} m("diagnosis", "heterogeneity", "TEX", "kg_per_day_max", digits=1)` kg/día y el más lento `{python} m("diagnosis", "heterogeneity", "TEX", "kg_per_day_min", digits=1)`: `{python} m("diagnosis", "heterogeneity", "TEX", "kg_per_day_ratio", digits=1)` veces más. Con una visita cada `{python} m("diagnosis", "heterogeneity", "TEX", "period_days")` días (@fig-heterogeneidad):
+
+- `{python} m("diagnosis", "heterogeneity", "TEX", "fast_containers")` contenedores de textil se llenan antes de que pase el camión y concentran el `{python} pct("diagnosis", "heterogeneity", "TEX", "fast_share_of_overflows")` de los desbordes. En aceite son `{python} m("diagnosis", "heterogeneity", "ACE", "fast_containers")`, con el `{python} pct("diagnosis", "heterogeneity", "ACE", "fast_share_of_overflows")`.
+- `{python} m("diagnosis", "heterogeneity", "TEX", "slow_containers")` de textil y `{python} m("diagnosis", "heterogeneity", "ACE", "slow_containers")` de aceite tardan más del doble del periodo en llenarse: llegan a la visita por debajo de la mitad y acumulan el `{python} pct("diagnosis", "heterogeneity", "TEX", "slow_share_of_near_empty")` de las visitas casi vacías de textil.
+
+Acortar el periodo para todos reduciría los desbordes a costa de multiplicar las visitas inútiles, y alargarlo haría lo contrario. Ningún periodo único sirve: hay que decidir contenedor a contenedor, que es lo que hacen los escenarios 1 y 2.
+
+```{python}
+#| label: fig-heterogeneidad
+#| fig-cap: "Días que tarda cada contenedor en llenarse en 2025 frente al periodo fijo de visita. Para los que se desbordaron en todas sus visitas el valor es aproximado: solo se sabe que se llenan antes de la visita (S-09)."
+from madre_coraje.figures import fill_time_vs_period
+from madre_coraje.pipeline import diagnosis_fill_rates
+fill_time_vs_period(diagnosis_fill_rates());
+```
 
 # Escenario 1: regla de selección y ruta {#sec-s1}
 
-## Regla de selección
+## Regla de selección {#sec-regla-s1}
 
-[PENDIENTE · M2]
+Con las lecturas del lunes a las 06:00 se estima, para cada contenedor $i$, su ritmo de llenado $r_i$ (%/día) como la pendiente común de sus tramos entre vaciados, con más peso a las lecturas recientes y sin las lecturas saturadas al 100 % (S-10). La gente no deposita igual todos los días: con los incrementos diarios de todos los contenedores, el sábado pesa `{python} m("plan_s1", "weekday_factors", "TEX", "5", digits=2)` veces la media en textil y el domingo `{python} m("plan_s1", "weekday_factors", "ACE", "6", digits=2)` en aceite. Llamamos $D(t_0, t_1)$ a los días de depósito equivalentes entre dos instantes, ponderados por ese factor.
+
+Si el contenedor no se recoge hoy, la siguiente oportunidad termina en $H$ (miércoles 25 a las 15:00 en textil y lunes 30 a las 15:00 en aceite). El nivel en $H$ se modela como normal:
+
+$$
+L_i(H) \sim \mathcal N\!\left(\ell_i + r_i\, D(t_0, H),\ \sigma_i^2\right), \qquad
+p_i = P\big(L_i(H) \ge 100\big) = 1 - \Phi\!\left(\frac{100 - \ell_i - r_i\, D(t_0, H)}{\sigma_i}\right)
+$$ {#eq-risk}
+
+$$
+\sigma_i^2 = \sigma_{\text{sensor}}^2 + \left(\Delta\, \mathrm{se}(r_i)\right)^2 + \Delta\, \eta^2
+$$ {#eq-risk-sd}
+
+donde $\ell_i$ es la lectura de las 06:00, $\sigma_{\text{sensor}} = 2$ puntos (±4 al 95 %), $\Delta$ son los días hasta $H$ y $\eta$ la variabilidad diaria de los depósitos, estimada con los residuos de los incrementos. Una lectura ausente se proyecta desde la última válida, con más varianza; nunca se interpreta como contenedor vacío. Un contenedor ya saturado tiene $p_i = 1$.
+
+La regla compara lo que cuesta no recogerlo con lo que cuesta recogerlo:
+
+$$
+\pi_i = p_i \cdot C_{\text{desborde}}, \qquad i \in N_m \iff p_i \ge \tau = `{python} pct("plan_s1", "policy_tau")`
+$$ {#eq-prize}
+
+Los contenedores con $p_i \ge \tau$ son obligatorios (nivel de servicio, restricción 4 del enunciado). Los que tienen un riesgo pequeño pero no despreciable entran como opcionales con premio $\pi_i$ en @eq-obj, y el optimizador los recoge solo si el desvío cuesta menos que su desborde esperado. El umbral $\tau$ es el punto de equilibrio entre el coste de un desborde (30 € / 20 €) y el coste marginal de añadir un contenedor a la ruta, unos 3 € (S-12, ADR-0002). La lista de contenedores ordenada por $p_i$ es el orden en que se aplazarían si no cupiera todo.
 
 ## Modelo matemático
 
-[PENDIENTE · M2] Conjuntos, variables de decisión, función objetivo y restricciones: carga, varios viajes, jornada y ventana de Centro. Numerar las ecuaciones (`{#eq-...}`) para referenciarlas desde el código.
+Cada día y para cada residuo se resuelve un **problema de rutas con premios, un solo vehículo que hace varios viajes y ventana horaria en Centro**. Es la misma formulación en los dos escenarios; solo cambia de dónde salen los kg previstos y la urgencia de cada contenedor. El código cita cada restricción por su etiqueta (`# ec. @eq-capacity`).
+
+**Conjuntos y datos.** $N$ son los contenedores candidatos del día, $0$ la base de Guadalcacín y $V = N \cup \{0\}$. $K = \{1, \dots, \bar K\}$ son los viajes posibles del vehículo. $N_c \subseteq N$ son los de Centro y $N_m \subseteq N$ los obligatorios según la regla de selección. $d_{ij}$ es la distancia de la matriz (km) y $\tau_{ij} = 60\, d_{ij} / v$ el tiempo de viaje (min) con $v = 25$ km/h. $s$ es el tiempo de vaciado, $u$ el de descarga en la base, $q_i$ los kg que se cargan en $i$, $Q$ la carga útil, $c_{km}$ el coste por km, $c_h$ el coste del conductor por minuto y $\pi_i$ el coste de no recoger $i$ hoy. $T_0 = 08{:}00$, $T_1 = 15{:}00$ y $T_c = 11{:}00$.
+
+**Variables.** $x_{ijk} \in \{0,1\}$ vale 1 si el viaje $k$ va de $i$ a $j$. $y_{ik} \in \{0,1\}$ vale 1 si $i$ se vacía en el viaje $k$ y $z_i \in \{0,1\}$ si $i$ se aplaza. $w_k \in \{0,1\}$ vale 1 si se hace el viaje $k$. $a_i \ge 0$ es la hora de llegada a $i$, y $S_k$, $E_k$ la salida del viaje $k$ y el fin de su descarga.
+
+**Función objetivo.** Coste de km y de conductor de las rutas, más el coste de lo que se deja sin recoger:
+
+$$
+\min \sum_{k \in K} \sum_{i,j \in V} \left(c_{km}\, d_{ij} + c_h\, \tau_{ij}\right) x_{ijk}
++ c_h\, s \sum_{i \in N} \sum_{k \in K} y_{ik} + c_h\, u \sum_{k \in K} w_k + \sum_{i \in N} \pi_i\, z_i
+$$ {#eq-obj}
+
+**Restricciones.**
+
+$$
+\sum_{k \in K} y_{ik} + z_i = 1 \quad \forall i \in N, \qquad z_i = 0 \quad \forall i \in N_m
+$$ {#eq-assign}
+
+$$
+\sum_{j \in V} x_{ijk} = \sum_{j \in V} x_{jik} = y_{ik} \quad \forall i \in N,\ k \in K, \qquad
+\sum_{j \in N} x_{0jk} = \sum_{j \in N} x_{j0k} = w_k \quad \forall k \in K
+$$ {#eq-flow}
+
+$$
+\sum_{i \in N} q_i\, y_{ik} \le Q\, w_k \quad \forall k \in K
+$$ {#eq-capacity}
+
+$$
+a_j \ge S_k + \tau_{0j} - M (1 - x_{0jk}), \qquad
+a_j \ge a_i + s + \tau_{ij} - M (1 - x_{ijk}) \quad \forall i, j \in N,\ k \in K
+$$ {#eq-time}
+
+$$
+E_k \ge a_i + s + \tau_{i0} + u - M (1 - x_{i0k}) \quad \forall i \in N,\ k \in K
+$$ {#eq-return}
+
+$$
+S_1 = T_0, \qquad S_{k+1} \ge E_k \quad \forall k < \bar K
+$$ {#eq-chain}
+
+$$
+E_k \le T_1 \quad \forall k \in K
+$$ {#eq-shift}
+
+$$
+a_i \le T_c \quad \forall i \in N_c
+$$ {#eq-window}
+
+$$
+w_{k+1} \le w_k \quad \forall k < \bar K
+$$ {#eq-sym}
+
+@eq-assign obliga a recoger o aplazar cada candidato y prohíbe aplazar un obligatorio. @eq-flow conserva el flujo y hace que cada viaje salga de la base y vuelva a ella. @eq-capacity limita la carga de cada viaje (restricción 1 del enunciado). @eq-time y @eq-return propagan las horas e impiden subciclos, como las restricciones MTZ. @eq-chain encadena los viajes: el siguiente sale cuando termina la descarga del anterior. @eq-shift exige estar de vuelta y descargado antes de las 15:00 (S-05). @eq-window aplica la ventana de Centro a la hora de llegada (S-07). @eq-sym rompe la simetría entre viajes. El coste del conductor cuenta el tiempo trabajado de las 08:00 al fin de la última descarga (S-11).
+
+**Prioridad cuando no cabe todo.** En OR-Tools la obligatoriedad de @eq-assign se implementa como una penalización enorme por aplazar, proporcional a la urgencia: $\pi_i = M (1 + p_i)$ para $i \in N_m$. Si la jornada o la capacidad no dan para todos, el modelo sigue siendo factible y aplaza primero a los de menor $p_i$, que la hoja de ruta lista como aplazados (restricción 5 del enunciado).
 
 ## Método de resolución
 
 [PENDIENTE · M2] Exacto (MILP/HiGHS) frente a heurística (OR-Tools), con tiempos y gap en instancias pequeñas.
 
-## Ruta del 23-nov-2026
+## Ruta del 23-nov-2026 {#sec-ruta-s1}
 
-[PENDIENTE · M2] Contenedores, viajes, km, hora de fin, kg y coste.
+```{python}
+#| label: tbl-ruta-s1
+#| tbl-cap: "Escenario 1 (sensores): plan del lunes 23-nov-2026. Coste = km + conductor (S-11); desbordes esperados antes de la siguiente ruta entre los no recogidos."
+from madre_coraje.params import min_to_hhmm
+from madre_coraje.report import metrics
+s1 = metrics().get("plan_s1", {})
+def row(label, f):
+    return f"| {label} | " + " | ".join(f(w) for w in ("TEX", "ACE")) + " |"
+k = lambda w, key, **kw: m("plan_s1", w, "kpis", key, **kw)
+Markdown("\n".join([
+    "| | Textil | Aceite |", "|---|---:|---:|",
+    row("Contenedores obligatorios (p ≥ τ)", lambda w: m("plan_s1", w, "mandatory")),
+    row("Contenedores recogidos", lambda w: k(w, "n_containers")),
+    row("Aplazados", lambda w: str(len(s1.get(w, {}).get("postponed", [])))),
+    row("Viajes", lambda w: m("plan_s1", w, "trips")),
+    row("km", lambda w: k(w, "km", digits=1)),
+    row("Hora de fin (descargado)", lambda w: min_to_hhmm(s1[w]["kpis"]["end_min"]) if w in s1 else "**[PENDIENTE]**"),
+    row("kg previstos", lambda w: k(w, "kg")),
+    row("Coste km (€)", lambda w: k(w, "route_cost_eur", digits=2)),
+    row("Coste conductor (€)", lambda w: k(w, "driver_cost_eur", digits=2)),
+    row("Coste total (€)", lambda w: k(w, "cost_eur", digits=2)),
+    row("Desbordes esperados", lambda w: k(w, "expected_overflows", digits=2)),
+    row("Ya saturados a las 06:00", lambda w: m("plan_s1", w, "saturated_at_reading")),
+]))
+```
+
+El camión de textil necesita `{python} m("plan_s1", "TEX", "trips")` viajes porque los contenedores urgentes suman más que su carga útil de 1.400 kg; lo mismo le pasa a la furgoneta de aceite con 600 kg. Ninguno de los dos días se acerca a las 15:00, así que la restricción activa es la capacidad, no la jornada. Los `{python} m("plan_s1", "TEX", "saturated_at_reading")` contenedores de textil saturados a las 06:00 son herencia de las rutas fijas: ya se han desbordado o están a punto, y entran los primeros. La hoja de ruta completa está en `results/plans/S1_TEX.json` y `S1_ACE.json`, y todas las rutas pasan el validador independiente (`routing/validate.py`).
 
 # Escenario 2: estimación del llenado {#sec-s2}
 

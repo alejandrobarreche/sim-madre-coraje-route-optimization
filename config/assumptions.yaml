@@ -78,6 +78,51 @@
   estado: propuesto
   responsable: ""
 
+- id: S-09
+  titulo: Ritmo de llenado del diagnóstico con censura
+  supuesto: "Para el diagnóstico (#6), el ritmo de cada contenedor en 2025 se estima con un Tobit lognormal: log(kg acumulado) = log(ritmo) + log(días) + ruido normal con varianza común por residuo; las visitas desbordadas aportan la probabilidad de haber superado la capacidad. Se añade una contracción débil (desviación 1 en escala log) hacia la media del residuo para que los contenedores que se desbordan siempre tengan un valor finito. Un contenedor es «rápido» si tarda en llenarse menos que el periodo fijo y «lento» si tarda más del doble (llega por debajo de la mitad)."
+  justificacion: "Dividir kg entre días no sirve: los kg de un desborde son la capacidad, así que ningún contenedor saldría más rápido que el periodo fijo, cuando hay contenedores que se desbordaron en todas sus visitas (tests/test_heterogeneity.py). El Tobit es el modelo estándar para datos censurados. Para los que se desbordan siempre, el ritmo es aproximado: solo se sabe que se llenan antes de la visita."
+  impacto: "Gráfico y cifras de por qué la política fija provoca a la vez desbordes y visitas inútiles (#6). No es el modelo del escenario 2 (#14), que añade estacionalidad, tendencia y validación temporal."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico); ENUNCIADO#que-teneis-que-responder-y-exponer (1)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-10
+  titulo: Ritmo de llenado a partir de los sensores
+  supuesto: "El error de ±4 puntos del sensor se toma como un intervalo del 95 % (σ = 4/2 = 2 puntos). Un vaciado es una caída de más de 5 σ de la diferencia de dos lecturas (5·√2·2 ≈ 14 puntos) respecto a la última lectura válida. El ritmo de cada contenedor es la pendiente común de sus tramos entre vaciados (regresión con un intercepto por tramo), ponderando cada lectura con una vida media de 21 días para seguir la estación actual. Las lecturas al 100 % están saturadas y no entran en la pendiente. El efecto del día de la semana se estima por residuo con los incrementos diarios de todos los contenedores."
+  justificacion: "El enunciado da la precisión (±4 puntos) sin decir si es un máximo o un intervalo; el 95 % es la convención habitual en fichas técnicas. Con 5 σ, el ruido no genera vaciados falsos (un falso positivo cada ~3,5 millones de pares). La vida media de 21 días cubre tres semanas de lecturas, suficiente para promediar el efecto del fin de semana y seguir el cambio de armario de otoño. Una lectura saturada solo dice que el contenedor está lleno, no cuánto."
+  impacto: "Ritmo, nivel actual e incertidumbre de cada contenedor en el escenario 1 (#7) y, con ellos, el riesgo de desborde y la selección del 23-nov (#8)."
+  fuente: "ENUNCIADO#datos-de-la-operacion (precisión del sensor); análisis de data/raw"
+  estado: propuesto
+  responsable: ""
+
+- id: S-11
+  titulo: Coste del conductor por tiempo trabajado
+  supuesto: "El coste de personal del día es 21 €/h × (fin de la última descarga − 08:00). Si un día no hace falta salir, no hay coste de conductor."
+  justificacion: "El enunciado da el coste por hora (21 €/h) pero no dice si se paga la jornada completa. Contar el tiempo trabajado hace que el modelo prefiera terminar antes y deja libre al conductor para otras tareas de la nave. En la comparación económica (#18) se calcula también con jornada completa de 7 h para comprobar que la decisión sobre los sensores no depende de este supuesto."
+  impacto: "Función objetivo del VRP (ec. eq-obj), coste de cada ruta y comparación económica de escenarios."
+  fuente: "ENUNCIADO#datos-de-la-operacion (conductor 21 €/hora)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-12
+  titulo: Regla de selección con sensores
+  supuesto: "Para cada contenedor se calcula p = P(nivel ≥ 100 % antes del fin de la siguiente ruta: miércoles 25 a las 15:00 en textil y lunes 30 a las 15:00 en aceite). El nivel previsto es la lectura de las 06:00 más lo que se espera que se deposite (ritmo × días con su efecto de día de la semana, S-10) y su desviación combina el error del sensor, la incertidumbre del ritmo y la variabilidad diaria. Si p ≥ 10 % el contenedor es obligatorio hoy; si 1 % ≤ p < 10 % es opcional y el optimizador lo recoge solo si su premio (p × coste del desborde) paga el desvío; por debajo del 1 % no se visita. Para la capacidad se usan los kg previstos a las 15:00 de hoy, topados en la capacidad del contenedor."
+  justificacion: "Recoger hoy compensa cuando p × coste del desborde (30 € / 20 €) supera el coste marginal de añadir el contenedor a la ruta. Un contenedor más cuesta unos 6 min de vaciado (2,1 €) más el desvío, en torno a 3 € en textil y 2,5 € en aceite, así que el punto de equilibrio está cerca de p = 3/30 = 10 %. Es el mismo umbral provisional que S-03 para el escenario 2, lo que hace comparables ambos escenarios. El fin de la siguiente jornada es conservador: si no se recoge hoy, el contenedor puede ser el último de esa ruta. Los kg a las 15:00 son una cota de lo que se cargará, así que un viaje nunca supera la capacidad aunque se llegue más tarde de lo previsto."
+  impacto: "Contenedores recogidos, aplazados y desbordes esperados del escenario 1 (#8, #12). El umbral es un parámetro de sensibilidad (#20)."
+  fuente: "ENUNCIADO#restricciones (4) y (5); ENUNCIADO#condiciones-de-cada-escenario (Siguiente ruta)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-13
+  titulo: Rutas fijas reconstruidas como el VRP óptimo de cada día
+  supuesto: "El histórico dice qué contenedores se visitaron cada día pero no en qué orden. Cada día de ruta de 2025 se reconstruye resolviendo el mismo VRP multiviaje (capacidad, jornada, descarga y ventana de Centro) con los contenedores visitados ese día como obligatorios y sus kg (con imputación S-08) como carga. Los km y las horas resultantes son una cota inferior de los reales."
+  justificacion: "Es la única reconstrucción que no inventa un orden y usa las mismas reglas que las rutas dinámicas, así la comparación es justa: si el escenario dinámico ahorra, no es porque el conductor actual conduzca peor. Algunos días los kg superan la carga útil (hasta 2.120 kg en textil), así que la reconstrucción incluye los viajes de vuelta a descargar."
+  impacto: "km aproximados de las rutas fijas y coste por kg recogido del diagnóstico (#5); base de la comparación económica (#18)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (1)"
+  estado: propuesto
+  responsable: ""
+
 - id: S-15
   titulo: Índices estacionales descriptivos del histórico
   supuesto: "Para la exploración (#13), cada visita con peso y sin desborde da un ritmo kg/día que se asigna al mes del punto medio de su intervalo y se divide por el ritmo medio de su contenedor. El índice mensual es la media de esos ritmos relativos (1 = mes normal). Como en los meses fuertes se censuran más visitas, el índice infravalora los picos; por eso se publica junto al % de visitas desbordadas de cada mes. La tendencia es el ritmo medio de 2026 frente a 2025 en enero-octubre y en los contenedores con visitas los dos años."

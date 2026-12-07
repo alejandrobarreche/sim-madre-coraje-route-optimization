@@ -43,6 +43,18 @@ def diagnosis() -> None:
     typer.echo(pipeline.stage_diagnosis())
 
 
+@app.command("plan-s1")
+def plan_s1() -> None:
+    """Escenario 1: selección con sensores y rutas del día de planificación para textil y aceite."""
+    typer.echo(pipeline.stage_plan_s1())
+
+
+@app.command("fixed-routes")
+def fixed_routes() -> None:
+    """Reconstruye las rutas fijas del año de diagnóstico: km, horas y coste por kg (S-13)."""
+    typer.echo(pipeline.stage_fixed_routes())
+
+
 @app.command("eda")
 def eda() -> None:
     """Estacionalidad, colegios, eventos del aceite y tendencia en el histórico (#13)."""

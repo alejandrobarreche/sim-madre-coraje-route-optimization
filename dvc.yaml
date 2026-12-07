@@ -47,10 +47,64 @@ stages:
       - src/madre_coraje/pipeline.py
     params:
       - validation_split.diagnosis_year
+      - waste.TEX.fixed_policy_period_days
+      - waste.ACE.fixed_policy_period_days
     outs:
       - results/diagnosis.json:
           cache: false
       - results/exports/diagnostico_2025.xlsx:
+          cache: false
+
+  plan_s1:
+    cmd: uv run mc plan-s1
+    deps:
+      - data/raw/contenedores.csv
+      - data/raw/lecturas_sensores.csv
+      - data/raw/matriz_distancias.csv
+      - src/madre_coraje/selection
+      - src/madre_coraje/routing
+      - src/madre_coraje/planning.py
+      - src/madre_coraje/pipeline.py
+    params:
+      - planning
+      - waste
+      - operations
+      - sensors
+      - sensor_model
+      - policy.max_overflow_risk_s1
+      - policy.min_candidate_risk
+      - solver
+    outs:
+      - results/plans/S1_TEX.json:
+          cache: false
+      - results/plans/S1_ACE.json:
+          cache: false
+      - results/scenarios/S1_TEX.json:
+          cache: false
+      - results/scenarios/S1_ACE.json:
+          cache: false
+      - results/plan_s1.json:
+          cache: false
+
+  fixed_routes:
+    cmd: uv run mc fixed-routes
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - data/raw/matriz_distancias.csv
+      - src/madre_coraje/diagnosis/fixed_policy.py
+      - src/madre_coraje/economics/fixed_routes.py
+      - src/madre_coraje/routing
+      - src/madre_coraje/exports
+    params:
+      - validation_split.diagnosis_year
+      - waste
+      - operations
+      - solver
+    outs:
+      - results/fixed_routes.json:
+          cache: false
+      - results/exports/rutas_fijas_2025.xlsx:
           cache: false
 
   eda:
@@ -70,6 +124,8 @@ stages:
       - params.yaml
       - src/madre_coraje/pipeline.py
       - results/diagnosis.json
+      - results/plan_s1.json
+      - results/fixed_routes.json
       - results/eda.json
     metrics:
       - results/metrics.json:
