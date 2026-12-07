@@ -135,6 +135,25 @@ stages:
       - results/estimation/S2_states.json:
           cache: false
 
+  validate_s2:
+    cmd: uv run mc validate-s2
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - src/madre_coraje/estimation
+      - src/madre_coraje/exports
+      - src/madre_coraje/pipeline.py
+    params:
+      - validation_split.train_until
+      - operations.shift_start
+      - estimation
+      - policy.max_overflow_risk_s2
+    outs:
+      - results/validation_s2.json:
+          cache: false
+      - results/exports/validacion_s2.xlsx:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -147,6 +166,7 @@ stages:
       - results/solver_benchmark.json
       - results/eda.json
       - results/estimation_s2.json
+      - results/validation_s2.json
     metrics:
       - results/metrics.json:
           cache: false

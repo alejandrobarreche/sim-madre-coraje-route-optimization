@@ -57,8 +57,8 @@ stages:
       nfiles: 14
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6ed0c2af35d06435edf40878a3fd5b0b
-      size: 15049
+      md5: 7211ce5e1194a90b1a365593e058df1e
+      size: 17415
     params:
       params.yaml:
         operations.depot_id:
@@ -105,15 +105,19 @@ stages:
       hash: md5
       md5: 762b6bb247bbd3434425252397e85bd4
       size: 3212
+    - path: results/validation_s2.json
+      hash: md5
+      md5: f943b5822215b06dee33b3d9793c9c29
+      size: 4717
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6ed0c2af35d06435edf40878a3fd5b0b
-      size: 15049
+      md5: 7211ce5e1194a90b1a365593e058df1e
+      size: 17415
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: eca5b583515f5b5a41cdad1eb5018259
-      size: 11877
+      md5: c0c94981aaf1d777235e8360785642c7
+      size: 17038
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -173,8 +177,8 @@ stages:
       nfiles: 4
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6ed0c2af35d06435edf40878a3fd5b0b
-      size: 15049
+      md5: 7211ce5e1194a90b1a365593e058df1e
+      size: 17415
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -212,8 +216,8 @@ stages:
       size: 50035
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6ed0c2af35d06435edf40878a3fd5b0b
-      size: 15049
+      md5: 7211ce5e1194a90b1a365593e058df1e
+      size: 17415
     - path: src/madre_coraje/planning.py
       hash: md5
       md5: f98f3b33432f2b1b24c9c68be3858dbc
@@ -596,13 +600,13 @@ stages:
       size: 143005
     - path: src/madre_coraje/estimation
       hash: md5
-      md5: c0d91299c903e02db44211ff2d0ab260.dir
-      size: 75257
-      nfiles: 6
+      md5: 42bac9d35da56bae318baa43c194b4eb.dir
+      size: 87454
+      nfiles: 8
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 6ed0c2af35d06435edf40878a3fd5b0b
-      size: 15049
+      md5: 7211ce5e1194a90b1a365593e058df1e
+      size: 17415
     params:
       params.yaml:
         estimation:
@@ -658,3 +662,60 @@ stages:
       hash: md5
       md5: 6d3f9ac2f4e2661a81191b666b887c09
       size: 2104
+  validate_s2:
+    cmd: uv run mc validate-s2
+    deps:
+    - path: data/raw/contenedores.csv
+      hash: md5
+      md5: 9b54f962d9d74d0da77a7413c0928e13
+      size: 6677
+    - path: data/raw/historico_recogidas.csv
+      hash: md5
+      md5: 9ec9529b46b82f206b54f985fca90012
+      size: 143005
+    - path: src/madre_coraje/estimation
+      hash: md5
+      md5: 42bac9d35da56bae318baa43c194b4eb.dir
+      size: 87454
+      nfiles: 8
+    - path: src/madre_coraje/exports
+      hash: md5
+      md5: e50dadae13a76732dc001d7be08a860b.dir
+      size: 5943
+      nfiles: 4
+    - path: src/madre_coraje/pipeline.py
+      hash: md5
+      md5: 7211ce5e1194a90b1a365593e058df1e
+      size: 17415
+    params:
+      params.yaml:
+        estimation:
+          interval_level:
+            value: 0.8
+            unit: probabilidad
+            source: assumption:S-16
+            status: propuesto
+          location_prior_sd_log:
+            value: 1.0
+            unit: escala log
+            source: assumption:S-18
+            status: propuesto
+        operations.shift_start:
+          value: 08:00
+          source: ENUNCIADO#restricciones (2)
+        policy.max_overflow_risk_s2:
+          value: 0.1
+          source: assumption:S-03
+          status: 'propuesto (valor final en #16)'
+        validation_split.train_until:
+          value: '2026-08-31'
+          source: ENUNCIADO#que-teneis-que-responder-y-exponer (3)
+    outs:
+    - path: results/exports/validacion_s2.xlsx
+      hash: md5
+      md5: 319760b0086b6c6587068174541a344e
+      size: 43442
+    - path: results/validation_s2.json
+      hash: md5
+      md5: f943b5822215b06dee33b3d9793c9c29
+      size: 4717

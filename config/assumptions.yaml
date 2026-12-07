@@ -167,3 +167,12 @@
   fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico)"
   estado: propuesto
   responsable: ""
+
+- id: S-19
+  titulo: Protocolo de validación temporal del escenario 2
+  supuesto: "El modelo de S-16 se ajusta una sola vez con las visitas hasta el 31-ago-2026 (params.yaml → validation_split.train_until) y no se reajusta. Cada visita posterior se predice con su intervalo real (de la visita anterior a la suya, fechadas a las 08:00), es decir, conociendo el calendario de rutas pero no lo que se encontró. El error en kg (MAE, sesgo y cobertura del intervalo) se mide en las visitas con peso y sin desborde, comparando con los kg esperados topados en la capacidad; las desbordadas se excluyen porque su peso es la capacidad, no lo acumulado. Un desborde real es una visita con estado «desbordado» (tenga peso o no) y una alarma es P(desborde en la visita) ≥ params.yaml → policy.max_overflow_risk_s2. La referencia ingenua multiplica el kg/día medio de cada contenedor en el entrenamiento por los días del intervalo."
+  justificacion: "Es lo que pide el enunciado: entrenar hasta el 31-ago y predecir las recogidas posteriores. Fijar el modelo da una cota prudente del error, porque en operación se reajustaría con cada ruta. Comparar con la referencia ingenua muestra cuánto aportan la estacionalidad, la censura y la contracción."
+  impacto: "Error medio en kg, desbordes anticipados y falsas alarmas de la pregunta 3 (#15); la curva por umbral alimenta la elección del riesgo máximo (#16)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (3)"
+  estado: propuesto
+  responsable: ""
