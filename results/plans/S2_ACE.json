@@ -67,7 +67,7 @@
     "expected_overflows": 0.027
   },
   "solver": "ortools-gls (límite 1000 soluciones)",
-  "params_hash": "ff5967916b84",
+  "params_hash": "7a1c00a67bf5",
   "context": {
     "vehicle": "Furgoneta de aceite",
     "vehicle_capacity_kg": 600.0,

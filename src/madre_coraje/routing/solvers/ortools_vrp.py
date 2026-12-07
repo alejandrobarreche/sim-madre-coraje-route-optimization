@@ -3,6 +3,7 @@ encadenan en el tiempo (ec. @eq-chain). Ecuaciones en docs/report/index.qmd §Mo
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import time
 from dataclasses import dataclass
@@ -113,11 +114,17 @@ def _trips(model: _Model, assignment: pywrapcp.Assignment) -> list[list[str]]:
     return trips
 
 
-def solve_ortools(problem: RoutingProblem) -> RoutingSolution:
+FIRST_SOLUTION = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
+# PATH_CHEAPEST_ARC puede arrancar con todo aplazado y la búsqueda local no salir de ahí cuando hay muchos
+# obligatorios y ventana de Centro; la inserción paralela sí los mete (S-04)
+FALLBACK_SOLUTION = routing_enums_pb2.FirstSolutionStrategy.PARALLEL_CHEAPEST_INSERTION
+
+
+def _solve_with(problem: RoutingProblem, strategy: int) -> RoutingSolution:
     limits = problem.params.solver
     model = _build(problem)
     search = pywrapcp.DefaultRoutingSearchParameters()
-    search.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
+    search.first_solution_strategy = strategy
     search.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
     search.solution_limit = limits.solution_limit  # S-04
     search.time_limit.seconds = limits.time_limit_s
@@ -136,4 +143,19 @@ def solve_ortools(problem: RoutingProblem) -> RoutingSolution:
         objective_eur=assignment.ObjectiveValue() / MILLI_EUR,
         wall_time_s=round(elapsed, 3),
         stopped_by_time=elapsed >= limits.time_limit_s,
+    )
+
+
+def solve_ortools(problem: RoutingProblem) -> RoutingSolution:
+    """VRP con premios; si deja obligatorios fuera, reintenta con inserción y se queda el mejor (S-04)."""
+    solution = _solve_with(problem, FIRST_SOLUTION)
+    mandatory = {node.id for node in problem.nodes if node.mandatory}
+    if not mandatory & set(solution.dropped):
+        return solution
+    retry = _solve_with(problem, FALLBACK_SOLUTION)
+    best = retry if retry.objective_eur < solution.objective_eur else solution
+    return dataclasses.replace(
+        best,
+        wall_time_s=round(solution.wall_time_s + retry.wall_time_s, 3),
+        stopped_by_time=best.stopped_by_time,
     )

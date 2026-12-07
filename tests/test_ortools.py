@@ -7,7 +7,8 @@ import pytest
 
 from madre_coraje.contracts import DailyPlan, Waste
 from madre_coraje.params import Params, Solver
-from madre_coraje.routing.problem import Node, RoutingProblem, build_daily_plan
+from madre_coraje.routing.problem import Node, RoutingProblem, RoutingSolution, build_daily_plan
+from madre_coraje.routing.solvers import ortools_vrp
 from madre_coraje.routing.solvers.ortools_vrp import solve_ortools
 from madre_coraje.routing.validate import ContainerInfo, validate_plan
 
@@ -109,3 +110,23 @@ def test_same_instance_same_route(containers, distances, fast) -> None:
     _, first = solve("TEX", nodes, distances, fast)
     _, second = solve("TEX", nodes, distances, fast)
     assert first == second
+
+
+def test_dropped_mandatory_triggers_insertion_retry(monkeypatch: pytest.MonkeyPatch, params: Params) -> None:
+    calls: list[int] = []
+
+    def fake(problem: RoutingProblem, strategy: int) -> RoutingSolution:
+        calls.append(strategy)
+        if strategy == ortools_vrp.FIRST_SOLUTION:
+            return RoutingSolution([], ["A"], "x", objective_eur=2e6, wall_time_s=1.0, stopped_by_time=True)
+        return RoutingSolution([["A"]], [], "x", objective_eur=10.0, wall_time_s=0.1)
+
+    monkeypatch.setattr(ortools_vrp, "_solve_with", fake)
+    problem = RoutingProblem(
+        "TEX", [Node(id="A", barrio="Centro", restricted=False, load_kg=10)], pd.DataFrame(), params
+    )
+    solution = ortools_vrp.solve_ortools(problem)
+    assert calls == [ortools_vrp.FIRST_SOLUTION, ortools_vrp.FALLBACK_SOLUTION]
+    assert solution.trips == [["A"]]
+    assert not solution.stopped_by_time
+    assert solution.wall_time_s == pytest.approx(1.1)

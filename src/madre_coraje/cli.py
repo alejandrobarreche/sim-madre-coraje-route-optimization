@@ -97,6 +97,12 @@ def risk_threshold() -> None:
     typer.echo(pipeline.stage_risk_threshold())
 
 
+@app.command("economics")
+def economics() -> None:
+    """Simula rutas fijas, escenario 1 y escenario 2 sobre las semanas con sensores y su coste anual (#18)."""
+    typer.echo(pipeline.stage_economics())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

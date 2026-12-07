@@ -100,6 +100,15 @@ class ThresholdAnalysis(_Frozen):
     day_grid: tuple[float, ...]
 
 
+class Economics(_Frozen):
+    backtest_from: dt.date
+    backtest_to: dt.date
+    weeks_per_year: int
+    sensor_noise_seed: int
+    solution_limit: int
+    time_limit_s: int
+
+
 class Solver(_Frozen):
     solution_limit: int
     time_limit_s: int
@@ -117,6 +126,7 @@ class Params(_Frozen):
     estimation: Estimation
     policy: Policy
     threshold_analysis: ThresholdAnalysis
+    economics: Economics
     solver: Solver
 
 

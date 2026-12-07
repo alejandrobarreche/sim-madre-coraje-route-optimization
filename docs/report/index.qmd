@@ -333,7 +333,73 @@ Markdown("\n".join(rows))
 
 # Sensores sí o no {#sec-economia}
 
-[PENDIENTE · M4] Comparación del mismo día y proyección anual. Sensorización parcial con su criterio. Error del algoritmo frente a las lecturas reales del 23-nov.
+```{python}
+#| echo: false
+ec = lambda *k, **kw: m("economics", *k, **kw)
+an = lambda *k, **kw: m("economics", "annual", *k, **kw)
+sd = lambda w, sc, k, **kw: m("economics", "same_day", w, sc, k, **kw)
+ev = lambda w, *k, **kw: m("evaluation_s2", "by_waste", w, *k, **kw)
+```
+
+## El mismo día: 23-nov-2026 {#sec-mismo-dia}
+
+@tbl-mismo-dia compara las dos rutas del 23-nov con la misma vara: el coste de la ruta más los desbordes esperados de lo que cada escenario deja sin recoger, medidos en los dos casos con el riesgo de los sensores (S-21).
+
+```{python}
+#| label: tbl-mismo-dia
+#| tbl-cap: "Las dos rutas del 23-nov-2026. Coste operativo = km + conductor (S-11). Desbordes esperados de los no recogidos con el riesgo de los sensores; total = operativo + desbordes × 30 € (textil) o 20 € (aceite)."
+Markdown("\n".join([
+    "| | Textil S1 | Textil S2 | Aceite S1 | Aceite S2 |",
+    "|---|---:|---:|---:|---:|",
+    f"| Coste operativo (€) | {sd('TEX', 'S1', 'operating_cost_eur', digits=2)} | {sd('TEX', 'S2', 'operating_cost_eur', digits=2)} | {sd('ACE', 'S1', 'operating_cost_eur', digits=2)} | {sd('ACE', 'S2', 'operating_cost_eur', digits=2)} |",
+    f"| Desbordes esperados | {sd('TEX', 'S1', 'expected_overflows', digits=2)} | {sd('TEX', 'S2', 'expected_overflows', digits=2)} | {sd('ACE', 'S1', 'expected_overflows', digits=2)} | {sd('ACE', 'S2', 'expected_overflows', digits=2)} |",
+    f"| Total (€) | {sd('TEX', 'S1', 'total_cost_eur', digits=2)} | {sd('TEX', 'S2', 'total_cost_eur', digits=2)} | {sd('ACE', 'S1', 'total_cost_eur', digits=2)} | {sd('ACE', 'S2', 'total_cost_eur', digits=2)} |",
+]))
+```
+
+Ese día los sensores ahorran sobre todo en textil, porque el modelo deja sin recoger contenedores que según la lectura real estaban más llenos de lo que creía. Frente a las lecturas de las 06:00, el modelo se equivocó en `{python} ev("TEX", "mae_kg", digits=1)` kg de media por contenedor de textil y `{python} ev("ACE", "mae_kg", digits=1)` kg en aceite, con un sesgo de `{python} ev("TEX", "bias_kg", digits=1)` y `{python} ev("ACE", "bias_kg", digits=1)` kg (infravalora). El peor caso es `{python} ev("TEX", "worst", "id")`, con `{python} ev("TEX", "worst", "error_kg", digits=0)` kg. Los dos escenarios coinciden en recoger `{python} ev("TEX", "decisions", "ambos")` contenedores de textil y `{python} ev("ACE", "decisions", "ambos")` de aceite.
+
+Un solo día no basta para decidir una inversión de cinco años: el 23-nov es un día cargado de otoño y la diferencia depende de qué contenedores coinciden en estar casi llenos.
+
+## Seis semanas simuladas con los depósitos reales {#sec-simulacion}
+
+Las lecturas de los sensores dicen cuánto se depositó cada día en cada contenedor, con independencia de cuándo lo vaciaron las rutas fijas: dentro de un tramo entre vaciados, la diferencia de dos lecturas es lo que entró. Con esos depósitos se repiten del `{python} ec("backtest_from")` al `{python} ec("backtest_to")` tres políticas que parten del mismo nivel: las rutas fijas tal como se hicieron, el escenario 1 decidiendo con lecturas simuladas (nivel real más el error del sensor) y el escenario 2 decidiendo solo con el modelo de llenado ajustado hasta el día anterior al inicio (S-23). Cada ruta se resuelve y se valida como la del 23-nov.
+
+La reconstrucción se puede contrastar: con las rutas fijas la simulación da `{python} ec("window", "fixed", "TEX", "overflows", digits=0)` desbordes de textil y `{python} ec("window", "fixed", "ACE", "overflows", digits=0)` de aceite, frente a los `{python} ec("fixed_real_overflows", "TEX")` y `{python} ec("fixed_real_overflows", "ACE")` que anotaron los conductores esas semanas. Queda algo por debajo porque lo que entra en un contenedor ya lleno no se mide (S-23).
+
+```{python}
+#| label: tbl-simulacion
+#| tbl-cap: "Seis semanas simuladas con los depósitos reales (S-23). Coste operativo = km + conductor (S-11)."
+w = lambda p, x, k, d=0: ec("window", p, x, k, digits=d)
+rows = ["| Política | Residuo | Visitas | km | Coste operativo (€) | Desbordes | kg recogidos |", "|---|---|---:|---:|---:|---:|---:|"]
+for p, label in (("fixed", "Rutas fijas"), ("S1", "Escenario 1"), ("S2", "Escenario 2")):
+    for x, xl in (("TEX", "Textil"), ("ACE", "Aceite")):
+        rows.append(f"| {label} | {xl} | {w(p, x, 'visits')} | {w(p, x, 'km')} | {w(p, x, 'operating_cost_eur', 2)} | {w(p, x, 'overflows')} | {w(p, x, 'kg')} |")
+Markdown("\n".join(rows))
+```
+
+Las dos políticas dinámicas eliminan casi todos los desbordes de las rutas fijas a cambio de más km. El escenario 2, sin ver el nivel, compensa su incertidumbre visitando más: `{python} ec("window", "S2", "TEX", "visits", digits=0)` visitas de textil frente a `{python} ec("window", "S1", "TEX", "visits", digits=0)` con sensores. Ese es el precio de no tener sensores, y es pequeño.
+
+## Proyección a un año y decisión {#sec-anual}
+
+Lo simulado se lleva a un año multiplicando por 52 semanas entre las semanas simuladas y corrigiendo con el factor estacional del modelo de llenado: `{python} an("seasonal_factor", "TEX", digits=2)` en textil (octubre y noviembre llenan más que el año medio) y `{python} an("seasonal_factor", "ACE", digits=2)` en aceite (S-25). Los sensores se amortizan en línea recta: 165 € entre 5 años más 12 cuotas de 1,80 € (S-24).
+
+```{python}
+#| label: tbl-anual
+#| tbl-cap: "Coste anual estimado de cada política (S-23 a S-25). Recalculable en results/exports/comparativa_sensores.xlsx."
+a = lambda p, *k, d=0: an("by_policy", p, *k, digits=d)
+rows = ["| | Rutas fijas | Escenario 1 | Escenario 2 |", "|---|---:|---:|---:|"]
+for x, xl in (("TEX", "Textil"), ("ACE", "Aceite")):
+    rows.append(f"| {xl}: operativo (€) | {a('fixed', x, 'operating_cost_eur')} | {a('S1', x, 'operating_cost_eur')} | {a('S2', x, 'operating_cost_eur')} |")
+    rows.append(f"| {xl}: desbordes (€) | {a('fixed', x, 'overflow_cost_eur')} | {a('S1', x, 'overflow_cost_eur')} | {a('S2', x, 'overflow_cost_eur')} |")
+rows.append(f"| **Total sin sensores (€)** | **{a('fixed', 'total_cost_eur')}** | **{a('S1', 'total_cost_eur')}** | **{a('S2', 'total_cost_eur')}** |")
+rows.append(f"| Sensores (€) | — | {an('sensor_annual_cost_eur')} | — |")
+Markdown("\n".join(rows))
+```
+
+**No compensa sensorizar los 90 contenedores.** Pasar de las rutas fijas al calendario dinámico sin sensores (escenario 2) ahorra `{python} an("dynamic_saving_vs_fixed_eur")` € al año sin invertir nada. Los sensores solo añaden la diferencia entre los dos escenarios, `{python} an("sensor_saving_eur")` € al año, y cuestan `{python} an("sensor_annual_cost_eur")` €: el saldo es de `{python} an("sensor_balance_eur")` € al año. Ni regalando la instalación saldría a cuenta, porque solo las cuotas ya suman `{python} an("sensor_fees_annual_eur")` € al año, más que todo el ahorro (`{python} an("sensor_saving_per_sensor_eur", digits=2)` € por sensor y año frente a `{python} an("sensor_fee_per_sensor_eur", digits=2)` € de cuota). El precio de equilibrio de la instalación sale negativo (`{python} an("break_even_install_cost_eur")` €).
+
+La decisión tiene margen: el ahorro tendría que multiplicarse por `{python} an("sensor_cost_to_saving", digits=1)` para cubrir los sensores. Queda por ver si compensa sensorizar solo los contenedores donde el modelo falla más, como los nuevos o los de llenado irregular (#19). `results/exports/comparativa_sensores.xlsx` permite cambiar el precio del sensor, la cuota, la vida útil o los costes de desborde y ver el saldo recalculado.
 
 # Producto {#sec-producto}
 

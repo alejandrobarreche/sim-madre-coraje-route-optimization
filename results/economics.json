@@ -1,0 +1,189 @@
+{
+  "backtest_from": "2026-10-12",
+  "backtest_to": "2026-11-22",
+  "weeks_simulated": 6.0,
+  "deposits_from_rate_share": {
+    "TEX": 0.1548,
+    "ACE": 0.069
+  },
+  "window": {
+    "fixed": {
+      "TEX": {
+        "route_days": 17.0,
+        "visits": 170.0,
+        "km": 423.91,
+        "route_cost_eur": 178.03,
+        "driver_cost_eur": 937.09,
+        "operating_cost_eur": 1115.12,
+        "kg": 26423.72,
+        "overflows": 40.0,
+        "postponed": 0.0,
+        "overloaded_trips": 0.0
+      },
+      "ACE": {
+        "route_days": 6.0,
+        "visits": 45.0,
+        "km": 136.73,
+        "route_cost_eur": 35.55,
+        "driver_cost_eur": 225.1,
+        "operating_cost_eur": 260.65,
+        "kg": 3526.45,
+        "overflows": 5.0,
+        "postponed": 0.0,
+        "overloaded_trips": 0.0
+      }
+    },
+    "S1": {
+      "TEX": {
+        "route_days": 18.0,
+        "visits": 174.0,
+        "km": 542.3,
+        "route_cost_eur": 227.78,
+        "driver_cost_eur": 1044.93,
+        "operating_cost_eur": 1272.71,
+        "kg": 29839.59,
+        "overflows": 5.0,
+        "postponed": 0.0,
+        "overloaded_trips": 0.0
+      },
+      "ACE": {
+        "route_days": 6.0,
+        "visits": 36.0,
+        "km": 153.36,
+        "route_cost_eur": 39.87,
+        "driver_cost_eur": 221.22,
+        "operating_cost_eur": 261.09,
+        "kg": 3326.21,
+        "overflows": 0.0,
+        "postponed": 0.0,
+        "overloaded_trips": 0.0
+      }
+    },
+    "S2": {
+      "TEX": {
+        "route_days": 18.0,
+        "visits": 240.0,
+        "km": 589.43,
+        "route_cost_eur": 247.57,
+        "driver_cost_eur": 1230.1,
+        "operating_cost_eur": 1477.67,
+        "kg": 30919.58,
+        "overflows": 2.0,
+        "postponed": 0.0,
+        "overloaded_trips": 1.0
+      },
+      "ACE": {
+        "route_days": 6.0,
+        "visits": 34.0,
+        "km": 150.13,
+        "route_cost_eur": 39.04,
+        "driver_cost_eur": 215.7,
+        "operating_cost_eur": 254.74,
+        "kg": 3203.92,
+        "overflows": 1.0,
+        "postponed": 0.0,
+        "overloaded_trips": 0.0
+      }
+    }
+  },
+  "fixed_real_overflows": {
+    "TEX": 45,
+    "ACE": 7
+  },
+  "annual": {
+    "scale_to_year": 8.6667,
+    "seasonal_factor": {
+      "TEX": 0.8972,
+      "ACE": 1.0497
+    },
+    "by_policy": {
+      "fixed": {
+        "TEX": {
+          "operating_cost_eur": 8670.6,
+          "overflows": 311.02,
+          "overflow_cost_eur": 9330.58,
+          "total_cost_eur": 18001.18,
+          "kg": 205457.3
+        },
+        "ACE": {
+          "operating_cost_eur": 2371.28,
+          "overflows": 45.49,
+          "overflow_cost_eur": 909.76,
+          "total_cost_eur": 3281.04,
+          "kg": 32082.2
+        },
+        "total_cost_eur": 21282.22
+      },
+      "S1": {
+        "TEX": {
+          "operating_cost_eur": 9895.94,
+          "overflows": 38.88,
+          "overflow_cost_eur": 1166.32,
+          "total_cost_eur": 11062.26,
+          "kg": 232017.3
+        },
+        "ACE": {
+          "operating_cost_eur": 2375.29,
+          "overflows": 0.0,
+          "overflow_cost_eur": 0.0,
+          "total_cost_eur": 2375.29,
+          "kg": 30260.5
+        },
+        "total_cost_eur": 13437.55
+      },
+      "S2": {
+        "TEX": {
+          "operating_cost_eur": 11489.6,
+          "overflows": 15.55,
+          "overflow_cost_eur": 466.53,
+          "total_cost_eur": 11956.13,
+          "kg": 240414.7
+        },
+        "ACE": {
+          "operating_cost_eur": 2317.52,
+          "overflows": 9.1,
+          "overflow_cost_eur": 181.95,
+          "total_cost_eur": 2499.47,
+          "kg": 29147.9
+        },
+        "total_cost_eur": 14455.6
+      }
+    },
+    "sensor_annual_cost_eur": 4914.0,
+    "sensor_fees_annual_eur": 1944.0,
+    "sensor_saving_per_sensor_eur": 11.31,
+    "sensor_fee_per_sensor_eur": 21.6,
+    "sensor_cost_to_saving": 4.83,
+    "dynamic_saving_vs_fixed_eur": 6826.62,
+    "sensor_saving_eur": 1018.05,
+    "sensor_balance_eur": -3895.95,
+    "sensors_pay_off": false,
+    "break_even_install_cost_eur": -51.44
+  },
+  "same_day": {
+    "TEX": {
+      "S1": {
+        "operating_cost_eur": 78.53,
+        "expected_overflows": 0.099,
+        "total_cost_eur": 81.5
+      },
+      "S2": {
+        "operating_cost_eur": 80.94,
+        "expected_overflows": 1.238,
+        "total_cost_eur": 118.08
+      }
+    },
+    "ACE": {
+      "S1": {
+        "operating_cost_eur": 45.72,
+        "expected_overflows": 0.257,
+        "total_cost_eur": 50.86
+      },
+      "S2": {
+        "operating_cost_eur": 37.16,
+        "expected_overflows": 0.612,
+        "total_cost_eur": 49.4
+      }
+    }
+  }
+}
