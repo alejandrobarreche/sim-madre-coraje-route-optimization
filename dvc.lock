@@ -57,8 +57,8 @@ stages:
       nfiles: 14
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 54f0f56c70dcbf5a628ba3d943cb6679
-      size: 10237
+      md5: bfe50d29e7540e1b915b9bbc5c5be78c
+      size: 12836
     params:
       params.yaml:
         operations.depot_id:
@@ -79,8 +79,8 @@ stages:
       nfiles: 4
     - path: params.yaml
       hash: md5
-      md5: a1923bde82f2fdb031fe5b0e6735ba57
-      size: 4433
+      md5: fc2acf1ada608f8866d8619dd1f9e803
+      size: 4656
     - path: results/diagnosis.json
       hash: md5
       md5: 603e9674f7f9a8f94d034602e9c922eb
@@ -97,15 +97,19 @@ stages:
       hash: md5
       md5: d54f798acb8f2f6681bb12bf82c11d5c
       size: 1418
+    - path: results/solver_benchmark.json
+      hash: md5
+      md5: 762b6bb247bbd3434425252397e85bd4
+      size: 3212
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 54f0f56c70dcbf5a628ba3d943cb6679
-      size: 10237
+      md5: bfe50d29e7540e1b915b9bbc5c5be78c
+      size: 12836
     outs:
     - path: results/metrics.json
       hash: md5
-      md5: 5f8530dfedfae4a93de1aa654ea2e680
-      size: 6064
+      md5: 3331c94f10f59b3262b1911bae739a47
+      size: 9573
   tokens:
     cmd: uv run mc tokens
     deps:
@@ -165,8 +169,8 @@ stages:
       nfiles: 4
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 54f0f56c70dcbf5a628ba3d943cb6679
-      size: 10237
+      md5: bfe50d29e7540e1b915b9bbc5c5be78c
+      size: 12836
     params:
       params.yaml:
         validation_split.diagnosis_year:
@@ -204,17 +208,17 @@ stages:
       size: 50035
     - path: src/madre_coraje/pipeline.py
       hash: md5
-      md5: 54f0f56c70dcbf5a628ba3d943cb6679
-      size: 10237
+      md5: bfe50d29e7540e1b915b9bbc5c5be78c
+      size: 12836
     - path: src/madre_coraje/planning.py
       hash: md5
       md5: f98f3b33432f2b1b24c9c68be3858dbc
       size: 5019
     - path: src/madre_coraje/routing
       hash: md5
-      md5: c34c077989fc8082b58a4a4c75a2ad2e.dir
-      size: 51369
-      nfiles: 12
+      md5: f2d7dbc46aedb51820f77a6c19215372.dir
+      size: 80421
+      nfiles: 16
     - path: src/madre_coraje/selection
       hash: md5
       md5: 5204eaf8217ee5643dc98b4aea09da0f.dir
@@ -323,6 +327,20 @@ stages:
             value: 120
             source: assumption:S-04
             status: propuesto
+          milp_time_limit_s:
+            value: 60
+            unit: s por instancia
+            source: assumption:S-14
+            status: propuesto
+          benchmark_sizes:
+            value:
+            - 6
+            - 9
+            - 12
+            - 15
+            unit: contenedores
+            source: assumption:S-14
+            status: propuesto
         waste:
           TEX:
             vehicle_name:
@@ -381,19 +399,19 @@ stages:
       size: 1418
     - path: results/plans/S1_ACE.json
       hash: md5
-      md5: d4f29c9f9d81698bde18994f44c62394
+      md5: db1b1b2b5355dfa328a5ed5d2d5e94e1
       size: 2346
     - path: results/plans/S1_TEX.json
       hash: md5
-      md5: 64b32069e78e5298c77f7ede450759e0
+      md5: 51191947079712629174af6167d9763b
       size: 3052
     - path: results/scenarios/S1_ACE.json
       hash: md5
-      md5: 9621420cf6dd322daeb50cf1a7904729
+      md5: ce54a256192096785f5a7cfdec3409eb
       size: 15924
     - path: results/scenarios/S1_TEX.json
       hash: md5
-      md5: c88270e2d178ce327848d13f049a0d58
+      md5: 265f4e3713332bff8e176273f6e279bc
       size: 30085
   fixed_routes:
     cmd: uv run mc fixed-routes
@@ -425,9 +443,9 @@ stages:
       nfiles: 4
     - path: src/madre_coraje/routing
       hash: md5
-      md5: c34c077989fc8082b58a4a4c75a2ad2e.dir
-      size: 51369
-      nfiles: 12
+      md5: f2d7dbc46aedb51820f77a6c19215372.dir
+      size: 80421
+      nfiles: 16
     params:
       params.yaml:
         operations:
@@ -463,6 +481,20 @@ stages:
           time_limit_s:
             value: 120
             source: assumption:S-04
+            status: propuesto
+          milp_time_limit_s:
+            value: 60
+            unit: s por instancia
+            source: assumption:S-14
+            status: propuesto
+          benchmark_sizes:
+            value:
+            - 6
+            - 9
+            - 12
+            - 15
+            unit: contenedores
+            source: assumption:S-14
             status: propuesto
         validation_split.diagnosis_year:
           value: 2025

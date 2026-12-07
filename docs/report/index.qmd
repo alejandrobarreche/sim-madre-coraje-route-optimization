@@ -10,7 +10,7 @@ crossref:
 
 ```{python}
 from IPython.display import Markdown
-from madre_coraje.report import m, pct, assumptions_table, params_table
+from madre_coraje.report import m, pct, metrics, assumptions_table, params_table
 ```
 
 ::: {.verify}
@@ -175,7 +175,26 @@ $$ {#eq-sym}
 
 ## Método de resolución
 
-[PENDIENTE · M2] Exacto (MILP/HiGHS) frente a heurística (OR-Tools), con tiempos y gap en instancias pequeñas.
+El modelo se resuelve con **OR-Tools** (búsqueda local guiada que para tras un número fijo de soluciones, para que la ruta sea la misma en cualquier ordenador, S-04). Para saber cuánto se pierde con una heurística, la misma formulación (@eq-obj a @eq-sym) se resuelve de forma exacta con **HiGHS** en las instancias reales del 23-nov y en instancias al azar de tamaño creciente (S-14, ADR-0003).
+
+```{python}
+#| label: tbl-benchmark
+#| tbl-cap: "OR-Tools frente al MILP exacto. Coste = objetivo del modelo (km + conductor + premios de los opcionales no recogidos). Gap de OR-Tools frente al óptimo del MILP, o frente a su cota inferior si no terminó (*)."
+bench = metrics().get("solver_benchmark", {})
+rows = ["| Instancia | Contenedores | OR-Tools (€) | s | MILP (€) | s | Gap OR-Tools |", "|---|---:|---:|---:|---:|---:|---:|"]
+fmt = lambda v, d=2: f"{v:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+for r in bench.get("instances", []):
+    star = "" if r["milp_optimal"] else " (*)"
+    rows.append(
+        f"| {r['instance']} | {r['containers']} | {fmt(r['ortools_eur'])} | {fmt(r['ortools_s'], 1)} | "
+        f"{fmt(r['milp_eur'])}{star} | {fmt(r['milp_s'], 1)} | {fmt(100 * r['ortools_gap'], 2)} % |"
+    )
+Markdown("\n".join(rows) if bench else "**[PENDIENTE]** Ejecutar `uv run mc benchmark`.")
+```
+
+En las `{python} m("solver_benchmark", "summary", "milp_optimal")` instancias que el MILP cierra, OR-Tools da el mismo óptimo (gap máximo `{python} pct("solver_benchmark", "summary", "max_gap_when_optimal", digits=2)`). En las `{python} m("solver_benchmark", "summary", "milp_timeouts")` que el MILP no cierra en `{python} m("solver_benchmark", "milp_time_limit_s")` s, entre ellas la ruta real de textil del 23-nov, OR-Tools encuentra en menos de un segundo una solución igual o mejor que la mejor del MILP (`{python} m("solver_benchmark", "summary", "ortools_not_worse_on_timeouts")` de `{python} m("solver_benchmark", "summary", "milp_timeouts")`). El gap frente a la cota inferior del MILP en esos casos (hasta un `{python} pct("solver_benchmark", "summary", "max_bound_gap_on_timeouts", digits=0)`) es una cota pesimista: la relajación de las restricciones de tiempo con big-M es muy débil, no la ruta.
+
+El tiempo del MILP, además, es impredecible: cierra un caso de `{python} m("solver_benchmark", "summary", "largest_milp_solved")` contenedores en menos de un segundo y se queda sin cerrar otros de `{python} m("solver_benchmark", "summary", "smallest_milp_timeout")`. OR-Tools nunca tarda más de `{python} m("solver_benchmark", "summary", "max_ortools_s", digits=1)` s. **Usamos la heurística porque en los tamaños del caso da el óptimo cuando se puede comprobar, nunca es peor que el método exacto y es la única que escala** a una nave con 75 contenedores o a las 20 naves de Madre Coraje. El MILP queda como referencia para certificar la heurística cuando cambie la formulación.
 
 ## Ruta del 23-nov-2026 {#sec-ruta-s1}
 

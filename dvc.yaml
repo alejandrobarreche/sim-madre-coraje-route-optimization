@@ -126,6 +126,7 @@ stages:
       - results/diagnosis.json
       - results/plan_s1.json
       - results/fixed_routes.json
+      - results/solver_benchmark.json
       - results/eda.json
     metrics:
       - results/metrics.json:

@@ -19,7 +19,9 @@ from madre_coraje.io.network import load_containers, load_depot, load_distances
 from madre_coraje.io.paths import RESULTS
 from madre_coraje.io.sensors import load_sensor_readings
 from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, load_params
-from madre_coraje.planning import day_summary, plan_day
+from madre_coraje.planning import day_summary, nodes_from_selection, plan_day
+from madre_coraje.routing.benchmark import run_benchmark, synthetic_problem, with_tight_trips
+from madre_coraje.routing.problem import RoutingProblem
 from madre_coraje.selection.rule import sensor_selection
 from madre_coraje.selection.sensors import fit_sensor_model
 
@@ -34,6 +36,8 @@ STAGE_RESULTS = {
     "fixed_routes": RESULTS / "fixed_routes.json",
     "plan_s1": RESULTS / "plan_s1.json",
     "eda": RESULTS / "eda.json",
+    # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
+    "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
@@ -231,6 +235,55 @@ def stage_fixed_routes() -> Path:
         {"Días de ruta": days.rename(columns=FIXED_ROUTE_LABELS)},
     )
     return write_json(STAGE_RESULTS["fixed_routes"], {"year": year, **fixed_route_summary(days, params)})
+
+
+GAP_TOLERANCE = 1e-3  # 0,1 %: diferencias por redondear costes a milésimas de euro en OR-Tools
+
+
+def run_solver_benchmark() -> Path:
+    params = load_params()
+    containers, distances = load_containers(), load_distances()
+    model = fit_sensor_model(load_sensor_readings(), containers, planning_moment(), params)
+    cases: list[tuple[str, RoutingProblem]] = []
+    for waste in WASTES:
+        nodes = nodes_from_selection(sensor_selection(model, params, waste), containers, params)
+        cases.append(
+            (f"S1 {waste} 23-nov", with_tight_trips(RoutingProblem(waste, nodes, distances, params)))
+        )
+    for n in params.solver.benchmark_sizes:
+        for replicate in (1, 2):
+            problem = synthetic_problem(containers, distances, params, n=n, replicate=replicate)
+            cases.append((f"TEX n={n} #{replicate}", problem))
+    rows = run_benchmark(cases, params.solver.milp_time_limit_s)
+    return write_json(
+        STAGE_RESULTS["solver_benchmark"],
+        {
+            "milp_time_limit_s": params.solver.milp_time_limit_s,
+            "instances": rows,
+            "summary": benchmark_summary(rows),
+        },
+    )
+
+
+def benchmark_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    solved = [r for r in rows if r["milp_optimal"]]
+    timeouts = [r for r in rows if not r["milp_optimal"]]
+    return {
+        "instances": len(rows),
+        "milp_optimal": len(solved),
+        "ortools_matches_optimum": sum(r["ortools_gap"] < GAP_TOLERANCE for r in solved),
+        "max_gap_when_optimal": max((r["ortools_gap"] for r in solved), default=0.0),
+        "milp_timeouts": len(timeouts),
+        # en las que el MILP no cierra, ¿la heurística iguala o mejora su mejor solución?
+        "ortools_not_worse_on_timeouts": sum(
+            r["ortools_eur"] <= r["milp_eur"] * (1 + GAP_TOLERANCE) for r in timeouts
+        ),
+        "max_bound_gap_on_timeouts": max((r["ortools_gap"] for r in timeouts), default=0.0),
+        "largest_milp_solved": max((r["containers"] for r in solved), default=0),
+        "smallest_milp_timeout": min((r["containers"] for r in timeouts), default=0),
+        "max_ortools_s": max(r["ortools_s"] for r in rows),
+        "max_milp_s": max(r["milp_s"] for r in rows),
+    }
 
 
 def stage_eda() -> Path:

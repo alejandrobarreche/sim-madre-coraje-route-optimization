@@ -55,6 +55,12 @@ def fixed_routes() -> None:
     typer.echo(pipeline.stage_fixed_routes())
 
 
+@app.command("benchmark")
+def benchmark() -> None:
+    """OR-Tools frente a MILP exacto (HiGHS) por tamaño de instancia. Fuera de dvc: mide tiempos (S-14)."""
+    typer.echo(pipeline.run_solver_benchmark())
+
+
 @app.command("eda")
 def eda() -> None:
     """Estacionalidad, colegios, eventos del aceite y tendencia en el histórico (#13)."""

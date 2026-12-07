@@ -67,3 +67,5 @@ policy:
 solver:
   solution_limit: { value: 1000, source: "assumption:S-04", status: "propuesto" }
   time_limit_s: { value: 120, source: "assumption:S-04", status: "propuesto" }
+  milp_time_limit_s: { value: 60, unit: "s por instancia", source: "assumption:S-14", status: "propuesto" }
+  benchmark_sizes: { value: [6, 9, 12, 15], unit: "contenedores", source: "assumption:S-14", status: "propuesto" }
