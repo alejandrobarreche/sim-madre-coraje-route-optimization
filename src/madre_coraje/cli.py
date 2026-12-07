@@ -67,6 +67,12 @@ def eda() -> None:
     typer.echo(pipeline.stage_eda())
 
 
+@app.command("estimate-s2")
+def estimate_s2() -> None:
+    """Escenario 2: estima el llenado de cada contenedor con el histórico (#14)."""
+    typer.echo(pipeline.stage_estimate_s2())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

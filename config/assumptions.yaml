@@ -140,3 +140,30 @@
   fuente: "ENUNCIADO#condiciones-de-cada-escenario (Lo que mueve el llenado)"
   estado: propuesto
   responsable: ""
+
+- id: S-16
+  titulo: Modelo de llenado del escenario 2
+  supuesto: "Los kg que acumula el contenedor i entre dos visitas siguen una lognormal: log kg = μ + γ(ubicación) + u_i + log Σ_días [factor del mes · factor de colegio en julio-agosto · e^{β·años}] + ε, con ε ~ N(0, σ²) y σ común por residuo. Los términos son los de ADR-0004; el fin de semana no entra. Cada visita se fecha a las 08:00 (inicio de jornada), así que un intervalo de k días suma exactamente k días de exposición. Las visitas desbordadas aportan P(acumulado ≥ capacidad) (Tobit). La predicción de un contenedor suma la varianza del ruido y la del u_i a posteriori (Laplace); la incertidumbre de los efectos comunes (mes, tendencia, μ, γ) se ignora porque se estiman con miles de visitas. Se publica el intervalo central del 80 % (params.yaml → estimation.interval_level)."
+  justificacion: "El ruido multiplicativo encaja con ritmos que van de 2 a 33 kg/día. Integrar los factores día a día reparte bien los intervalos que cruzan dos meses. Tratar los desbordes como censura evita infravalorar a los contenedores rápidos y los meses fuertes, que es justo lo que importa para decidir. Las 08:00 es la referencia más prudente dentro de la jornada: da más acumulación a las 06:00 del día de la ruta que fechar la visita más tarde."
+  impacto: "Estado estimado de cada contenedor en el escenario 2 (#14), validación (#15), riesgo de desborde y ruta (#16, #17)."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Escenario 2, Trampas del histórico, Lo que mueve el llenado)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-17
+  titulo: Visitas sin peso como censura por intervalo según su estado
+  supuesto: "Una visita sin peso y no desbordada informa de que los kg estaban entre las fronteras de su estado observado. Las fronteras salen del propio histórico de entrenamiento: el punto medio entre el máximo del estado inferior y el mínimo del superior entre las visitas pesadas (≈ 25 % y 74 % de la capacidad; lleno ≤ 100 %). Una visita desbordada sin peso cuenta igual que una desbordada con peso. A diferencia de S-08, no se imputa ningún valor."
+  justificacion: "Descartar esas visitas tiraría información y sesgaría hacia los contenedores que la báscula sí registra; imputar una media fingiría una precisión que no hay. El enunciado no da los umbrales de los estados, pero los pesos registrados los delimitan con claridad: los rangos de casi vacío, medio y lleno apenas se solapan."
+  impacto: "Contribución de las visitas sin peso (≈ 4 %) a la verosimilitud del modelo del escenario 2 (#14)."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-18
+  titulo: Contracción de los contenedores hacia su residuo y tipo de ubicación
+  supuesto: "El nivel propio de cada contenedor es u_i ~ N(0, τ²) alrededor de μ + γ(ubicación), con τ por residuo estimado maximizando la verosimilitud marginal de Laplace (efectos comunes perfilados). Los efectos de ubicación γ y el de colegio en verano llevan un prior N(0, 1) en escala log (params.yaml → estimation.location_prior_sd_log), que solo pesa en las ubicaciones con uno o dos contenedores. Un contenedor sin visitas en el entrenamiento se predice con u_i = 0 y varianza τ²."
+  justificacion: "Los tres contenedores de 2026 tienen pocas visitas o ninguna antes del corte de validación: el modelo jerárquico los acerca a sus vecinos del mismo tipo de ubicación en lugar de fiarse de dos o tres pesos, y deja que su incertidumbre se reduzca a medida que acumulan visitas. Estimar τ con los datos evita fijar a mano cuánto se parecen los contenedores entre sí."
+  impacto: "Predicción de los contenedores con poca historia (TEX-021, TEX-032, TEX-060) y amplitud de sus intervalos (#14, #15)."
+  fuente: "ENUNCIADO#condiciones-de-cada-escenario (Trampas del histórico)"
+  estado: propuesto
+  responsable: ""

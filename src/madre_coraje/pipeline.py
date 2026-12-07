@@ -13,16 +13,17 @@ from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosi
 from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
 from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
 from madre_coraje.estimation.eda import eda_summary, interval_rates
+from madre_coraje.estimation.fill_model import FillModel, fit_fill_model
 from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot, load_distances
 from madre_coraje.io.paths import RESULTS
 from madre_coraje.io.sensors import load_sensor_readings
-from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, load_params
+from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, hhmm_to_min, load_params
 from madre_coraje.planning import day_summary, nodes_from_selection, plan_day
 from madre_coraje.routing.benchmark import run_benchmark, synthetic_problem, with_tight_trips
 from madre_coraje.routing.problem import RoutingProblem
-from madre_coraje.selection.rule import sensor_selection
+from madre_coraje.selection.rule import risk_horizon, sensor_selection
 from madre_coraje.selection.sensors import fit_sensor_model
 
 ASSUMPTIONS_PATH = ROOT / "config" / "assumptions.yaml"
@@ -36,6 +37,7 @@ STAGE_RESULTS = {
     "fixed_routes": RESULTS / "fixed_routes.json",
     "plan_s1": RESULTS / "plan_s1.json",
     "eda": RESULTS / "eda.json",
+    "estimation_s2": RESULTS / "estimation_s2.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
@@ -288,6 +290,53 @@ def benchmark_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def stage_eda() -> Path:
     return write_json(STAGE_RESULTS["eda"], eda_summary(interval_rates(load_history(), load_containers())))
+
+
+def fill_model(until: pd.Timestamp) -> FillModel:
+    """Modelo del escenario 2 ajustado con el histórico hasta `until` (S-16 a S-18)."""
+    params = load_params()
+    anchor = hhmm_to_min(params.operations.shift_start) / (24 * 60)
+    return fit_fill_model(
+        load_history(), load_containers(), until, anchor, params.estimation.location_prior_sd_log
+    )
+
+
+def _round_states(states: pd.DataFrame) -> list[dict[str, Any]]:
+    out = states.reset_index()
+    for col in ("last_emptied", "fill_q10", "fill_q50", "fill_q90"):
+        out[col] = out[col].dt.strftime("%Y-%m-%dT%H:%M").where(out[col].notna(), None)
+    numeric = out.select_dtypes("number").columns.drop(["visits", "capacity_kg"])
+    out[numeric] = out[numeric].round(4)
+    return [{str(k): v for k, v in row.items()} for row in out.to_dict("records")]
+
+
+def stage_estimate_s2() -> Path:
+    """Estado estimado de cada contenedor a la hora de planificar, solo con el histórico (#14)."""
+    params = load_params()
+    at = planning_moment()
+    model = fill_model(at)
+    level = params.estimation.interval_level
+    states, by_waste = [], {}
+    for waste in WASTES:
+        horizon = risk_horizon(params, waste)
+        state = model.state(at, horizon, level)
+        state = state[state["tipo"] == waste]
+        states += _round_states(state.assign(horizon=horizon.strftime("%Y-%m-%dT%H:%M")))
+        by_waste[waste] = {
+            **model.summary()[waste],
+            "risk_horizon": horizon.strftime("%Y-%m-%dT%H:%M"),
+            "expected_kg_now": round(float(state["kg_mean"].sum()), 1),
+            "expected_full_now": round(float(state["p_full_now"].sum()), 2),
+            "expected_full_by_horizon": round(float(state["p_overflow"].sum()), 2),
+        }
+    write_json(RESULTS / "estimation" / "S2_states.json", states)
+    payload = {
+        "trained_until": str(at.date()),
+        "planning_moment": at.strftime("%Y-%m-%dT%H:%M"),
+        "interval_level": level,
+        "by_waste": by_waste,
+    }
+    return write_json(STAGE_RESULTS["estimation_s2"], payload)
 
 
 def stage_results() -> dict[str, Any]:
