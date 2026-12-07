@@ -495,9 +495,9 @@
     "in_interval": true,
     "p_s2": 0.082,
     "p_s1": 0.1336,
-    "s2_collects": false,
+    "s2_collects": true,
     "s1_collects": true,
-    "decision": "solo S1"
+    "decision": "ambos"
   },
   {
     "id": "TEX-026",
@@ -615,9 +615,9 @@
     "in_interval": true,
     "p_s2": 0.113,
     "p_s1": 0.0005,
-    "s2_collects": true,
+    "s2_collects": false,
     "s1_collects": false,
-    "decision": "solo S2"
+    "decision": "ninguno"
   },
   {
     "id": "TEX-032",

@@ -91,6 +91,12 @@ def evaluate_s2() -> None:
     typer.echo(pipeline.stage_evaluate_s2())
 
 
+@app.command("risk-threshold")
+def risk_threshold() -> None:
+    """Riesgo máximo del escenario 2 por residuo y curva de coste frente al umbral (S-03, S-22)."""
+    typer.echo(pipeline.stage_risk_threshold())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

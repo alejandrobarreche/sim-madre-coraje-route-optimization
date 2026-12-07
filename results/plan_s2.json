@@ -1,24 +1,27 @@
 {
-  "policy_tau": 0.1,
+  "policy_tau": {
+    "TEX": 0.12,
+    "ACE": 0.14
+  },
   "TEX": {
     "kpis": {
       "n_containers": 13,
-      "kg": 2205.75,
-      "km": 33.383,
-      "end_min": 678.1192000000001,
-      "cost_eur": 83.36,
-      "route_cost_eur": 14.02,
-      "driver_cost_eur": 69.34,
-      "expected_overflows": 0.492
+      "kg": 2195.08,
+      "km": 31.46,
+      "end_min": 673.5040000000001,
+      "cost_eur": 80.94,
+      "route_cost_eur": 13.21,
+      "driver_cost_eur": 67.73,
+      "expected_overflows": 0.523
     },
     "trips": 2,
     "trip_loads_kg": [
-      900.8,
-      1304.9
+      1288.9,
+      906.2
     ],
-    "mandatory": 13,
+    "mandatory": 11,
     "candidates": 23,
-    "optional_taken": 0,
+    "optional_taken": 2,
     "postponed": [],
     "saturated_at_reading": 3,
     "imputed_readings": 0,
@@ -39,9 +42,9 @@
     "trip_loads_kg": [
       546.3
     ],
-    "mandatory": 5,
+    "mandatory": 4,
     "candidates": 6,
-    "optional_taken": 1,
+    "optional_taken": 2,
     "postponed": [],
     "saturated_at_reading": 1,
     "imputed_readings": 0,

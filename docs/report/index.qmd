@@ -256,7 +256,7 @@ Los parámetros se ajustan por máxima verosimilitud penalizada con gradiente an
 
 ## Validación temporal {#sec-validacion-s2}
 
-Como pide el enunciado, el modelo se ajusta solo con las visitas hasta el `{python} m("validation_s2", "trained_until")` y se queda fijo. Con él se predice cada recogida posterior (del `{python} m("validation_s2", "test_from")` al `{python} m("validation_s2", "test_to")`) a partir de su intervalo real, sin saber qué se encontró (S-19). Un desborde se da por anticipado si el modelo le daba una probabilidad de al menos el `{python} pct("validation_s2", "alarm_threshold", digits=0)` (el riesgo máximo provisional de S-03).
+Como pide el enunciado, el modelo se ajusta solo con las visitas hasta el `{python} m("validation_s2", "trained_until")` y se queda fijo. Con él se predice cada recogida posterior (del `{python} m("validation_s2", "test_from")` al `{python} m("validation_s2", "test_to")`) a partir de su intervalo real, sin saber qué se encontró (S-19). Un desborde se da por anticipado si el modelo le daba una probabilidad de al menos el riesgo máximo de su residuo: `{python} pct("validation_s2", "alarm_threshold", "TEX", digits=0)` en textil y `{python} pct("validation_s2", "alarm_threshold", "ACE", digits=0)` en aceite (S-03, @sec-ruta-s2).
 
 ```{python}
 #| label: tbl-validacion-s2
@@ -280,7 +280,7 @@ Markdown("\n".join([
 ]))
 ```
 
-El error medio es de `{python} v("TEX", "mae_kg", digits=1)` kg por visita en textil y `{python} v("ACE", "mae_kg", digits=1)` kg en aceite, frente a `{python} v("TEX", "mae_naive_kg", digits=1)` y `{python} v("ACE", "mae_naive_kg", digits=1)` kg con la referencia ingenua (@tbl-validacion-s2). El intervalo del 80 % contiene el valor real en el `{python} vp("TEX", "coverage")` y el `{python} vp("ACE", "coverage")` de las visitas, así que la incertidumbre está bien medida. Con el umbral del `{python} pct("validation_s2", "alarm_threshold", digits=0)` se habrían anticipado `{python} v("TEX", "confusion", "anticipated")` de los `{python} v("TEX", "overflows")` desbordes de textil y `{python} v("ACE", "confusion", "anticipated")` de los `{python} v("ACE", "overflows")` de aceite, a cambio de `{python} v("TEX", "confusion", "false_alarms")` y `{python} v("ACE", "confusion", "false_alarms")` falsas alarmas. Una falsa alarma cuesta una visita algo adelantada; un desborde no anticipado, 30 € o 20 €. La curva de aciertos y falsas alarmas por umbral (`results/validation_s2.json`) es la base para fijar el riesgo máximo en la siguiente sección.
+El error medio es de `{python} v("TEX", "mae_kg", digits=1)` kg por visita en textil y `{python} v("ACE", "mae_kg", digits=1)` kg en aceite, frente a `{python} v("TEX", "mae_naive_kg", digits=1)` y `{python} v("ACE", "mae_naive_kg", digits=1)` kg con la referencia ingenua (@tbl-validacion-s2). El intervalo del 80 % contiene el valor real en el `{python} vp("TEX", "coverage")` y el `{python} vp("ACE", "coverage")` de las visitas, así que la incertidumbre está bien medida. Con esos umbrales se habrían anticipado `{python} v("TEX", "confusion", "anticipated")` de los `{python} v("TEX", "overflows")` desbordes de textil y `{python} v("ACE", "confusion", "anticipated")` de los `{python} v("ACE", "overflows")` de aceite, a cambio de `{python} v("TEX", "confusion", "false_alarms")` y `{python} v("ACE", "confusion", "false_alarms")` falsas alarmas. Una falsa alarma cuesta una visita algo adelantada; un desborde no anticipado, 30 € o 20 €. Esa curva de aciertos y falsas alarmas para cada umbral es la que fija el riesgo máximo en la siguiente sección.
 
 El punto débil son los `{python} v("TEX", "new_containers", "visits")` pesajes de los contenedores instalados en 2026. Dos de ellos no tienen ninguna visita antes del corte y el modelo, fijo, solo puede predecirlos con la media de su tipo de ubicación. Su error medio sube a `{python} v("TEX", "new_containers", "mae_kg", digits=0)` kg y su intervalo solo acierta en el `{python} vp("TEX", "new_containers", "coverage")` de los casos. En operación el modelo se reajustaría con cada ruta, pero un contenedor nuevo es precisamente donde un sensor aporta más (@sec-economia).
 
@@ -288,7 +288,48 @@ El punto débil son los `{python} v("TEX", "new_containers", "visits")` pesajes 
 
 ## Riesgo máximo y ruta {#sec-ruta-s2}
 
-[PENDIENTE · M3] Riesgo máximo aceptado y su justificación con costes (#16). Ruta del 23-nov y error frente a las lecturas reales (#17).
+```{python}
+#| echo: false
+r = lambda w, *k, **kw: m("risk_threshold", "by_waste", w, *k, **kw)
+rp = lambda w, *k, digits=1: pct("risk_threshold", "by_waste", w, *k, digits=digits)
+```
+
+Sin sensores no se puede garantizar que ningún contenedor se desborde, así que hay que fijar el riesgo máximo aceptado τ: un contenedor con P(desborde antes de la siguiente ruta) ≥ τ es obligatorio (S-03). Por debajo de τ sigue siendo opcional y el optimizador lo recoge si su premio, p × coste del desborde, paga el desvío (S-20). τ es por tanto un suelo de servicio que se suma a la decisión económica del optimizador, no la sustituye.
+
+**Umbral de equilibrio.** Compensa visitar cuando p × coste del desborde supera el coste marginal de la visita. Ese coste es el desvío respecto a una ruta que ya pasa por los dos vecinos más cercanos del contenedor, pagado en km y en tiempo de conductor, más el vaciado (S-22). Su mediana es de `{python} r("TEX", "visit_cost_eur", "median", digits=2)` € en textil y `{python} r("ACE", "visit_cost_eur", "median", digits=2)` € en aceite, así que el equilibrio está en p\* = `{python} rp("TEX", "break_even_risk")` y `{python} rp("ACE", "break_even_risk")`. Esa cuenta supone que el modelo acierta la probabilidad.
+
+**Umbral con la validación.** La validación temporal dice cuántos desbordes habría anticipado el modelo con cada umbral y con cuántas falsas alarmas (@sec-validacion-s2). Una falsa alarma cuesta una visita marginal y un desborde no anticipado, `{python} r("TEX", "overflow_cost_eur")` € o `{python} r("ACE", "overflow_cost_eur")` €. El coste mínimo está en τ = `{python} rp("TEX", "recommended", digits=0)` en textil y `{python} rp("ACE", "recommended", digits=0)` en aceite (@fig-umbral), con `{python} r("TEX", "validation_cost_at_recommended", digits=0)` € y `{python} r("ACE", "validation_cost_at_recommended", digits=0)` € en el periodo de validación. Son los valores de `params.yaml`. La curva es asimétrica: por debajo del mínimo el coste sube despacio, porque cada falsa alarma cuesta unos 2 €, y por encima sube a saltos, porque cada desborde perdido cuesta 30 € o 20 €. Ante la duda conviene quedarse por debajo.
+
+```{python}
+#| label: fig-umbral
+#| fig-cap: "Coste del periodo de validación si se hubiera alarmado con cada umbral: falsas alarmas a coste de visita marginal y desbordes no anticipados a coste de desborde (S-03, S-22). p* es el umbral de equilibrio."
+import json
+from madre_coraje.figures import risk_cost_curve
+from madre_coraje.io.paths import RESULTS
+curves = json.loads((RESULTS / "risk_threshold" / "curves.json").read_text())
+risk_cost_curve(curves, metrics()["risk_threshold"]["by_waste"]);
+```
+
+**Efecto en la ruta del 23-nov.** @tbl-umbral-dia repite la selección y la ruta del día con varios umbrales. Desde el umbral elegido hacia arriba la ruta no cambia: los contenedores que dejan de ser obligatorios se siguen recogiendo como opcionales porque su premio paga el desvío. Por debajo, el umbral obliga a visitas que no se pagan: en textil el coste operativo sube mucho más de lo que se ahorra en desbordes esperados. Con los umbrales elegidos no se aplaza ningún contenedor.
+
+```{python}
+#| label: tbl-umbral-dia
+#| tbl-cap: "Ruta del escenario 2 del 23-nov-2026 con cada umbral. Coste operativo = km + conductor (S-11). Desbordes esperados de los no recogidos con el riesgo del modelo y, solo para comprobar, con el de los sensores (S-21)."
+rows = ["| Residuo | τ | Obligatorios | Recogidos | Coste operativo (€) | Desbordes esperados (modelo) | Coste total (€) | Desbordes esperados (sensores) | Coste total con sensores (€) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+fmt = lambda x, d: f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+for w, label in (("TEX", "Textil"), ("ACE", "Aceite")):
+    for c in curves[w]["day"]:
+        if c["threshold"] > 0.5:
+            continue
+        mark = " **(elegido)**" if c["threshold"] == metrics()["risk_threshold"]["by_waste"][w]["recommended"] else ""
+        rows.append(f"| {label} | {fmt(c['threshold'] * 100, 0)} %{mark} | {c['mandatory']} | {c['visited']} | {fmt(c['operating_cost_eur'], 2)} | {fmt(c['expected_overflows'], 2)} | {fmt(c['total_cost_eur'], 2)} | {fmt(c['expected_overflows_sensors'], 2)} | {fmt(c['total_cost_sensors_eur'], 2)} |")
+Markdown("\n".join(rows))
+```
+
+**Contraste con los sensores.** Medido con el riesgo de los sensores, que el escenario 2 no puede usar para decidir, lo que deja sin recoger la ruta elegida tiene `{python} r("TEX", "day_at_recommended", "expected_overflows_sensors", digits=2)` desbordes esperados en textil y `{python} r("ACE", "day_at_recommended", "expected_overflows_sensors", digits=2)` en aceite, frente a los `{python} r("TEX", "day_at_recommended", "expected_overflows", digits=2)` y `{python} r("ACE", "day_at_recommended", "expected_overflows", digits=2)` que esperaba el modelo. Con ese riesgo, un umbral más bajo en textil habría salido algo más barato ese día (@tbl-umbral-dia). Es la huella de los contenedores cuyo llenado infravalora el modelo, no una razón para bajar τ a partir de un solo día: la validación cubre `{python} m("validation_s2", "by_waste", "TEX", "test_visits")` visitas de textil y es la que decide.
+
+[PENDIENTE · M3] Ruta del 23-nov del escenario 2 y error frente a las lecturas reales (#17).
 
 # Sensores sí o no {#sec-economia}
 

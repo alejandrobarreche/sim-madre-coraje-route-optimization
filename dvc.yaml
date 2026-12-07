@@ -207,6 +207,35 @@ stages:
       - results/evaluation_s2.json:
           cache: false
 
+  # elige el riesgo máximo con la validación; el contraste con los sensores (riesgo de S1) solo verifica
+  risk_threshold:
+    cmd: uv run mc risk-threshold
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - data/raw/matriz_distancias.csv
+      - src/madre_coraje/estimation
+      - src/madre_coraje/economics/risk_threshold.py
+      - src/madre_coraje/routing
+      - src/madre_coraje/planning.py
+      - src/madre_coraje/pipeline.py
+      - results/scenarios/S1_TEX.json
+      - results/scenarios/S1_ACE.json
+    params:
+      - planning
+      - validation_split.train_until
+      - waste
+      - operations
+      - estimation
+      - policy
+      - threshold_analysis
+      - solver
+    outs:
+      - results/risk_threshold.json:
+          cache: false
+      - results/risk_threshold/curves.json:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -222,6 +251,7 @@ stages:
       - results/validation_s2.json
       - results/plan_s2.json
       - results/evaluation_s2.json
+      - results/risk_threshold.json
     metrics:
       - results/metrics.json:
           cache: false

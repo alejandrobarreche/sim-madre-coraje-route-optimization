@@ -66,7 +66,13 @@ estimation:
 policy:
   max_overflow_risk_s1: { value: 0.10, source: "assumption:S-12", status: "propuesto" }
   min_candidate_risk: { value: 0.01, source: "assumption:S-12", status: "propuesto" }
-  max_overflow_risk_s2: { value: 0.10, source: "assumption:S-03", status: "propuesto (valor final en #16)" }
+  max_overflow_risk_s2:
+    TEX: { value: 0.12, unit: "probabilidad", source: "assumption:S-03", status: "propuesto" }
+    ACE: { value: 0.14, unit: "probabilidad", source: "assumption:S-03", status: "propuesto" }
+
+threshold_analysis:
+  validation_grid_step: { value: 0.01, unit: "probabilidad", source: "assumption:S-22", status: "propuesto" }
+  day_grid: { value: [0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50, 1.0], unit: "probabilidad", source: "assumption:S-22", status: "propuesto" }
 
 solver:
   solution_limit: { value: 1000, source: "assumption:S-04", status: "propuesto" }

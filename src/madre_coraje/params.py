@@ -92,7 +92,12 @@ class Estimation(_Frozen):
 class Policy(_Frozen):
     max_overflow_risk_s1: float
     min_candidate_risk: float
-    max_overflow_risk_s2: float
+    max_overflow_risk_s2: dict[Waste, float]
+
+
+class ThresholdAnalysis(_Frozen):
+    validation_grid_step: float
+    day_grid: tuple[float, ...]
 
 
 class Solver(_Frozen):
@@ -111,6 +116,7 @@ class Params(_Frozen):
     sensor_model: SensorModel
     estimation: Estimation
     policy: Policy
+    threshold_analysis: ThresholdAnalysis
     solver: Solver
 
 

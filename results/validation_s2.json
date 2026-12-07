@@ -2,7 +2,10 @@
   "trained_until": "2026-08-31",
   "test_from": "2026-09-02",
   "test_to": "2026-11-20",
-  "alarm_threshold": 0.1,
+  "alarm_threshold": {
+    "TEX": 0.12,
+    "ACE": 0.14
+  },
   "interval_level": 0.8,
   "by_waste": {
     "ACE": {
@@ -19,11 +22,11 @@
       "confusion": {
         "anticipated": 10,
         "missed": 0,
-        "false_alarms": 8,
-        "quiet_ok": 72
+        "false_alarms": 6,
+        "quiet_ok": 74
       },
       "recall": 1.0,
-      "precision": 0.5556,
+      "precision": 0.625,
       "curve": [
         {
           "threshold": 0.01,
@@ -124,11 +127,11 @@
       "confusion": {
         "anticipated": 81,
         "missed": 0,
-        "false_alarms": 66,
-        "quiet_ok": 190
+        "false_alarms": 59,
+        "quiet_ok": 197
       },
       "recall": 1.0,
-      "precision": 0.551,
+      "precision": 0.5786,
       "curve": [
         {
           "threshold": 0.01,

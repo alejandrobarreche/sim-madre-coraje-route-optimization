@@ -15,7 +15,7 @@ El enunciado pide decidir qué contenedores se recogen cada día (restricción 4
 - Para cada contenedor se calcula $p_i$, la probabilidad de desbordarse antes del fin de la siguiente ruta, con el ritmo estimado de los sensores, el efecto del día de la semana y su incertidumbre (@eq-risk, @eq-risk-sd en el informe).
 - **Obligatorio** si $p_i \ge \tau$ (10 %). **Opcional** si $1\% \le p_i < \tau$: entra en el VRP con premio $\pi_i = p_i \cdot C_{\text{desborde}}$ y solo se recoge si el desvío cuesta menos. **Fuera** si $p_i < 1\%$.
 - Si no caben todos los obligatorios, el VRP aplaza los de menor $p_i$ y la hoja de ruta los lista.
-- La misma regla sirve para el escenario 2 cambiando solo de dónde salen el nivel y su incertidumbre.
+- La misma regla sirve para el escenario 2 cambiando solo de dónde salen el nivel y su incertidumbre. Ahí τ va por residuo y se fija con la validación temporal: es el umbral que minimiza falsas alarmas × coste de visita + desbordes no anticipados × coste de desborde (S-03, S-22, `results/risk_threshold.json`).
 
 ## Alternativas descartadas
 
@@ -24,5 +24,5 @@ El enunciado pide decidir qué contenedores se recogen cada día (restricción 4
 
 ## Consecuencias
 
-- El umbral $\tau$ tiene significado económico: es el punto en el que el desborde esperado iguala el coste marginal de la visita (unos 3 € frente a 30 €). Por eso se estudia en la sensibilidad (#20).
+- El umbral $\tau$ tiene significado económico: es el punto en el que el desborde esperado iguala el coste marginal de la visita (con el coste marginal de S-22, entre el 8 % y el 9 %). Por encima de ese punto los opcionales con premio suficiente se recogen igual, así que τ solo cambia la ruta cuando obliga a visitas que no se pagan. Se estudia en la sensibilidad (#20).
 - El horizonte hasta el fin de la siguiente jornada es conservador: sobrestima algo el riesgo de los que se recogerán pronto en la siguiente ruta.

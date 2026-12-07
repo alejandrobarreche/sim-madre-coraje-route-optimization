@@ -44,14 +44,14 @@
       "kg_estimated": 5467.9,
       "kg_measured": 5688.8,
       "decisions": {
-        "ambos": 8,
-        "solo S2": 5,
-        "solo S1": 3,
-        "ninguno": 44
+        "ambos": 9,
+        "solo S2": 4,
+        "solo S1": 2,
+        "ninguno": 45
       },
       "saturated_left_by_s2": 0,
-      "expected_overflows_by_sensors": 1.371,
-      "expected_overflows_by_model": 0.492
+      "expected_overflows_by_sensors": 1.238,
+      "expected_overflows_by_model": 0.523
     }
   }
 }
