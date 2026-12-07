@@ -23,7 +23,10 @@ SCHOOL = "colegio"
 SCHOOL_BREAK_MONTHS = (7, 8)  # ADR-0004: los colegios casi se paran en julio y agosto
 MONTHS = 12
 LOG_TAU_BOUNDS = (np.log(0.02), np.log(3.0))
-MAX_GRADIENT = 1e-3  # el objetivo vale ~10³: L-BFGS-B se para por precisión antes
+MAX_GRADIENT = 1e-6
+NEWTON_STEPS = 8
+NEWTON_GTOL = 1e-9
+NEWTON_FD_STEP = 1e-5
 FILL_SEARCH_DAYS = 365
 
 
@@ -267,6 +270,34 @@ def _curvature_u(theta: np.ndarray, cal: Calendar, design: _Design, tau: float) 
     return np.bincount(design.container, weights=info, minlength=design.n_containers) + 1 / tau**2
 
 
+def _newton_polish(
+    x: np.ndarray, cal: Calendar, design: _Design, tau: float, prior_sd: float
+) -> tuple[np.ndarray, float, float]:
+    """Pasos de Newton con hessiano por diferencias del gradiente analítico.
+
+    L-BFGS-B se para con |grad| ~ 1e-4 y ese punto cambia con el orden de las sumas (BLAS) de cada
+    máquina; Newton converge cuadráticamente al mismo óptimo y deja los generados idénticos en el CI.
+    """
+
+    def fg(t: np.ndarray) -> tuple[float, np.ndarray]:
+        return _neg_log_post(t, cal, design, tau, prior_sd)
+
+    f, g = fg(x)
+    for _ in range(NEWTON_STEPS):
+        if np.abs(g).max() < NEWTON_GTOL:
+            break
+        eye = np.eye(x.size) * NEWTON_FD_STEP
+        hess = np.array([(fg(x + e)[1] - fg(x - e)[1]) / (2 * NEWTON_FD_STEP) for e in eye])
+        step = np.linalg.solve((hess + hess.T) / 2, -g)
+        for _ in range(30):
+            f_new, g_new = fg(x + step)
+            if f_new <= f + 1e-12 * abs(f):
+                break
+            step /= 2
+        x, f, g = x + step, f_new, g_new
+    return x, f, float(np.abs(g).max())
+
+
 def _map(
     cal: Calendar, design: _Design, tau: float, prior_sd: float, start: np.ndarray
 ) -> optimize.OptimizeResult:
@@ -278,7 +309,7 @@ def _map(
         method="L-BFGS-B",
         options={"maxiter": 20000, "maxcor": 30, "ftol": 1e-15, "gtol": 1e-8},
     )
-    worst = float(np.abs(_neg_log_post(result.x, cal, design, tau, prior_sd)[1]).max())
+    result.x, result.fun, worst = _newton_polish(result.x, cal, design, tau, prior_sd)
     if worst > MAX_GRADIENT:
         raise RuntimeError(f"El modelo de llenado no converge (|grad| = {worst:.1e}): {result.message}")
     return result
