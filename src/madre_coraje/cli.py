@@ -37,6 +37,24 @@ def contracts() -> None:
     typer.echo(pipeline.stage_contracts())
 
 
+@app.command("diagnosis")
+def diagnosis() -> None:
+    """Diagnóstico del año de params (2025): results/diagnosis.json y export a Excel."""
+    typer.echo(pipeline.stage_diagnosis())
+
+
+@app.command("plan-s1")
+def plan_s1() -> None:
+    """Escenario 1: selección con sensores y rutas del día de planificación para textil y aceite."""
+    typer.echo(pipeline.stage_plan_s1())
+
+
+@app.command("fixed-routes")
+def fixed_routes() -> None:
+    """Reconstruye las rutas fijas del año de diagnóstico: km, horas y coste por kg (S-13)."""
+    typer.echo(pipeline.stage_fixed_routes())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

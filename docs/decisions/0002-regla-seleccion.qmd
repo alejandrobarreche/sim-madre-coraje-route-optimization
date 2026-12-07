@@ -1,0 +1,28 @@
+---
+title: "ADR-0002 · Regla de selección por riesgo de desborde"
+date: 2026-12-04
+description: "Recoger hoy si P(desborde antes de la siguiente ruta) × coste del desborde paga la visita"
+---
+
+**Estado:** propuesta (S-12).
+
+## Contexto
+
+El enunciado pide decidir qué contenedores se recogen cada día (restricción 4, nivel de servicio) y aplazar los menos urgentes si no cabe todo (restricción 5). Un umbral fijo de llenado («recoger si supera el 80 %») ignora a qué ritmo se llena cada contenedor, cuánto falta para la siguiente ruta (2 días en textil, 7 en aceite) y el error de los sensores.
+
+## Decisión
+
+- Para cada contenedor se calcula $p_i$, la probabilidad de desbordarse antes del fin de la siguiente ruta, con el ritmo estimado de los sensores, el efecto del día de la semana y su incertidumbre (@eq-risk, @eq-risk-sd en el informe).
+- **Obligatorio** si $p_i \ge \tau$ (10 %). **Opcional** si $1\% \le p_i < \tau$: entra en el VRP con premio $\pi_i = p_i \cdot C_{\text{desborde}}$ y solo se recoge si el desvío cuesta menos. **Fuera** si $p_i < 1\%$.
+- Si no caben todos los obligatorios, el VRP aplaza los de menor $p_i$ y la hoja de ruta los lista.
+- La misma regla sirve para el escenario 2 cambiando solo de dónde salen el nivel y su incertidumbre.
+
+## Alternativas descartadas
+
+- **Umbral fijo de llenado:** con 2 días de horizonte en textil y 7 en aceite, un 80 % significa riesgos muy distintos según el ritmo del contenedor.
+- **Recoger todo lo que quepa:** cumple el servicio pero repite el problema de las visitas inútiles del diagnóstico.
+
+## Consecuencias
+
+- El umbral $\tau$ tiene significado económico: es el punto en el que el desborde esperado iguala el coste marginal de la visita (unos 3 € frente a 30 €). Por eso se estudia en la sensibilidad (#20).
+- El horizonte hasta el fin de la siguiente jornada es conservador: sobrestima algo el riesgo de los que se recogerán pronto en la siguiente ruta.

@@ -1,0 +1,75 @@
+{
+  "policy_tau": 0.1,
+  "weekday_factors": {
+    "ACE": {
+      "0": 1.173,
+      "1": 0.819,
+      "2": 0.724,
+      "3": 1.021,
+      "4": 0.754,
+      "5": 1.158,
+      "6": 1.351
+    },
+    "TEX": {
+      "0": 0.859,
+      "1": 0.98,
+      "2": 0.788,
+      "3": 1.006,
+      "4": 0.997,
+      "5": 1.266,
+      "6": 1.103
+    }
+  },
+  "process_sd_pct": {
+    "ACE": 4.85,
+    "TEX": 5.97
+  },
+  "TEX": {
+    "kpis": {
+      "n_containers": 11,
+      "kg": 2198.28,
+      "km": 32.885,
+      "end_min": 664.924,
+      "cost_eur": 78.53,
+      "route_cost_eur": 13.81,
+      "driver_cost_eur": 64.72,
+      "expected_overflows": 0.099
+    },
+    "trips": 2,
+    "trip_loads_kg": [
+      1368.5,
+      829.8
+    ],
+    "mandatory": 11,
+    "candidates": 14,
+    "optional_taken": 0,
+    "postponed": [],
+    "saturated_at_reading": 5,
+    "imputed_readings": 1,
+    "solver_stopped_by_time": false
+  },
+  "ACE": {
+    "kpis": {
+      "n_containers": 7,
+      "kg": 661.72,
+      "km": 23.109,
+      "end_min": 593.4616000000002,
+      "cost_eur": 45.72,
+      "route_cost_eur": 6.01,
+      "driver_cost_eur": 39.71,
+      "expected_overflows": 0.257
+    },
+    "trips": 2,
+    "trip_loads_kg": [
+      571.0,
+      90.7
+    ],
+    "mandatory": 7,
+    "candidates": 12,
+    "optional_taken": 0,
+    "postponed": [],
+    "saturated_at_reading": 1,
+    "imputed_readings": 2,
+    "solver_stopped_by_time": false
+  }
+}

@@ -8,17 +8,56 @@ from typing import Any
 import pandas as pd
 import yaml
 
-from madre_coraje.contracts import CONTRACTS, ContainerState, Network
+from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioResult
+from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
+from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
+from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
+from madre_coraje.exports.excel import write_workbook
 from madre_coraje.io.history import load_history
-from madre_coraje.io.network import load_containers, load_depot
+from madre_coraje.io.network import load_containers, load_depot, load_distances
 from madre_coraje.io.paths import RESULTS
-from madre_coraje.params import PARAMS_PATH, ROOT
+from madre_coraje.io.sensors import load_sensor_readings
+from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, load_params
+from madre_coraje.planning import day_summary, plan_day
+from madre_coraje.selection.rule import sensor_selection
+from madre_coraje.selection.sensors import fit_sensor_model
 
 ASSUMPTIONS_PATH = ROOT / "config" / "assumptions.yaml"
 SCHEMA_PATH = ROOT / "web" / "src" / "contracts" / "schema.json"
 README_PATH = ROOT / "README.md"
 ASSUMPTIONS_START = "<!-- assumptions:start (generado por `uv run mc docs-sync`, no editar) -->"
 ASSUMPTIONS_END = "<!-- assumptions:end -->"
+# Salidas de etapas que `stage_metrics` reúne en results/metrics.json (declararlas también en dvc.yaml).
+STAGE_RESULTS = {
+    "diagnosis": RESULTS / "diagnosis.json",
+    "fixed_routes": RESULTS / "fixed_routes.json",
+    "plan_s1": RESULTS / "plan_s1.json",
+}
+DIAGNOSIS_LABELS = {
+    "tipo": "Residuo",
+    "id": "Contenedor",
+    "barrio": "Barrio",
+    "ubicacion": "Ubicación",
+    "visits": "Visitas",
+    "containers": "Contenedores",
+    "route_days": "Días de ruta",
+    "missing_weight_visits": "Visitas sin peso",
+    "kg_recorded": "kg registrados",
+    "kg_estimated": "kg con imputación (S-08)",
+    "near_empty_visits": "Visitas casi vacío",
+    "overflow_visits": "Desbordes",
+    "mean_fill_at_visit": "Llenado medio en la visita",
+    "near_empty_rate": "% casi vacío",
+    "overflow_rate": "% desbordes",
+    "kg": "kg (con imputación)",
+    "days": "Días entre visitas (suma)",
+    "capacity_kg": "Capacidad (kg)",
+    "kg_per_day_naive": "kg/día sin corregir censura",
+    "kg_per_day": "kg/día (Tobit, S-09)",
+    "days_to_fill": "Días hasta llenarse",
+    "period_days": "Periodo fijo (días)",
+    "group": "Grupo",
+}
 
 
 def params_hash() -> str:
@@ -88,8 +127,120 @@ def data_facts() -> dict[str, Any]:
     }
 
 
+COUNT_SUFFIXES = ("visits", "containers", "days")
+
+
+def _records(table: pd.DataFrame) -> dict[str, dict[str, float | int]]:
+    return {
+        str(key): {
+            str(col): int(v) if str(col).endswith(COUNT_SUFFIXES) else round(float(v), 4)
+            for col, v in row.items()
+        }
+        for key, row in table.to_dict("index").items()
+    }
+
+
+def fixed_periods() -> dict[str, int]:
+    return {waste: wp.fixed_policy_period_days for waste, wp in load_params().waste.items()}
+
+
+def diagnosis_fill_rates() -> pd.DataFrame:
+    year = load_params().validation_split.diagnosis_year
+    return fill_rates(load_history(), load_containers(), year, fixed_periods())
+
+
+def stage_diagnosis() -> Path:
+    year = load_params().validation_split.diagnosis_year
+    history, containers = load_history(), load_containers()
+    by_waste = diagnosis_by_waste(history, containers, year)
+    by_container = diagnosis_by_container(history, containers, year)
+    rates = fill_rates(history, containers, year, fixed_periods())
+    write_workbook(
+        RESULTS / "exports" / f"diagnostico_{year}.xlsx",
+        {
+            "Resumen": by_waste.reset_index().rename(columns=DIAGNOSIS_LABELS),
+            "Por contenedor": by_container.reset_index().rename(columns=DIAGNOSIS_LABELS),
+            "Ritmo de llenado": rates.round(3).rename(columns=DIAGNOSIS_LABELS),
+        },
+    )
+    payload = {"year": year, "by_waste": _records(by_waste), "heterogeneity": heterogeneity_summary(rates)}
+    return write_json(STAGE_RESULTS["diagnosis"], payload)
+
+
+def planning_moment() -> pd.Timestamp:
+    planning = load_params().planning
+    return pd.Timestamp(f"{planning.date} {planning.sensor_reading_time}")
+
+
+def stage_plan_s1() -> Path:
+    params = load_params()
+    containers, distances = load_containers(), load_distances()
+    model = fit_sensor_model(load_sensor_readings(), containers, planning_moment(), params)
+    summary: dict[str, Any] = {
+        "policy_tau": params.policy.max_overflow_risk_s1,
+        "weekday_factors": {
+            w: {str(d): round(float(f), 3) for d, f in enumerate(v)} for w, v in model.weekday_factors.items()
+        },
+        "process_sd_pct": {w: round(v, 2) for w, v in model.process_sd_pct.items()},
+    }
+    for waste in WASTES:
+        selection = sensor_selection(model, params, waste)
+        day = plan_day(
+            selection,
+            containers,
+            distances,
+            params,
+            waste=waste,
+            scenario="S1",
+            date=params.planning.date,
+            params_hash=params_hash(),
+            fill_source="measured",
+        )
+        write_json(RESULTS / "plans" / f"S1_{waste}.json", day.plan.model_dump(mode="json"))
+        scenario = ScenarioResult(plan=day.plan, containers=day.states)
+        write_json(RESULTS / "scenarios" / f"S1_{waste}.json", scenario.model_dump(mode="json"))
+        summary[waste] = day_summary(day)
+    return write_json(STAGE_RESULTS["plan_s1"], summary)
+
+
+FIXED_ROUTE_LABELS = {
+    "tipo": "Residuo",
+    "fecha": "Fecha",
+    "containers": "Contenedores",
+    "trips": "Viajes",
+    "kg": "kg (S-08)",
+    "km": "km",
+    "end": "Fin (descargado)",
+    "hours": "Horas de conductor",
+    "route_cost_eur": "Coste km (€)",
+    "driver_cost_eur": "Coste conductor (€)",
+    "cost_eur": "Coste total (€)",
+    "overflows": "Desbordes",
+    "sequence": "Orden de visita (viajes separados por |)",
+}
+
+
+def stage_fixed_routes() -> Path:
+    params = load_params()
+    days = fixed_route_days(load_history(), load_containers(), load_distances(), params)
+    year = params.validation_split.diagnosis_year
+    write_workbook(
+        RESULTS / "exports" / f"rutas_fijas_{year}.xlsx",
+        {"Días de ruta": days.rename(columns=FIXED_ROUTE_LABELS)},
+    )
+    return write_json(STAGE_RESULTS["fixed_routes"], {"year": year, **fixed_route_summary(days, params)})
+
+
+def stage_results() -> dict[str, Any]:
+    return {
+        key: json.loads(path.read_text(encoding="utf-8"))
+        for key, path in STAGE_RESULTS.items()
+        if path.exists()
+    }
+
+
 def stage_metrics() -> Path:
-    payload = {"params_hash": params_hash(), "data": data_facts()}
+    payload = {"params_hash": params_hash(), "data": data_facts(), **stage_results()}
     return write_json(RESULTS / "metrics.json", payload)
 
 

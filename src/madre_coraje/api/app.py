@@ -44,3 +44,8 @@ def params() -> dict[str, Any]:
 @app.get("/api/plans/{scenario}/{waste}")
 def plan(scenario: Scenario, waste: Waste) -> Any:
     return _read(f"plans/{scenario}_{waste}.json")
+
+
+@app.get("/api/scenarios/{scenario}/{waste}")
+def scenario(scenario: Scenario, waste: Waste) -> Any:
+    return _read(f"scenarios/{scenario}_{waste}.json")

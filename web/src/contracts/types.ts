@@ -59,6 +59,18 @@ export type DriverCostEur = number;
 export type ExpectedOverflows = number;
 export type Solver = string;
 export type ParamsHash = string;
+export type Vehicle = string;
+export type VehicleCapacityKg = number;
+export type ServiceMin = number;
+export type UnloadMin = number;
+export type ShiftStartMin = number;
+export type ShiftEndMin = number;
+/**
+ * Hora límite para empezar a vaciar en Centro (S-07)
+ */
+export type RestrictedEndMin = number;
+export type ReadingTime = string;
+export type NextOpportunity = string;
 export type Containers1 = ContainerState[];
 
 export interface MadreCorajeContracts {
@@ -128,6 +140,7 @@ export interface DailyPlan {
   kpis: Kpis;
   solver: Solver;
   params_hash: ParamsHash;
+  context: PlanContext | null;
 }
 /**
  * This interface was referenced by `MadreCorajeContracts`'s JSON-Schema
@@ -165,4 +178,21 @@ export interface Kpis {
   route_cost_eur: RouteCostEur;
   driver_cost_eur: DriverCostEur;
   expected_overflows: ExpectedOverflows;
+}
+/**
+ * Lo que el front necesita para dibujar la jornada y la hoja de ruta sin leer params.yaml.
+ *
+ * This interface was referenced by `MadreCorajeContracts`'s JSON-Schema
+ * via the `definition` "PlanContext".
+ */
+export interface PlanContext {
+  vehicle: Vehicle;
+  vehicle_capacity_kg: VehicleCapacityKg;
+  service_min: ServiceMin;
+  unload_min: UnloadMin;
+  shift_start_min: ShiftStartMin;
+  shift_end_min: ShiftEndMin;
+  restricted_end_min: RestrictedEndMin;
+  reading_time: ReadingTime;
+  next_opportunity: NextOpportunity;
 }

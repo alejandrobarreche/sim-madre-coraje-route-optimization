@@ -1,5 +1,5 @@
 {
-  "params_hash": "0eb2c78fabd3",
+  "params_hash": "a1ea987c5ac4",
   "data": {
     "containers": {
       "total": 90,
@@ -16,6 +16,173 @@
       "last_date": "2026-11-20",
       "missing_weight_rate": 0.0412,
       "overflow_rate": 0.1919
+    }
+  },
+  "diagnosis": {
+    "year": 2025,
+    "by_waste": {
+      "ACE": {
+        "visits": 383,
+        "containers": 30,
+        "route_days": 51,
+        "missing_weight_visits": 15,
+        "kg_recorded": 29401.4,
+        "kg_estimated": 30714.8262,
+        "near_empty_visits": 16,
+        "overflow_visits": 68,
+        "mean_fill_at_visit": 0.6169,
+        "near_empty_rate": 0.0418,
+        "overflow_rate": 0.1775
+      },
+      "TEX": {
+        "visits": 1395,
+        "containers": 57,
+        "route_days": 147,
+        "missing_weight_visits": 51,
+        "kg_recorded": 184927.0,
+        "kg_estimated": 192091.9837,
+        "near_empty_visits": 93,
+        "overflow_visits": 274,
+        "mean_fill_at_visit": 0.6259,
+        "near_empty_rate": 0.0667,
+        "overflow_rate": 0.1964
+      }
+    },
+    "heterogeneity": {
+      "ACE": {
+        "period_days": 28,
+        "containers": 30,
+        "kg_per_day_min": 1.33,
+        "kg_per_day_median": 2.56,
+        "kg_per_day_max": 7.65,
+        "kg_per_day_ratio": 5.7,
+        "days_to_fill_min": 17.0,
+        "days_to_fill_max": 97.7,
+        "fast_containers": 4,
+        "slow_containers": 11,
+        "fast_share_of_overflows": 0.5588,
+        "slow_share_of_near_empty": 1.0
+      },
+      "TEX": {
+        "period_days": 14,
+        "containers": 57,
+        "kg_per_day_min": 4.0,
+        "kg_per_day_median": 9.47,
+        "kg_per_day_max": 33.41,
+        "kg_per_day_ratio": 8.3,
+        "days_to_fill_min": 6.6,
+        "days_to_fill_max": 55.0,
+        "fast_containers": 9,
+        "slow_containers": 19,
+        "fast_share_of_overflows": 0.6825,
+        "slow_share_of_near_empty": 1.0
+      }
+    }
+  },
+  "fixed_routes": {
+    "year": 2025,
+    "ACE": {
+      "route_days": 51,
+      "km": 1116.3,
+      "km_per_day": 21.89,
+      "hours": 88.9,
+      "days_with_two_or_more_trips": 24,
+      "route_cost_eur": 290.25,
+      "driver_cost_eur": 1867.64,
+      "cost_eur": 2157.89,
+      "kg": 30714.8,
+      "cost_per_kg_eur": 0.0703,
+      "overflow_cost_eur": 1360.0,
+      "cost_per_kg_with_overflows_eur": 0.1145
+    },
+    "TEX": {
+      "route_days": 147,
+      "km": 3085.5,
+      "km_per_day": 20.99,
+      "hours": 327.9,
+      "days_with_two_or_more_trips": 48,
+      "route_cost_eur": 1295.73,
+      "driver_cost_eur": 6886.27,
+      "cost_eur": 8182.0,
+      "kg": 192092.0,
+      "cost_per_kg_eur": 0.0426,
+      "overflow_cost_eur": 8220.0,
+      "cost_per_kg_with_overflows_eur": 0.0854
+    }
+  },
+  "plan_s1": {
+    "policy_tau": 0.1,
+    "weekday_factors": {
+      "ACE": {
+        "0": 1.173,
+        "1": 0.819,
+        "2": 0.724,
+        "3": 1.021,
+        "4": 0.754,
+        "5": 1.158,
+        "6": 1.351
+      },
+      "TEX": {
+        "0": 0.859,
+        "1": 0.98,
+        "2": 0.788,
+        "3": 1.006,
+        "4": 0.997,
+        "5": 1.266,
+        "6": 1.103
+      }
+    },
+    "process_sd_pct": {
+      "ACE": 4.85,
+      "TEX": 5.97
+    },
+    "TEX": {
+      "kpis": {
+        "n_containers": 11,
+        "kg": 2198.28,
+        "km": 32.885,
+        "end_min": 664.924,
+        "cost_eur": 78.53,
+        "route_cost_eur": 13.81,
+        "driver_cost_eur": 64.72,
+        "expected_overflows": 0.099
+      },
+      "trips": 2,
+      "trip_loads_kg": [
+        1368.5,
+        829.8
+      ],
+      "mandatory": 11,
+      "candidates": 14,
+      "optional_taken": 0,
+      "postponed": [],
+      "saturated_at_reading": 5,
+      "imputed_readings": 1,
+      "solver_stopped_by_time": false
+    },
+    "ACE": {
+      "kpis": {
+        "n_containers": 7,
+        "kg": 661.72,
+        "km": 23.109,
+        "end_min": 593.4616000000002,
+        "cost_eur": 45.72,
+        "route_cost_eur": 6.01,
+        "driver_cost_eur": 39.71,
+        "expected_overflows": 0.257
+      },
+      "trips": 2,
+      "trip_loads_kg": [
+        571.0,
+        90.7
+      ],
+      "mandatory": 7,
+      "candidates": 12,
+      "optional_taken": 0,
+      "postponed": [],
+      "saturated_at_reading": 1,
+      "imputed_readings": 2,
+      "solver_stopped_by_time": false
     }
   }
 }
