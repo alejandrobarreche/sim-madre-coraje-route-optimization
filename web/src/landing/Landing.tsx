@@ -3,6 +3,7 @@ import type { Waste } from "../contracts/types";
 import { buildLegs, collectedBy, type LatLng, momentAt } from "../lib/journey";
 import { type LandingData, loadLanding } from "./data";
 import { gsap, reducedMotion, ScrollTrigger, setupMotion } from "./motion";
+import { Petals } from "./Petals";
 import type { PlanetScene } from "./planet";
 import { SiteNav } from "./SiteNav";
 import { AppShowcase } from "./sections/AppShowcase";
@@ -129,28 +130,24 @@ export function Landing() {
           stagger: 0.09,
           delay: 0.15,
         });
-        gsap.from(".hero-sun", { scale: 0.8, autoAlpha: 0, duration: 1.8, ease: "power2.out", delay: 0.2 });
-        gsap.from(".hero-plaza, .hero-sky", { autoAlpha: 0, duration: 1.2, ease: "power2.out" });
-        gsap.from(".hero-bin-wrap", { autoAlpha: 0, duration: 1.2, ease: "power2.out", delay: 0.3 });
-        // la portada se queda un momento al empezar a bajar: el sol se pone tras las copas y la escena
-        // se acerca un poco; luego se va entera, con la buganvilla, sin cortes. En táctil no se fija:
-        // fijar con el dedo da tirones en iOS
-        const fine = window.matchMedia("(pointer: fine)").matches;
+        gsap.from(".hero-photo", { scale: 1.06, duration: 2.4, ease: "power2.out" });
+        // la portada se queda quieta (sticky) y el diagnóstico pasa por encima como un telón; mientras
+        // tanto la foto se acerca y se oscurece y el texto sube un poco
         gsap
           .timeline({
-            scrollTrigger: {
-              trigger: ".hero",
-              start: "top top",
-              end: fine ? "+=40%" : "bottom top",
-              pin: fine,
-              scrub: 0.5,
-            },
+            scrollTrigger: { trigger: "#problema", start: "top bottom", end: "top top", scrub: 0.4 },
           })
-          .to(".hero-sun", { yPercent: 30, filter: "blur(0.6px) brightness(0.62)", ease: "none" }, 0)
-          .to(".hero-scene", { scale: 1.04, ease: "none" }, 0)
-          .to(".hero-copy", { yPercent: -5, ease: "none" }, 0)
-          .to(".hero-foot", { autoAlpha: 0, ease: "none", duration: 0.35 }, 0);
+          .to(".hero-media", { scale: 1.08, filter: "brightness(0.45)", ease: "none" }, 0)
+          .to(".hero-copy", { yPercent: -18, autoAlpha: 0.2, ease: "none" }, 0)
+          .to(".hero-foot", { autoAlpha: 0, ease: "none", duration: 0.3 }, 0);
       }
+      // ya tapada, la portada deja de pintarse: así no asoma por los huecos entre secciones
+      ScrollTrigger.create({
+        trigger: "#problema",
+        start: "top top-=40",
+        onEnter: () => gsap.set(".hero", { visibility: "hidden" }),
+        onLeaveBack: () => gsap.set(".hero", { visibility: "visible" }),
+      });
       ScrollTrigger.create({
         trigger: "[data-route-scene]",
         start: "top bottom",
@@ -188,6 +185,7 @@ export function Landing() {
   return (
     <div className="landing" ref={rootRef}>
       <SiteNav />
+      <Petals />
       <main>
         <Hero />
         {error && (
