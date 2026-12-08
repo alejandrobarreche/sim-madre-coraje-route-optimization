@@ -838,8 +838,7 @@ main > section.equations {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  margin-top: var(--gap);
-  padding-block: clamp(96px, 9vw, 150px) calc(clamp(96px, 9vw, 150px) + var(--sheet-r));
+  padding-block: var(--gap) calc(clamp(96px, 9vw, 150px) + var(--sheet-r));
   background: var(--ground);
 }
 .equations > * {
@@ -882,7 +881,6 @@ main > section.equations {
   gap: 8px;
 }
 .piece {
-  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 14px;
   background: var(--surface);
   transition: background-color 0.2s ease;
@@ -1271,7 +1269,8 @@ main > section.route-scene {
 
 /* ---------- sin sensores ---------- */
 .estimation {
-  padding-block: var(--gap) 0;
+  margin-top: clamp(64px, 6vw, 120px);
+  padding-block: clamp(80px, 8vw, 140px) calc(clamp(80px, 8vw, 128px) + var(--sheet-r));
 }
 .estimation-head {
   display: grid;
@@ -1399,7 +1398,7 @@ main > section.route-scene {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  padding-block: var(--gap) 0;
+  padding-block: clamp(72px, 7vw, 128px) 0;
 }
 .compare .section-head {
   grid-column: 1 / span 5;

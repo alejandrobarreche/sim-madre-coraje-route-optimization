@@ -38,7 +38,12 @@ export function Compare(props: {
   const pct = (v: number) => `${(v / max) * 100}%`;
 
   return (
-    <section className="compare" id="comparar" aria-labelledby="compare-title" data-reveal-group>
+    <section
+      className="compare sheet sheet-over"
+      id="comparar"
+      aria-labelledby="compare-title"
+      data-reveal-group
+    >
       <div className="section-head">
         <p className="eyebrow" data-reveal>
           Sensores sí o no

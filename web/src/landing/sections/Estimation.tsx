@@ -51,7 +51,12 @@ export function Estimation({ metrics }: { metrics: LandingMetrics | null }) {
   ];
 
   return (
-    <section className="estimation" id="sin-sensores" aria-labelledby="estimation-title" data-reveal-group>
+    <section
+      className="estimation tone-night sheet"
+      id="sin-sensores"
+      aria-labelledby="estimation-title"
+      data-reveal-group
+    >
       <div className="estimation-head">
         <h2 id="estimation-title" className="heading" data-reveal>
           Sin sensores
