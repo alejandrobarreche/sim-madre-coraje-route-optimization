@@ -49,6 +49,7 @@ from madre_coraje.params import PARAMS_PATH, ROOT, WASTES, hhmm_to_min, load_par
 from madre_coraje.planning import DayResult, day_summary, nodes_from_selection, plan_day
 from madre_coraje.routing.benchmark import run_benchmark, synthetic_problem, with_tight_trips
 from madre_coraje.routing.problem import RoutingProblem
+from madre_coraje.routing.scale import jerez_template, run_scale_benchmark
 from madre_coraje.selection.rule import at_minute, risk_horizon, sensor_selection
 from madre_coraje.selection.sensors import fit_sensor_model
 from madre_coraje.sensitivity.analysis import analyse
@@ -74,6 +75,8 @@ STAGE_RESULTS = {
     "sensitivity": RESULTS / "sensitivity.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
+    # ídem: red sintética del tamaño real, se regenera a mano con `mc scale-benchmark` (S-28)
+    "scale_benchmark": RESULTS / "scale_benchmark.json",
 }
 # curvas fuera de metrics.json para no inflar el diff de métricas del PR
 RISK_CURVES_PATH = RESULTS / "risk_threshold" / "curves.json"
@@ -306,6 +309,16 @@ def run_solver_benchmark() -> Path:
             "summary": benchmark_summary(rows),
         },
     )
+
+
+def run_scale_benchmark_stage() -> Path:
+    params = load_params()
+    containers, depot = load_containers(), load_depot()
+    s1 = json.loads(STAGE_RESULTS["plan_s1"].read_text(encoding="utf-8"))
+    # fracción del día del plan con sensores del 23-nov (S-28)
+    share = {w: s1[w]["kpis"]["n_containers"] / int((containers["tipo"] == w).sum()) for w in WASTES}
+    payload = run_scale_benchmark(jerez_template(containers, depot.lat, depot.lon), share, params)
+    return write_json(STAGE_RESULTS["scale_benchmark"], payload)
 
 
 def benchmark_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
