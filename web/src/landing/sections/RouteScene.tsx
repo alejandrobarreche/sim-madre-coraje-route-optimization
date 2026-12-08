@@ -88,7 +88,12 @@ export function RouteScene(props: {
   const total = plan ? planKg(plan) : 0;
 
   return (
-    <section className="route-scene" id="ruta" aria-labelledby="route-title" data-route-scene>
+    <section
+      className="route-scene sheet sheet-over"
+      id="ruta"
+      aria-labelledby="route-title"
+      data-route-scene
+    >
       <div className="route-stage">
         <img
           className="route-poster"

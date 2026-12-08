@@ -120,6 +120,34 @@ main > section {
   padding-inline: var(--margin);
 }
 
+/* ---------- ritmo de la página: hojas que se apilan, en claro o en el azul noche de la portada ---------- */
+:root {
+  --sheet-r: clamp(24px, 3vw, 40px);
+}
+/* el tono noche redefine la paleta dentro de la sección: las reglas de siempre se pintan en claro */
+.tone-night {
+  --ground: var(--night);
+  --surface: #1f1b29;
+  --surface-2: #2a2536;
+  --surface-3: #363044;
+  --ink: #f4f1ec;
+  --muted: rgb(244 241 236 / 0.62);
+  --table-line: rgb(255 255 255 / 0.12);
+  background: var(--ground);
+  color: var(--ink);
+}
+/* una hoja: esquinas de arriba redondeadas y una sombra corta donde empieza */
+.sheet {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  box-shadow: 0 -18px 40px -26px rgb(0 0 0 / 0.5);
+}
+/* tras una sección oscura o una foto, la hoja se monta sobre su final para que se vean las esquinas */
+.sheet-over {
+  margin-top: calc(-1 * var(--sheet-r));
+}
+
 .why > *,
 .rule > *,
 .estimation-head > *,
@@ -548,31 +576,13 @@ main > section.hero {
 }
 
 /* ---------- diagnóstico: una barra por residuo y las cifras debajo ---------- */
-/* el diagnóstico sigue en el azul noche de la portada y se aclara al final, sin cortes, hacia el fondo */
-main > section.diagnosis {
-  --fade: clamp(220px, 26vw, 360px);
+/* el diagnóstico sigue en el azul noche de la portada (tone-night); la sección siguiente sube como hoja */
+.diagnosis {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  padding-block: clamp(24px, 3vw, 48px) var(--fade);
-  /* paradas en curva suave (no lineal) para que el paso del oscuro al claro no deje una franja gris */
-  background: linear-gradient(
-    to bottom in oklab,
-    var(--night) 0%,
-    var(--night) calc(100% - var(--fade)),
-    color-mix(in oklab, var(--night) 88%, var(--ground)) calc(100% - var(--fade) * 0.78),
-    color-mix(in oklab, var(--night) 60%, var(--ground)) calc(100% - var(--fade) * 0.55),
-    color-mix(in oklab, var(--night) 28%, var(--ground)) calc(100% - var(--fade) * 0.32),
-    color-mix(in oklab, var(--night) 8%, var(--ground)) calc(100% - var(--fade) * 0.12),
-    var(--ground) 100%
-  );
-  /* sobre el azul noche, la tinta pasa a blanco: las reglas de siempre se pintan en claro */
-  --ink: #fff;
-  --muted: rgb(255 255 255 / 0.62);
-  --surface-2: rgb(255 255 255 / 0.16);
-  --table-line: rgb(255 255 255 / 0.12);
-  color: var(--ink);
+  padding-block: clamp(24px, 3vw, 48px) calc(clamp(80px, 8vw, 128px) + var(--sheet-r));
 }
 .diagnosis .section-head {
   grid-column: 1 / span 5;
@@ -700,7 +710,7 @@ main > section.diagnosis {
   padding-block: var(--gap) 0;
 }
 .diagnosis + .why {
-  padding-top: clamp(40px, 5vw, 96px);
+  padding-top: clamp(72px, 7vw, 128px);
 }
 .why-text {
   grid-column: 1 / span 4;
@@ -829,8 +839,8 @@ main > section.equations {
   column-gap: var(--col-gap);
   align-items: start;
   margin-top: var(--gap);
-  padding-block: clamp(96px, 9vw, 150px);
-  background: var(--surface);
+  padding-block: clamp(96px, 9vw, 150px) calc(clamp(96px, 9vw, 150px) + var(--sheet-r));
+  background: var(--ground);
 }
 .equations > * {
   min-width: 0;
@@ -872,8 +882,9 @@ main > section.equations {
   gap: 8px;
 }
 .piece {
+  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--surface);
   transition: background-color 0.2s ease;
 }
 .piece summary {
@@ -978,7 +989,7 @@ main > section.band {
   min-height: 100svh;
   display: grid;
   align-items: end;
-  padding: 0;
+  padding: 0 0 var(--sheet-r);
   overflow: hidden;
 }
 .band-picture {
@@ -1619,6 +1630,7 @@ main > section.route-scene {
 .footer {
   position: relative;
   overflow: hidden;
+  margin-top: clamp(64px, 6vw, 120px);
   padding: var(--gap) var(--margin) 40px;
   background: var(--ground);
 }

@@ -15,7 +15,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="footer">
+    <footer className="footer tone-night sheet">
       <div className="footer-mark" data-reveal-group>
         <span data-reveal>
           <Mark size={240} />

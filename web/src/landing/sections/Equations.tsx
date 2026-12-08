@@ -135,7 +135,7 @@ export function Equations(props: {
   ];
 
   return (
-    <section className="equations" aria-labelledby="equations-title" data-reveal-group>
+    <section className="equations tone-night sheet" aria-labelledby="equations-title" data-reveal-group>
       <div className="equations-intro">
         <h2 id="equations-title" className="heading" data-reveal>
           La ruta, en ecuaciones

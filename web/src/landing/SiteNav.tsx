@@ -13,7 +13,7 @@ const APP = "./app.html#/plan?s=S1&w=TEX";
 
 /**
  * Barra fija de cristal que acompaña toda la página: marca, secciones (con la actual resaltada) y la app.
- * Sobre la portada el cristal es oscuro y el texto blanco.
+ * Sobre la portada y los tramos en azul noche el cristal es oscuro y el texto blanco.
  * En pantallas estrechas las secciones se abren en un panel desde el botón «Secciones».
  */
 export function SiteNav() {
@@ -32,12 +32,13 @@ export function SiteNav() {
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
       setActive(current);
-      // oscura mientras haya azul noche detrás: la portada y el diagnóstico hasta que empieza a aclararse
-      const diag = document.getElementById("problema");
-      if (diag) {
-        const fade = Number.parseFloat(getComputedStyle(diag).paddingBottom) || 0;
-        setOnDark(diag.getBoundingClientRect().bottom - fade * 0.6 > 40);
-      } else setOnDark(window.scrollY < window.innerHeight * 0.8);
+      // oscura cuando lo que queda detrás de la barra es la portada o un tramo en azul noche
+      setOnDark(
+        [...document.querySelectorAll(".hero, .tone-night")].some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= 40 && r.bottom > 40;
+        }),
+      );
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);

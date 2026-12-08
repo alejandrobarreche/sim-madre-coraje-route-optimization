@@ -31,7 +31,12 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
   ];
 
   return (
-    <section className="diagnosis" id="problema" aria-labelledby="diagnosis-title" data-reveal-group>
+    <section
+      className="diagnosis tone-night"
+      id="problema"
+      aria-labelledby="diagnosis-title"
+      data-reveal-group
+    >
       <div className="section-head">
         <p className="eyebrow" data-reveal>
           El problema
@@ -136,7 +141,7 @@ export function Why({ metrics, network }: { metrics: LandingMetrics | null; netw
   const rows = (["TEX", "ACE"] as const).filter((w) => het?.[w]);
 
   return (
-    <section className="why" aria-labelledby="why-title" data-reveal-group>
+    <section className="why sheet sheet-over" aria-labelledby="why-title" data-reveal-group>
       <div className="why-text">
         <h2 id="why-title" className="heading" data-reveal>
           Por qué falla la ruta fija
