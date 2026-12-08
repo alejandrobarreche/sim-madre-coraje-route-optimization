@@ -80,8 +80,7 @@ export function Footer() {
         <div className="footer-credits">
           <p className="footer-head">Imágenes</p>
           <p>
-            La plaza de la portada, las plantas y los geranios son imágenes generadas con IA. Calles: ©
-            colaboradores de{" "}
+            Calles: © colaboradores de{" "}
             <a className="footer-link" href="https://www.openstreetmap.org/copyright">
               OpenStreetMap
             </a>
