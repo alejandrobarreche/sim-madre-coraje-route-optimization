@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import math
+
 import pandas as pd
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from madre_coraje.params import min_to_hhmm
 from madre_coraje.routing.validate import validate_plan
 from tests.plan_factory import build_plan
 
@@ -50,6 +53,25 @@ def test_restricted_after_11_is_detected(containers, distances, index, params, b
     trips = [[(c, 20) for c in far[i : i + 5]] for i in range(0, 30, 5)] + [[(centro[0], 20)]]
     plan = build_plan("TEX", trips, distances, barrios, params)
     assert any("zona restringida" in v for v in check(plan, distances, index, params).violations)
+
+
+def test_restricted_arrival_before_end_may_finish_after(
+    containers, distances, index, params, barrios
+) -> None:
+    # S-07: basta con llegar antes del cierre de la ventana, aunque el vaciado acabe después
+    centro = ids(containers, "TEX", restricted=True)[0]
+    arrival = build_plan("TEX", [[(centro, 20)]], distances, barrios, params).trips[0].stops[0].arrival_min
+    close = math.ceil(arrival)
+    assert close < arrival + params.waste["TEX"].service_time_min
+    ops = params.operations.model_copy(update={"restricted_window_end": min_to_hhmm(close)})
+    tight = params.model_copy(update={"operations": ops})
+    plan = build_plan("TEX", [[(centro, 20)]], distances, barrios, tight)
+    report = check(plan, distances, index, tight)
+    assert report.ok, report.violations
+    late = tight.model_copy(
+        update={"operations": ops.model_copy(update={"restricted_window_end": min_to_hhmm(close - 2)})}
+    )
+    assert any("zona restringida" in v for v in check(plan, distances, index, late).violations)
 
 
 def test_shift_overrun_is_detected(containers, distances, index, params, barrios) -> None:
