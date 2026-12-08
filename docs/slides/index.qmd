@@ -55,11 +55,28 @@ from madre_coraje.report import m, pct
 
 [Conductor → hoja de ruta · Delegada → KPIs y comparación de escenarios]{style="color:white"}
 
-## 6 · Sensibilidad
+## 6 · Sensibilidad {.smaller}
 
 [8:15–9:15]{.timing}
 
-[PENDIENTE · M5]{.pending}
+```{python}
+#| echo: false
+from madre_coraje.report import metrics
+first = metrics()["sensitivity"]["first_change"]["n_sensors"]
+num = lambda v, d=2: f"{v:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+```
+
+- Sensorizar los 90 no cambia con ningún parámetro en ±50 %.
+- La sensorización parcial depende del **coste de una visita**: con el conductor a `{python} num(first["value"])` €/h (`{python} num(first["change_pct"], 0)` %) pasa de `{python} m("sensitivity", "base", "n_sensors")` a `{python} first["n_sensors_after"]` sensores.
+
+```{python}
+#| echo: false
+import json
+from madre_coraje.figures import sensitivity_threshold
+from madre_coraje.io.paths import RESULTS
+sweeps = json.loads((RESULTS / "sensitivity" / "sweeps.json").read_text())["sweeps"]
+sensitivity_threshold(sweeps, metrics()["sensitivity"], first["parameter"]);
+```
 
 ## Conclusión
 

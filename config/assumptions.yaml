@@ -239,3 +239,11 @@
   fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (4)"
   estado: propuesto
   responsable: ""
+- id: S-27
+  titulo: Sensibilidad de la sensorización parcial por barrido y bisección
+  supuesto: "La decisión que se somete a sensibilidad es la de la sensorización parcial (S-26): cuántos sensores compensan (el número que maximiza el saldo acumulado del ranking), si compensa alguno y si compensan los 90. Cada parámetro de params.yaml → sensitivity.parameters se mueve solo, con los demás en su valor, en una rejilla de ±50 % de su valor (sensitivity.relative_range, sensitivity.grid_points), que se toma como el cambio razonable. El modelo de llenado y la cobertura de la validación quedan fijos: solo cambian las cuentas de S-22, S-24 y S-26. El primer cambio de cada decisión a cada lado del valor base se localiza en la rejilla y se afina por bisección hasta una precisión de 10⁻⁴ × valor base (sensitivity.bisection_tolerance); el valor publicado es el primero en el que la decisión ya ha cambiado. El coste del desborde no entra directamente porque S-26 supone los mismos desbordes con y sin sensor: actúa a través de τ₂ (S-03), que sí se barre."
+  justificacion: "El enunciado pide el parámetro que, con un cambio razonable, cambia la decisión y el valor exacto del cambio. ±50 % cubre la dispersión plausible de precios de mercado, salarios y tiempos sin llegar a valores sin sentido (velocidad o vida útil nulas). La sensorización de los 90 no cambia en ese rango con ningún parámetro (saldo de −3.800 € al año), así que la decisión con un umbral útil es la parcial. Recalcular S-26 cuesta milisegundos, lo que permite una rejilla fina y bisección exacta; las etapas que resuelven rutas no se repiten porque S-26 no depende de ellas. El umbral se comprueba con `dvc exp run -S` a ambos lados."
+  impacto: "Tornado, umbrales exactos y figura de umbral de la sección de sensibilidad (#20)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (6)"
+  estado: propuesto
+  responsable: ""

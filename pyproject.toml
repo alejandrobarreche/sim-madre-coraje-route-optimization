@@ -100,4 +100,4 @@ forbidden_modules = ["madre_coraje.routing.solvers", "ortools", "highspy"]
 [[tool.importlinter.contracts]]
 name = "Capas: el núcleo no conoce la API ni la CLI"
 type = "layers"
-layers = ["madre_coraje.cli | madre_coraje.api", "madre_coraje.pipeline", "madre_coraje.exports", "madre_coraje.economics | madre_coraje.sensitivity", "madre_coraje.planning | madre_coraje.evaluation", "madre_coraje.routing | madre_coraje.selection | madre_coraje.estimation | madre_coraje.diagnosis", "madre_coraje.io", "madre_coraje.params", "madre_coraje.contracts"]
+layers = ["madre_coraje.cli | madre_coraje.api", "madre_coraje.pipeline", "madre_coraje.exports", "madre_coraje.sensitivity", "madre_coraje.economics", "madre_coraje.planning | madre_coraje.evaluation", "madre_coraje.routing | madre_coraje.selection | madre_coraje.estimation | madre_coraje.diagnosis", "madre_coraje.io", "madre_coraje.params", "madre_coraje.contracts"]

@@ -107,9 +107,10 @@ def _check_trip(ctx: _Context, trip: Trip, clock: float) -> float:
         clock += travel
         if abs(stop.arrival_min - clock) > TIME_TOL_MIN:
             ctx.fail(f"{tag}: llegada a {cid} declarada {stop.arrival_min:.0f}, recalculada {clock:.0f}")
-        clock += ctx.waste.service_time_min
+        # la ventana de Centro limita la llegada; el vaciado puede acabar después (S-07, ec. @eq-window)
         if info.restricted and clock > ctx.ops.restricted_end_min + TIME_TOL_MIN:
-            ctx.fail(f"{tag}: {cid} (zona restringida) termina a {clock:.0f} > {ctx.ops.restricted_end_min}")
+            ctx.fail(f"{tag}: {cid} (zona restringida) llega a {clock:.0f} > {ctx.ops.restricted_end_min}")
+        clock += ctx.waste.service_time_min
         position = cid
 
     leg, travel = ctx.minutes(position, ctx.ops.depot_id)

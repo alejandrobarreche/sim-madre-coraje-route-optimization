@@ -441,7 +441,72 @@ La recomendación es no sensorizar: el saldo de los dos primeros es del orden de
 
 # Análisis de sensibilidad {#sec-sensibilidad}
 
-[PENDIENTE · M5] Parámetro que cambia la decisión y valor exacto del umbral.
+```{python}
+#| echo: false
+from madre_coraje.figures import PARAMETER_LABELS
+se = lambda *k, **kw: m("sensitivity", *k, **kw)
+def num(v, digits=2):
+    return f"{v:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+def th(param, decision, direction, key="value", digits=2):
+    t = next((t for t in metrics().get("sensitivity", {}).get("thresholds", [])
+              if (t["parameter"], t["decision"], t["direction"]) == (param, decision, direction)), None)
+    return "**[PENDIENTE]**" if t is None else num(t[key], digits)
+first = metrics()["sensitivity"]["first_change"]["n_sensors"]
+```
+
+**Qué decisión se somete a prueba.** La de sensorizar los 90 contenedores no cambia con ningún parámetro: su saldo es de `{python} se("base", "all_sensors_net_eur")` € al año y, moviendo cada parámetro un ±`{python} pct("sensitivity", "relative_range", digits=0)`, no llega a ser positivo en ningún caso. La decisión que sí puede cambiar es la de la sensorización parcial (@sec-parcial): hoy compensan `{python} se("base", "n_sensors")` sensores, con un saldo de `{python} se("base", "net_saving_eur", digits=0)` € al año. Cada parámetro se mueve solo, con los demás en su valor, y en cada punto se recalcula el ranking de @eq-sensor-value con el modelo de llenado fijo (S-27). El coste del desborde no aparece porque S-26 supone los mismos desbordes con y sin sensor: actúa a través del riesgo máximo τ₂, que se fija con él (S-03).
+
+```{python}
+#| label: fig-tornado
+#| fig-cap: "Saldo anual de los sensores que compensan con cada parámetro en ±50 % de su valor. La etiqueta da el valor del parámetro y cuántos sensores compensarían (S-27)."
+from madre_coraje.figures import sensitivity_tornado
+sensitivity_tornado(metrics()["sensitivity"]);
+```
+
+**El parámetro decisivo.** El primer cambio de decisión llega con el parámetro «`{python} PARAMETER_LABELS[first["parameter"]]`»: de `{python} num(first["base"])` a `{python} num(first["value"])` (`{python} num(first["change_pct"], 1)` %), el número de sensores pasa de `{python} se("base", "n_sensors")` a `{python} first["n_sensors_after"]`. El valor sale por bisección con una precisión de ±`{python} num(first["precision"], 4)` (@tbl-umbrales). Es lógico: un sensor solo ahorra visitas, así que vale lo que vale una visita, y la mayor parte de ese coste es el tiempo del conductor. Con un conductor a `{python} th("operations.driver_cost_eur_per_hour", "any_sensor", "down")` €/h o menos no compensa ningún sensor, y a partir de `{python} th("operations.driver_cost_eur_per_hour", "n_sensors", "up")` €/h compensaría un tercero (@fig-umbral-sensibilidad).
+
+```{python}
+#| label: fig-umbral-sensibilidad
+#| fig-cap: "Sensores que compensan según el coste del conductor, con los umbrales exactos por bisección (líneas discontinuas)."
+import json
+from madre_coraje.figures import sensitivity_threshold
+from madre_coraje.io.paths import RESULTS
+sweeps = json.loads((RESULTS / "sensitivity" / "sweeps.json").read_text())["sweeps"]
+sensitivity_threshold(sweeps, metrics()["sensitivity"], first["parameter"]);
+```
+
+```{python}
+#| label: tbl-umbrales
+#| tbl-cap: "Valores exactos en los que cambia la sensorización parcial dentro de ±50 %, del cambio más pequeño al más grande (S-27). «Cuántos» = cambia el número de sensores; «alguno» = deja de compensar ninguno."
+names = {"n_sensors": "Cuántos", "any_sensor": "Alguno", "all_sensors": "Los 90"}
+rows = ["| Parámetro | Decisión | Base | Umbral | Cambio | Sensores después |", "|---|---|---:|---:|---:|---:|"]
+for t in metrics()["sensitivity"]["thresholds"]:
+    rows.append(f"| {PARAMETER_LABELS.get(t['parameter'], t['parameter'])} | {names[t['decision']]} | {num(t['base'])} | {num(t['value'], 4)} | {num(t['change_pct'], 1)} % | {t['n_sensors_after']} |")
+Markdown("\n".join(rows))
+```
+
+**Los demás parámetros.** El tiempo de vaciado del textil actúa igual que el sueldo, porque también se paga en minutos de conductor. El riesgo máximo sin sensores en textil mueve la decisión en sentido contrario: con τ₂ = `{python} th("policy.max_overflow_risk_s2.TEX", "n_sensors", "down", digits=4)` el escenario 2 se vuelve más prudente, vacía antes y un sensor ahorra más visitas, de modo que compensaría un tercero. Ese valor queda muy cerca del umbral de equilibrio p\* = `{python} pct("risk_threshold", "by_waste", "TEX", "break_even_risk")` de @sec-ruta-s2. El precio del sensor pesa menos de lo que parece: el primero de la lista deja de compensar con una instalación de `{python} num(metrics()["partial_sensors"]["top"][0]["break_even_install_eur"], 0)` €, fuera del ±50 % (S-26), y por encima de `{python} th("sensors.install_cost_eur", "n_sensors", "up")` € se queda en uno. Los parámetros del aceite no mueven nada porque en aceite no compensa ningún sensor.
+
+**Conclusión.** La recomendación de @sec-anual aguanta: no sensorizar los 90 y, como mucho, un piloto con los primeros de @tbl-parcial. Lo único que la cambia con un movimiento razonable es el coste de una visita, sobre todo el del conductor. Si el patronato paga menos de `{python} th("operations.driver_cost_eur_per_hour", "any_sensor", "down")` €/h (`{python} th("operations.driver_cost_eur_per_hour", "any_sensor", "down", "change_pct", 0)` %), por ejemplo porque conduce un voluntario, no compensa ningún sensor.
+
+**Cómo reproducirlo.** El umbral se comprueba con DVC a ambos lados del valor exacto. La etapa `partial_sensors` debe dar `{python} se("base", "n_sensors")` sensores en el lado del valor base y `{python} first["n_sensors_after"]` al cruzar el umbral:
+
+```{python}
+#| echo: false
+# un paso de precisión dentro de cada lado: el umbral publicado está redondeado a 4 decimales
+sign = -1 if first["direction"] == "down" else 1
+inside = first["value"] - 2 * sign * first["precision"]
+outside = first["value"] + sign * first["precision"]
+fmt = lambda v: f"{v:.4f}"
+sens = lambda n: f"{n} sensor" + ("" if int(n) == 1 else "es")
+Markdown("\n".join([
+    "```bash",
+    f"uv run dvc exp run -S '{first['parameter']}.value={fmt(inside)}'   # {sens(se('base', 'n_sensors'))}",
+    f"uv run dvc exp run -S '{first['parameter']}.value={fmt(outside)}'   # {sens(first['n_sensors_after'])}",
+    "uv run dvc exp show --only-changed",
+    "```",
+]))
+```
 
 # Supuestos
 
