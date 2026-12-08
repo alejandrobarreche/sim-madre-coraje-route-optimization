@@ -6,6 +6,8 @@
 
 Proyecto académico de optimización de rutas de recogida y logística inversa aplicado al caso de la Fundación Madre Coraje.
 
+**Web del proyecto: <https://alejandrobarreche.github.io/sim-madre-coraje-route-optimization/>** · [App de planificación](https://alejandrobarreche.github.io/sim-madre-coraje-route-optimization/app.html) · [Informe](https://alejandrobarreche.github.io/sim-madre-coraje-route-optimization/docs/report/) · [Slides](https://alejandrobarreche.github.io/sim-madre-coraje-route-optimization/docs/slides/)
+
 ## Inicio rápido
 
 Requisitos: [uv](https://docs.astral.sh/uv/), Node 24 con pnpm, Quarto ≥ 1.6 (solo para la documentación) y `make`.
