@@ -179,70 +179,95 @@ export function RouteScene(props: {
   );
 }
 
-/** La jornada del vehículo como una sola barra: cada tramo mide lo que dura de verdad. */
+/**
+ * La jornada del vehículo en una línea de tiempo de 08:00 a 15:00: cada tramo mide lo que dura, con la hora
+ * en cada cambio y la leyenda debajo.
+ */
 export function Shift({ plan, waste }: { plan: DailyPlan | null; waste: Waste }) {
   const ctx = plan?.context;
   if (!plan || !ctx) return null;
   const unload = ctx.unload_min;
-  const segments: { key: string; minutes: number; title: string; clause: string; tone: string }[] = [];
+  const start = ctx.shift_start_min;
+  const span = ctx.shift_end_min - start;
+  const end = plan.kpis.end_min ?? start;
+  type Segment = { key: string; from: number; to: number; tone: string; label: string; detail: string };
+  const segments: Segment[] = [];
   for (const trip of plan.trips) {
+    const back = trip.end_min - unload;
     segments.push({
       key: `t${trip.index}`,
-      minutes: trip.end_min - unload - trip.start_min,
-      title: fmtDuration(trip.end_min - unload - trip.start_min),
-      clause: `Viaje ${trip.index}: sale a las ${fmtClock(trip.start_min)} con ${trip.stops.length} ${trip.stops.length === 1 ? "parada" : "paradas"} y vuelve con ${fmtKg(tripKg(trip))} kg.`,
+      from: trip.start_min,
+      to: back,
       tone: trip.index === 1 ? "trip1" : "trip2",
+      label: `Viaje ${trip.index}`,
+      detail: `${fmtDuration(back - trip.start_min)} · ${trip.stops.length} ${trip.stops.length === 1 ? "parada" : "paradas"} · ${fmtKg(tripKg(trip))} kg`,
     });
     segments.push({
       key: `u${trip.index}`,
-      minutes: unload,
-      title: fmtDuration(unload),
-      clause: `Descarga en Guadalcacín${trip.index === plan.trips.length ? `, termina a las ${fmtClock(trip.end_min)}` : ""}.`,
+      from: back,
+      to: trip.end_min,
       tone: "unload",
+      label: "Descarga",
+      detail: fmtDuration(unload),
     });
   }
-  const end = plan.kpis.end_min ?? ctx.shift_start_min;
   segments.push({
     key: "free",
-    minutes: ctx.shift_end_min - end,
-    title: fmtDuration(ctx.shift_end_min - end),
-    clause: `Libres hasta las ${fmtClock(ctx.shift_end_min)}.`,
+    from: end,
+    to: ctx.shift_end_min,
     tone: "free",
+    label: "Libre",
+    detail: fmtDuration(ctx.shift_end_min - end),
   });
+  // la hora solo donde cambia algo que se lee: cada salida, el fin y el cierre de la jornada
+  const ticks = [...plan.trips.map((t) => t.start_min), end, ctx.shift_end_min];
+  const at = (m: number) => `${((m - start) / span) * 100}%`;
+  const legend = segments.filter((s, i) => s.tone !== "unload" || i === 1);
 
   return (
     <section className="shift" aria-labelledby="shift-title" data-reveal-group>
-      <div className="shift-head">
-        <h2 id="shift-title" className="heading" data-reveal>
+      <div className="shift-head" data-reveal>
+        <h2 id="shift-title" className="heading-small">
           La jornada de {waste === "TEX" ? "ropa" : "aceite"}
         </h2>
-        <p className="lead" data-reveal>
-          De {fmtClock(ctx.shift_start_min)} a {fmtClock(ctx.shift_end_min)}, cada tramo mide lo que dura. El
-          vehículo sale de Guadalcacín, vuelve a descargar entre viaje y viaje y termina con{" "}
-          {fmtDuration(ctx.shift_end_min - (plan.kpis.end_min ?? ctx.shift_start_min))} de margen.
+        <p className="muted">
+          Sale de Guadalcacín a las {fmtClock(start)}, descarga entre viaje y viaje y termina a las{" "}
+          {fmtClock(end)}: quedan {fmtDuration(ctx.shift_end_min - end)} de margen.
         </p>
-        <figure className="disc-photo shift-photo" data-reveal>
-          <img
-            src="./landing/guadalcacin-reciclaje-img-20221003-164516.jpg"
-            alt="Una calle de Guadalcacín con contenedores de reciclaje"
-            width="1920"
-            height="1440"
-          />
-          <figcaption>Guadalcacín, donde está la base.</figcaption>
-        </figure>
       </div>
-      <div className="shift-bar" data-ui data-reveal>
-        {segments.map((s) => (
-          <div
-            key={s.key}
-            className={`shift-seg shift-${s.tone}`}
-            style={{ flexGrow: Math.max(s.minutes, 1) }}
-          >
-            <p className="shift-title">{s.title}</p>
-            <p className="shift-clause">{s.clause}</p>
-          </div>
-        ))}
-      </div>
+      <figure className="timeline" data-reveal>
+        <div className="timeline-track">
+          {segments.map((s) => (
+            <span
+              key={s.key}
+              className={`timeline-seg timeline-${s.tone}`}
+              style={{ left: at(s.from), width: `calc(${at(s.to)} - ${at(s.from)})` }}
+              title={`${s.label}: ${fmtClock(s.from)}–${fmtClock(s.to)}`}
+            />
+          ))}
+        </div>
+        <div className="timeline-ticks" aria-hidden="true">
+          {ticks.map((m, i) => (
+            <span
+              key={m}
+              style={{ left: at(m) }}
+              className={i === 0 ? "is-first" : i === ticks.length - 1 ? "is-last" : undefined}
+            >
+              {fmtClock(m)}
+            </span>
+          ))}
+        </div>
+        <figcaption>
+          <ul className="timeline-legend">
+            {legend.map((s) => (
+              <li key={s.key}>
+                <span className={`timeline-dot timeline-${s.tone}`} />
+                <strong>{s.label}</strong> {s.detail}
+              </li>
+            ))}
+          </ul>
+        </figcaption>
+      </figure>
     </section>
   );
 }

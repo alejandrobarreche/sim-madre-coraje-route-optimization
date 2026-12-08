@@ -1,113 +1,99 @@
-import { useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro2, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
-import { WasteToggle } from "../ui";
 
-const WASTE_NOUN = { TEX: "ropa", ACE: "aceite" } as const;
+const ONE_IN: Record<number, string> = { 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis" };
 
-export function Intro({ metrics }: { metrics: LandingMetrics | null }) {
-  const tex = metrics?.diagnosis?.by_waste.TEX;
-  const oneIn = tex ? Math.round(1 / tex.overflow_rate) : null;
-  return (
-    <section className="intro" aria-label="El problema en una frase" data-reveal-group>
-      <p className="statement" data-reveal>
-        En {metrics?.diagnosis?.year ?? 2025},{" "}
-        {oneIn ? `una de cada ${oneIn === 5 ? "cinco" : oneIn}` : "muchas"} visitas encontró el contenedor de
-        ropa{" "}
-        <img
-          className="inline-thumb"
-          src="./landing/clothing-bin-in-munich.jpg"
-          alt=""
-          width="1920"
-          height="2880"
-        />{" "}
-        ya desbordado, mientras el camión paraba en otros casi vacíos{" "}
-        <img
-          className="inline-thumb"
-          src="./landing/cooking-oil-recycling-container.jpg"
-          alt=""
-          width="1920"
-          height="1440"
-        />
-        .
-      </p>
-    </section>
-  );
-}
-
+/**
+ * El diagnóstico de las rutas fijas en una sola pieza: cómo se encontró el contenedor en cada visita
+ * (desbordado, medio o lleno, casi vacío) como una barra por residuo, y las cifras de coste debajo.
+ */
 export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
-  const [waste, setWaste] = useState<Waste>("TEX");
-  const diag = metrics?.diagnosis?.by_waste[waste];
-  const fixed = metrics?.fixed_routes?.[waste];
   const year = metrics?.diagnosis?.year ?? 2025;
   const both = (["TEX", "ACE"] as const).map((w) => ({
     w,
     d: metrics?.diagnosis?.by_waste[w],
     f: metrics?.fixed_routes?.[w],
   }));
-  const rows: { label: string; get: (d: (typeof both)[number]) => string }[] = [
-    { label: "Visitas", get: ({ d }) => (d ? fmtInt(d.visits) : "—") },
-    { label: "Días de ruta", get: ({ d }) => (d ? fmtInt(d.route_days) : "—") },
-    {
-      label: "kg recogidos (con los pesos que faltan imputados, S-08)",
-      get: ({ d }) => (d ? fmtInt(d.kg_estimated) : "—"),
-    },
-    {
-      label: "Visitas a contenedores casi vacíos",
-      get: ({ d }) => (d ? `${fmtPct(d.near_empty_rate, 1)} (${fmtInt(d.near_empty_visits)})` : "—"),
-    },
-    {
-      label: "Visitas con el contenedor desbordado",
-      get: ({ d }) => (d ? `${fmtPct(d.overflow_rate, 1)} (${fmtInt(d.overflow_visits)})` : "—"),
-    },
+  const tex = metrics?.diagnosis?.by_waste.TEX;
+  const oneIn = tex ? Math.round(1 / tex.overflow_rate) : null;
+  const rows: { label: string; get: (d: (typeof both)[number]) => string; strong?: boolean }[] = [
+    { label: "kg recogidos (S-08)", get: ({ d }) => (d ? fmtInt(d.kg_estimated) : "—") },
     { label: "km de las rutas fijas (S-13)", get: ({ f }) => (f ? fmtKm(f.km) : "—") },
     { label: "Coste de rutas: km y conductor", get: ({ f }) => (f ? fmtEuro2(f.cost_eur) : "—") },
     { label: "Coste de los desbordes", get: ({ f }) => (f ? fmtEuro2(f.overflow_cost_eur) : "—") },
-    { label: "Coste por kg recogido", get: ({ f }) => (f ? fmtEuroPerKg(f.cost_per_kg_eur) : "—") },
+    { label: "Coste por kg, solo la ruta", get: ({ f }) => (f ? fmtEuroPerKg(f.cost_per_kg_eur) : "—") },
     {
       label: "Coste por kg con los desbordes",
       get: ({ f }) => (f ? fmtEuroPerKg(f.cost_per_kg_with_overflows_eur) : "—"),
+      strong: true,
     },
   ];
 
   return (
     <section className="diagnosis" id="problema" aria-labelledby="diagnosis-title" data-reveal-group>
-      <div className="tiles">
-        <div className="tile tile-a" data-reveal>
-          <p className="figure">{diag ? fmtPct(diag.overflow_rate, 1) : "—"}</p>
-          <p className="tile-caption">
-            de las {diag ? fmtInt(diag.visits) : "—"} visitas de {WASTE_NOUN[waste]} de {year} encontraron el
-            contenedor desbordado.
-          </p>
-        </div>
-        <div className="tile-notch">
-          <h2 id="diagnosis-title" className="heading-small" data-reveal>
-            El diagnóstico de {year}
-          </h2>
-        </div>
-        <div className="tile tile-b" data-reveal>
-          <p className="figure">{fixed ? fmtEuroPerKg(fixed.cost_per_kg_with_overflows_eur) : "—"}</p>
-          <p className="tile-caption">
-            cuesta cada kg de {WASTE_NOUN[waste]} sumando los desbordes. La ruta sola cuesta{" "}
-            {fixed ? fmtEuroPerKg(fixed.cost_per_kg_eur) : "—"}.
-          </p>
-        </div>
-        <div className="tile tile-c" data-reveal>
-          <p className="figure">{diag ? fmtPct(diag.near_empty_rate, 1) : "—"}</p>
-          <p className="tile-caption">de las visitas, a contenedores casi vacíos.</p>
-        </div>
-        <div className="tile-toggle" data-reveal>
-          <WasteToggle value={waste} onChange={setWaste} label="Residuo del diagnóstico" />
-        </div>
+      <div className="section-head">
+        <p className="eyebrow" data-reveal>
+          El problema
+        </p>
+        <h2 id="diagnosis-title" className="heading" data-reveal>
+          El diagnóstico de {year}
+        </h2>
+        <p className="lead" data-reveal>
+          Con las rutas fijas, {oneIn ? `una de cada ${ONE_IN[oneIn] ?? oneIn}` : "muchas"} visitas de ropa
+          encontró el contenedor ya desbordado, mientras el camión paraba en otros casi vacíos.
+        </p>
       </div>
 
-      <div className="table-wrap" data-reveal>
-        <table className="data-table">
-          <caption>Las rutas fijas en {year}, por residuo</caption>
+      <div className="diag-body">
+        {both.map(({ w, d }) => {
+          const over = d?.overflow_rate ?? 0;
+          const empty = d?.near_empty_rate ?? 0;
+          return (
+            <figure key={w} className="split" data-reveal>
+              <figcaption className="split-head">
+                <strong>{w === "TEX" ? "Ropa" : "Aceite"}</strong>
+                <span>{d ? `${fmtInt(d.visits)} visitas en ${fmtInt(d.route_days)} días de ruta` : "—"}</span>
+              </figcaption>
+              <p className="split-figures" aria-hidden="true">
+                <span>
+                  <b>{fmtPct(over, 1)}</b> desbordado
+                </span>
+                <span>
+                  <b>{fmtPct(empty, 1)}</b> casi vacío
+                </span>
+              </p>
+              <div
+                className="split-bar"
+                role="img"
+                aria-label={`${fmtPct(over, 1)} de las visitas con el contenedor desbordado (${d ? fmtInt(d.overflow_visits) : "—"}) y ${fmtPct(empty, 1)} casi vacío (${d ? fmtInt(d.near_empty_visits) : "—"})`}
+              >
+                <span className="seg seg-over" style={{ width: `${over * 100}%` }} />
+                <span className="seg seg-mid" />
+                <span className="seg seg-empty" style={{ width: `${empty * 100}%` }} />
+              </div>
+            </figure>
+          );
+        })}
+        <ul className="split-legend" data-reveal>
+          <li>
+            <span className="swatch swatch-accent" /> Desbordado
+          </li>
+          <li>
+            <span className="swatch swatch-mid" /> Medio o lleno
+          </li>
+          <li>
+            <span className="swatch swatch-ice" /> Casi vacío
+          </li>
+        </ul>
+
+        <table className="facts" data-reveal>
+          <caption className="visually-hidden">Las rutas fijas en {year}, por residuo</caption>
           <thead>
             <tr>
-              <th scope="col">Concepto</th>
+              <th scope="col">
+                <span className="visually-hidden">Concepto</span>
+              </th>
               <th scope="col" className="num">
                 Ropa
               </th>
@@ -118,7 +104,7 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.label}>
+              <tr key={row.label} className={row.strong ? "is-strong" : undefined}>
                 <th scope="row">{row.label}</th>
                 {both.map((b) => (
                   <td key={b.w} className="num">

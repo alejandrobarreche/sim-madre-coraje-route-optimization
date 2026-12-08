@@ -12,7 +12,7 @@ import { Estimation } from "./sections/Estimation";
 import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
 import { CentroBand, Rule } from "./sections/Model";
-import { Diagnosis, Intro, Why } from "./sections/Problem";
+import { Diagnosis, Why } from "./sections/Problem";
 import { RouteScene, Shift } from "./sections/RouteScene";
 
 const SHIFT_START = 480;
@@ -129,19 +129,27 @@ export function Landing() {
           stagger: 0.09,
           delay: 0.15,
         });
-        gsap.from(".hero-disc", { yPercent: 40, autoAlpha: 0, duration: 1.6, ease: "power3.out" });
+        gsap.from(".hero-sun", { scale: 0.8, autoAlpha: 0, duration: 1.8, ease: "power2.out", delay: 0.2 });
         gsap.from(".hero-plaza, .hero-sky", { autoAlpha: 0, duration: 1.2, ease: "power2.out" });
         gsap.from(".hero-bin-wrap", { autoAlpha: 0, duration: 1.2, ease: "power2.out", delay: 0.3 });
-        // al bajar, el sol se pone tras los árboles; lo que pisa el suelo no se despega
-        const depth = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
-        gsap.to(".hero-disc", { yPercent: 70, ease: "none", scrollTrigger: depth });
-        gsap.to(".hero-sky", { yPercent: 4, ease: "none", scrollTrigger: depth });
-        gsap.to(".hero-copy, .hero-foot", {
-          yPercent: -14,
-          autoAlpha: 0,
-          ease: "none",
-          scrollTrigger: { trigger: ".hero", start: "top top", end: "70% top", scrub: true },
-        });
+        // la portada se queda un momento al empezar a bajar: el sol se pone tras las copas y la escena
+        // se acerca un poco; luego se va entera, con la buganvilla, sin cortes. En táctil no se fija:
+        // fijar con el dedo da tirones en iOS
+        const fine = window.matchMedia("(pointer: fine)").matches;
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: ".hero",
+              start: "top top",
+              end: fine ? "+=40%" : "bottom top",
+              pin: fine,
+              scrub: 0.5,
+            },
+          })
+          .to(".hero-sun", { yPercent: 30, filter: "blur(0.6px) brightness(0.62)", ease: "none" }, 0)
+          .to(".hero-scene", { scale: 1.04, ease: "none" }, 0)
+          .to(".hero-copy", { yPercent: -5, ease: "none" }, 0)
+          .to(".hero-foot", { autoAlpha: 0, ease: "none", duration: 0.35 }, 0);
       }
       ScrollTrigger.create({
         trigger: "[data-route-scene]",
@@ -189,7 +197,6 @@ export function Landing() {
         )}
         {data && (
           <>
-            <Intro metrics={data.metrics} />
             <Diagnosis metrics={data.metrics} />
             <Why metrics={data.metrics} network={data.network} />
             <Rule s1={data.s1} metrics={data.metrics} />

@@ -1,7 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/mona-sans/wdth.css";
-import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/jost/wght.css";
 import "katex/dist/katex.min.css";
 import "./landing.css";
 import { Landing } from "./Landing";
