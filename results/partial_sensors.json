@@ -1,0 +1,201 @@
+{
+  "sensor_annual_cost_eur": 54.6,
+  "sensor_fee_annual_eur": 21.6,
+  "sd_factor": {
+    "TEX": 0.9385,
+    "ACE": 1.0401
+  },
+  "optimal": {
+    "n_sensors": 2,
+    "ids": [
+      "TEX-001",
+      "TEX-028"
+    ],
+    "value_eur": 146.04,
+    "net_saving_eur": 36.84
+  },
+  "worth_if_install_free": 13,
+  "all_sensors": {
+    "value_eur": 1081.47,
+    "net_eur": -3832.53
+  },
+  "by_waste": {
+    "TEX": {
+      "value_eur": 997.85,
+      "visits_without": 1689.7,
+      "visits_with": 1304.4,
+      "n_worth": 2
+    },
+    "ACE": {
+      "value_eur": 83.62,
+      "visits_without": 371.6,
+      "visits_with": 328.2,
+      "n_worth": 0
+    }
+  },
+  "top": [
+    {
+      "rank": 1,
+      "id": "TEX-001",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "calle",
+      "kg_year": 11353.471,
+      "sd_log": 0.2384,
+      "visits_without": 87.4258,
+      "visits_with": 63.7936,
+      "visit_cost_eur": 3.2668,
+      "value_eur": 77.2006,
+      "net_eur": 22.6006,
+      "break_even_install_eur": 278.0032
+    },
+    {
+      "rank": 2,
+      "id": "TEX-028",
+      "tipo": "TEX",
+      "barrio": "Picadueñas",
+      "ubicacion": "supermercado",
+      "kg_year": 12309.0389,
+      "sd_log": 0.2578,
+      "visits_without": 100.0232,
+      "visits_with": 70.3739,
+      "visit_cost_eur": 2.3218,
+      "value_eur": 68.8386,
+      "net_eur": 14.2386,
+      "break_even_install_eur": 236.1931
+    },
+    {
+      "rank": 3,
+      "id": "TEX-042",
+      "tipo": "TEX",
+      "barrio": "La Granja",
+      "ubicacion": "punto limpio",
+      "kg_year": 10404.9235,
+      "sd_log": 0.2248,
+      "visits_without": 76.7479,
+      "visits_with": 57.4819,
+      "visit_cost_eur": 2.3054,
+      "value_eur": 44.4154,
+      "net_eur": -10.1846,
+      "break_even_install_eur": 114.0771
+    },
+    {
+      "rank": 4,
+      "id": "TEX-005",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "punto limpio",
+      "kg_year": 8837.0355,
+      "sd_log": 0.2173,
+      "visits_without": 62.1847,
+      "visits_with": 47.5014,
+      "visit_cost_eur": 2.8232,
+      "value_eur": 41.4546,
+      "net_eur": -13.1454,
+      "break_even_install_eur": 99.2729
+    },
+    {
+      "rank": 5,
+      "id": "TEX-046",
+      "tipo": "TEX",
+      "barrio": "Zona Norte",
+      "ubicacion": "parroquia",
+      "kg_year": 7835.1379,
+      "sd_log": 0.2153,
+      "visits_without": 53.7677,
+      "visits_with": 41.4013,
+      "visit_cost_eur": 3.137,
+      "value_eur": 38.7932,
+      "net_eur": -15.8068,
+      "break_even_install_eur": 85.966
+    },
+    {
+      "rank": 6,
+      "id": "TEX-011",
+      "tipo": "TEX",
+      "barrio": "Santiago",
+      "ubicacion": "calle",
+      "kg_year": 8071.3578,
+      "sd_log": 0.2153,
+      "visits_without": 55.6786,
+      "visits_with": 42.8208,
+      "visit_cost_eur": 2.982,
+      "value_eur": 38.3418,
+      "net_eur": -16.2582,
+      "break_even_install_eur": 83.7089
+    },
+    {
+      "rank": 7,
+      "id": "TEX-004",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "supermercado",
+      "kg_year": 9326.0529,
+      "sd_log": 0.2204,
+      "visits_without": 66.6519,
+      "visits_with": 50.5559,
+      "visit_cost_eur": 2.2966,
+      "value_eur": 36.9654,
+      "net_eur": -17.6346,
+      "break_even_install_eur": 76.8268
+    },
+    {
+      "rank": 8,
+      "id": "TEX-060",
+      "tipo": "TEX",
+      "barrio": "Guadalcacín",
+      "ubicacion": "parroquia",
+      "kg_year": 6406.2307,
+      "sd_log": 0.2579,
+      "visits_without": 45.1269,
+      "visits_with": 33.051,
+      "visit_cost_eur": 2.4893,
+      "value_eur": 30.0609,
+      "net_eur": -24.5391,
+      "break_even_install_eur": 42.3046
+    },
+    {
+      "rank": 9,
+      "id": "TEX-059",
+      "tipo": "TEX",
+      "barrio": "Guadalcacín",
+      "ubicacion": "calle",
+      "kg_year": 7183.1776,
+      "sd_log": 0.2143,
+      "visits_without": 48.5319,
+      "visits_with": 37.5418,
+      "visit_cost_eur": 2.5297,
+      "value_eur": 27.8012,
+      "net_eur": -26.7988,
+      "break_even_install_eur": 31.006
+    },
+    {
+      "rank": 10,
+      "id": "TEX-025",
+      "tipo": "TEX",
+      "barrio": "Picadueñas",
+      "ubicacion": "punto limpio",
+      "kg_year": 4843.7349,
+      "sd_log": 0.213,
+      "visits_without": 31.0959,
+      "visits_with": 24.3604,
+      "visit_cost_eur": 3.9648,
+      "value_eur": 26.7047,
+      "net_eur": -27.8953,
+      "break_even_install_eur": 25.5237
+    }
+  ],
+  "backtest_check": {
+    "sensor_saving_eur": 1018.05,
+    "visits_per_year": {
+      "S1": {
+        "TEX": 1353.0,
+        "ACE": 327.5
+      },
+      "S2": {
+        "TEX": 1866.2,
+        "ACE": 309.3
+      }
+    }
+  }
+}

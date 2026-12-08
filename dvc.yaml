@@ -272,6 +272,32 @@ stages:
       - results/exports/comparativa_sensores.xlsx:
           cache: false
 
+  partial_sensors:
+    cmd: uv run mc partial-sensors
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - data/raw/matriz_distancias.csv
+      - src/madre_coraje/economics
+      - src/madre_coraje/estimation
+      - src/madre_coraje/pipeline.py
+      - results/validation_s2.json
+      - results/economics.json
+    params:
+      - planning
+      - waste
+      - operations
+      - sensors
+      - sensor_model
+      - estimation
+      - policy
+      - economics
+    outs:
+      - results/partial_sensors.json:
+          cache: false
+      - results/partial_sensors/ranking.json:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -289,6 +315,7 @@ stages:
       - results/evaluation_s2.json
       - results/risk_threshold.json
       - results/economics.json
+      - results/partial_sensors.json
     metrics:
       - results/metrics.json:
           cache: false

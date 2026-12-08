@@ -1,0 +1,42 @@
+---
+title: "ADR-0005 · Sensorización parcial: qué contenedores y cuántos"
+date: 2026-12-08
+description: "Un sensor vale las visitas que evita; solo dos contenedores de textil lo pagan y la recomendación sigue siendo no sensorizar"
+---
+
+**Estado:** propuesta (S-26).
+
+```{python}
+#| echo: false
+from madre_coraje.report import m, metrics
+ps = lambda *k, **kw: m("partial_sensors", *k, **kw)
+top = metrics()["partial_sensors"]["top"]
+```
+
+## Contexto
+
+La simulación de #18 concluye que sensorizar los 90 contenedores no compensa: ahorran `{python} m("economics", "annual", "sensor_saving_eur")` € al año y cuestan `{python} m("economics", "annual", "sensor_annual_cost_eur")` €. El enunciado pregunta qué contenedores elegiríamos si sensorizáramos solo una parte, y con qué criterio. El issue sugiere mirar la volatilidad, el error del modelo y el coste del desborde.
+
+## Decisión
+
+**Criterio:** el ahorro anual de cada sensor en euros, medido como las visitas que evita por su coste marginal (S-26 y la ecuación del apartado «Sensorización parcial» del informe). Sin sensor, la regla del escenario 2 vacía cuando la mediana prevista llega a capacidad · exp(−z₂ · s): cuanto mayor la incertidumbre s, antes vacía. Con sensor solo queda el error de la lectura. El criterio junta en una sola cifra las tres cosas del issue:
+
+- el **volumen y la volatilidad**, con los kg al año y la desviación del modelo;
+- el **error del modelo**, con esa desviación calibrada con la cobertura medida en la validación temporal;
+- el **coste**, con lo que cuesta ir hasta el contenedor. El coste del desborde ya entra en el riesgo τ con el que decide cada escenario (#16).
+
+**Cobertura óptima:** se sensorizan los contenedores cuyo ahorro supera el coste anual del sensor, `{python} ps("sensor_annual_cost_eur", digits=1)` € (S-24). Son `{python} ps("optimal", "n_sensors")`: `{python} top[0]["id"]` (`{python} top[0]["ubicacion"]`, `{python} top[0]["barrio"]`) y `{python} top[1]["id"]` (`{python} top[1]["ubicacion"]`, `{python} top[1]["barrio"]`). Juntos dejan un saldo de `{python} ps("optimal", "net_saving_eur", digits=0)` € al año.
+
+**Recomendación:** no sensorizar. Ese saldo es del orden del error de la cuenta. Si se hace un piloto, debe empezar por los primeros del ranking.
+
+## Alternativas descartadas
+
+- **Simular una flota mixta**, con sensores solo en los k primeros, para cada k. Da el óptimo con las interacciones de ruta, pero cuesta decenas de simulaciones como la de #18. La fórmula ya reproduce el ahorro total simulado: `{python} ps("all_sensors", "value_eur")` € frente a `{python} ps("backtest_check", "sensor_saving_eur")` €. Queda para después si el saldo estuviera cerca de cero en un escenario de precios plausible.
+- **Ordenar solo por error del modelo**, poniendo primero los contenedores nuevos o de llenado irregular. Dentro de cada residuo, la desviación varía poco entre contenedores porque la contracción de S-18 los acerca a su grupo. Lo que separa a unos de otros es el volumen. Un contenedor muy incierto pero que llena poco apenas gana visitas con un sensor.
+- **Ordenar por desbordes esperados.** En la simulación, el escenario 2 se desborda tanto o menos que el 1 en textil. Lo que ahorran los sensores son visitas, no desbordes.
+
+## Consecuencias
+
+- En aceite no compensa ningún sensor: llenan poco y el modelo los predice bien.
+- La decisión depende sobre todo del precio. Con la instalación gratis, solo con la cuota, compensarían `{python} ps("worth_if_install_free")` contenedores. La tabla del informe da el precio de instalación con el que cada sensor se pagaría, y sirve de entrada a la sensibilidad (#20).
+- El criterio usa solo el histórico, así que se puede aplicar antes de instalar nada y en la red real de 1.512 contenedores.
