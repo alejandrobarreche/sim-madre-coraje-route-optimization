@@ -50,7 +50,7 @@ uv run dvc exp run -S 'waste.TEX.overflow_cost_eur.value=40'   # experimento de 
 
 ## Arquitectura
 
-Las capas las impone import-linter (`pyproject.toml`): cli/api → pipeline → exports → economics/sensitivity → routing/selection/estimation/diagnosis → io → params → contracts.
+Las capas las impone import-linter (`pyproject.toml`): cli/api → pipeline → exports → sensitivity → economics → routing/selection/estimation/diagnosis → io → params → contracts.
 
 | Ruta | Qué contiene |
 |---|---|

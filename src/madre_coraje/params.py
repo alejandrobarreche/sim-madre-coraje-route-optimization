@@ -73,7 +73,7 @@ class Operations(_Frozen):
 class Sensors(_Frozen):
     install_cost_eur: float
     monthly_cost_eur: float
-    lifetime_years: int
+    lifetime_years: float
     accuracy_pct_points: float
     missing_reading_rate: float
 
@@ -109,6 +109,13 @@ class Economics(_Frozen):
     time_limit_s: int
 
 
+class Sensitivity(_Frozen):
+    relative_range: float
+    grid_points: int
+    bisection_tolerance: float
+    parameters: tuple[str, ...]
+
+
 class Solver(_Frozen):
     solution_limit: int
     time_limit_s: int
@@ -127,6 +134,7 @@ class Params(_Frozen):
     policy: Policy
     threshold_analysis: ThresholdAnalysis
     economics: Economics
+    sensitivity: Sensitivity
     solver: Solver
 
 

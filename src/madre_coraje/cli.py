@@ -109,6 +109,12 @@ def partial_sensors() -> None:
     typer.echo(pipeline.stage_partial_sensors())
 
 
+@app.command()
+def sensitivity() -> None:
+    """Parámetro que cambia la sensorización parcial y valor exacto del cambio (#20)."""
+    typer.echo(pipeline.stage_sensitivity())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""
