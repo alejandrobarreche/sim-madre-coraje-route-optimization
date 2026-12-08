@@ -13,11 +13,13 @@ const APP = "./app.html#/plan?s=S1&w=TEX";
 
 /**
  * Barra fija de cristal que acompaña toda la página: marca, secciones (con la actual resaltada) y la app.
+ * Sobre la portada y los tramos en azul noche el cristal es oscuro y el texto blanco.
  * En pantallas estrechas las secciones se abren en un panel desde el botón «Secciones».
  */
 export function SiteNav() {
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [onDark, setOnDark] = useState(true);
 
   useEffect(() => {
     const ids = NAV.map((item) => item.href.slice(1));
@@ -30,6 +32,13 @@ export function SiteNav() {
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
       setActive(current);
+      // oscura cuando lo que queda detrás de la barra es la portada o un tramo en azul noche
+      setOnDark(
+        [...document.querySelectorAll(".hero, .tone-night")].some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= 40 && r.bottom > 40;
+        }),
+      );
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -63,7 +72,7 @@ export function SiteNav() {
     });
 
   return (
-    <header className="site-nav">
+    <header className={onDark ? "site-nav is-on-dark" : "site-nav"}>
       <a className="nav-brand glass" href="#inicio" aria-label="Vuelta, inicio">
         <Mark size={26} />
         <span>Vuelta</span>

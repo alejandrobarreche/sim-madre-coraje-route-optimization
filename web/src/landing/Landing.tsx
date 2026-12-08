@@ -3,6 +3,7 @@ import type { Waste } from "../contracts/types";
 import { buildLegs, collectedBy, type LatLng, momentAt } from "../lib/journey";
 import { type LandingData, loadLanding } from "./data";
 import { gsap, reducedMotion, ScrollTrigger, setupMotion } from "./motion";
+import { Petals } from "./Petals";
 import type { PlanetScene } from "./planet";
 import { SiteNav } from "./SiteNav";
 import { AppShowcase } from "./sections/AppShowcase";
@@ -12,7 +13,7 @@ import { Estimation } from "./sections/Estimation";
 import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
 import { CentroBand, Rule } from "./sections/Model";
-import { Diagnosis, Intro, Why } from "./sections/Problem";
+import { Diagnosis, Why } from "./sections/Problem";
 import { RouteScene, Shift } from "./sections/RouteScene";
 
 const SHIFT_START = 480;
@@ -129,18 +130,16 @@ export function Landing() {
           stagger: 0.09,
           delay: 0.15,
         });
-        gsap.from(".hero-disc", { yPercent: 40, autoAlpha: 0, duration: 1.6, ease: "power3.out" });
-        gsap.from(".hero-plaza, .hero-sky", { autoAlpha: 0, duration: 1.2, ease: "power2.out" });
-        gsap.from(".hero-bin-wrap", { autoAlpha: 0, duration: 1.2, ease: "power2.out", delay: 0.3 });
-        // al bajar, el sol se pone tras los árboles; lo que pisa el suelo no se despega
-        const depth = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
-        gsap.to(".hero-disc", { yPercent: 70, ease: "none", scrollTrigger: depth });
-        gsap.to(".hero-sky", { yPercent: 4, ease: "none", scrollTrigger: depth });
-        gsap.to(".hero-copy, .hero-foot", {
+        gsap.from(".hero-photo", { scale: 1.06, duration: 2.4, ease: "power2.out" });
+        // al bajar la portada se desvanece en el sitio: la foto baja más despacio que la página y se
+        // apaga, y el texto sube y se va; el diagnóstico aparece debajo sin taparla
+        const leave = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.4 };
+        gsap.to(".hero-media", { yPercent: 22, autoAlpha: 0, ease: "none", scrollTrigger: leave });
+        gsap.to(".hero-copy", {
           yPercent: -14,
           autoAlpha: 0,
           ease: "none",
-          scrollTrigger: { trigger: ".hero", start: "top top", end: "70% top", scrub: true },
+          scrollTrigger: { ...leave, end: "75% top" },
         });
       }
       ScrollTrigger.create({
@@ -180,6 +179,7 @@ export function Landing() {
   return (
     <div className="landing" ref={rootRef}>
       <SiteNav />
+      <Petals />
       <main>
         <Hero />
         {error && (
@@ -189,7 +189,6 @@ export function Landing() {
         )}
         {data && (
           <>
-            <Intro metrics={data.metrics} />
             <Diagnosis metrics={data.metrics} />
             <Why metrics={data.metrics} network={data.network} />
             <Rule s1={data.s1} metrics={data.metrics} />

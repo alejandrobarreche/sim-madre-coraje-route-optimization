@@ -1,5 +1,5 @@
 /*
- * Vuelta · app de recogida. Paleta B de la portada (cal y albero) y su misma grotesca, Mona Sans.
+ * Vuelta · app de recogida. Paleta B de la portada (cal y albero) y su misma tipografía, Jost.
  * Estilo «framed sheet»: un marco teñido (barra lateral + barra superior) y el
  * trabajo sobre una hoja blanca con borde de 1 px, sin sombras. El color va en los datos: niveles de
  * llenado, viajes y estados. Los colores de marca salen de tokens.css (design/tokens.json).
@@ -38,10 +38,10 @@
   --radius-card: 12px;
   --radius-control: 8px;
   --control-height: 34px;
-  --font: "Mona Sans Variable", var(--font-family-body), system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* una sola grotesca (Mona Sans, la de la portada) para todo; la mono solo para los identificadores */
+  --font: "Jost Variable", var(--font-family-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* una sola tipografía (Jost, la de la portada) para todo, también identificadores y cifras */
   --font-head: var(--font);
-  --font-mono: var(--font-family-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--font);
 }
 
 *,

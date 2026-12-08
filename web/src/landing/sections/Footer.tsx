@@ -15,7 +15,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="footer">
+    <footer className="footer tone-night sheet">
       <div className="footer-mark" data-reveal-group>
         <span data-reveal>
           <Mark size={240} />
@@ -80,7 +80,7 @@ export function Footer() {
         <div className="footer-credits">
           <p className="footer-head">Imágenes</p>
           <p>
-            La plaza, las plantas y los geranios son imágenes generadas con IA. Calles: © colaboradores de{" "}
+            Calles: © colaboradores de{" "}
             <a className="footer-link" href="https://www.openstreetmap.org/copyright">
               OpenStreetMap
             </a>

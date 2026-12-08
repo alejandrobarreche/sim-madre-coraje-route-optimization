@@ -111,7 +111,7 @@ export function Rule({
 
 export function CentroBand({ restricted }: { restricted?: number }) {
   return (
-    <section className="band" aria-labelledby="centro-title">
+    <section className="band sheet sheet-over" aria-labelledby="centro-title">
       <div className="band-picture" data-shutter>
         <img
           src="./landing/el-gallo-azul-jerez.jpg"
