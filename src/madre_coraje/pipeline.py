@@ -51,6 +51,7 @@ from madre_coraje.routing.benchmark import run_benchmark, synthetic_problem, wit
 from madre_coraje.routing.problem import RoutingProblem
 from madre_coraje.selection.rule import at_minute, risk_horizon, sensor_selection
 from madre_coraje.selection.sensors import fit_sensor_model
+from madre_coraje.sensitivity.analysis import analyse
 
 ASSUMPTIONS_PATH = ROOT / "config" / "assumptions.yaml"
 SCHEMA_PATH = ROOT / "web" / "src" / "contracts" / "schema.json"
@@ -70,6 +71,7 @@ STAGE_RESULTS = {
     "risk_threshold": RESULTS / "risk_threshold.json",
     "economics": RESULTS / "economics.json",
     "partial_sensors": RESULTS / "partial_sensors.json",
+    "sensitivity": RESULTS / "sensitivity.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
@@ -79,6 +81,7 @@ ROUTE_SHEETS = RESULTS / "exports" / "hojas_ruta"
 SCENARIOS = ("S1", "S2")
 PARTIAL_RANKING_PATH = RESULTS / "partial_sensors" / "ranking.json"
 PARTIAL_TOP = 10
+SENSITIVITY_SWEEPS_PATH = RESULTS / "sensitivity" / "sweeps.json"
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
     "id": "Contenedor",
@@ -736,6 +739,48 @@ def stage_partial_sensors() -> Path:
         {"ranking": _curve_records(values.round(4)), "curve": _curve_records(curve.round(2))},
     )
     return write_json(STAGE_RESULTS["partial_sensors"], summary)
+
+
+def stage_sensitivity() -> Path:
+    """Barrido, tornado y umbral exacto de la sensorización parcial frente a cada parámetro (#20, S-27)."""
+    params = load_params()
+    containers, distances = load_containers(), load_distances()
+    validation = json.loads(STAGE_RESULTS["validation_s2"].read_text(encoding="utf-8"))["by_waste"]
+    coverage = {w: float(validation[w]["coverage"]) for w in WASTES}
+    at = planning_moment()
+    model = fill_model(at)
+    s = params.sensitivity
+    result = analyse(
+        lambda p: sensor_values(model, containers, distances, p, at=at, coverage=coverage),
+        params,
+        s.parameters,
+        relative_range=s.relative_range,
+        grid_points=s.grid_points,
+        tolerance=s.bisection_tolerance,
+    )
+    sweeps = pd.DataFrame(result.pop("sweeps"))
+    write_json(SENSITIVITY_SWEEPS_PATH, {"sweeps": _curve_records(sweeps)})
+    payload = {
+        "relative_range": s.relative_range,
+        "bisection_tolerance": s.bisection_tolerance,
+        "base": {
+            **result["base"],
+            "net_saving_eur": round(result["base"]["net_saving_eur"], 2),
+            "all_sensors_net_eur": round(result["base"]["all_sensors_net_eur"], 2),
+        },
+        "tornado": _curve_records(pd.DataFrame(result["tornado"])),
+    }
+    thresholds: list[dict[str, Any]] = [
+        {k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()}
+        for row in result["thresholds"]
+    ]
+    payload["thresholds"] = thresholds
+    first = {
+        d: next((t for t in thresholds if t["decision"] == d), None)
+        for d in ("any_sensor", "n_sensors", "all_sensors")
+    }
+    payload["first_change"] = first
+    return write_json(STAGE_RESULTS["sensitivity"], payload)
 
 
 def stage_results() -> dict[str, Any]:

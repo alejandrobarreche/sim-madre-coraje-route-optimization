@@ -1,5 +1,5 @@
 {
-  "params_hash": "7a1c00a67bf5",
+  "params_hash": "5ec4a1bcaf0d",
   "data": {
     "containers": {
       "total": 90,
@@ -1122,6 +1122,381 @@
           "ACE": 309.3
         }
       }
+    }
+  },
+  "sensitivity": {
+    "relative_range": 0.5,
+    "bisection_tolerance": 0.0001,
+    "base": {
+      "n_sensors": 2,
+      "ids": [
+        "TEX-001",
+        "TEX-028"
+      ],
+      "net_saving_eur": 36.84,
+      "all_sensors_net_eur": -3832.53
+    },
+    "tornado": [
+      {
+        "parameter": "operations.driver_cost_eur_per_hour",
+        "base": 21.0,
+        "low": 10.5,
+        "high": 31.5,
+        "net_low_eur": 0.0,
+        "net_high_eur": 124.139,
+        "n_low": 0,
+        "n_high": 7,
+        "span_eur": 124.139
+      },
+      {
+        "parameter": "policy.max_overflow_risk_s2.TEX",
+        "base": 0.12,
+        "low": 0.06,
+        "high": 0.18,
+        "net_low_eur": 122.1965,
+        "net_high_eur": 1.0198,
+        "n_low": 6,
+        "n_high": 1,
+        "span_eur": 121.1767
+      },
+      {
+        "parameter": "waste.TEX.service_time_min",
+        "base": 6.0,
+        "low": 3.0,
+        "high": 9.0,
+        "net_low_eur": 0.0,
+        "net_high_eur": 105.1016,
+        "n_low": 0,
+        "n_high": 4,
+        "span_eur": 105.1016
+      },
+      {
+        "parameter": "sensors.install_cost_eur",
+        "base": 165.0,
+        "low": 82.5,
+        "high": 247.5,
+        "net_low_eur": 80.4442,
+        "net_high_eur": 6.1006,
+        "n_low": 6,
+        "n_high": 1,
+        "span_eur": 74.3436
+      },
+      {
+        "parameter": "sensors.lifetime_years",
+        "base": 5.0,
+        "low": 2.5,
+        "high": 7.5,
+        "net_low_eur": 0.0,
+        "net_high_eur": 59.6547,
+        "n_low": 0,
+        "n_high": 3,
+        "span_eur": 59.6547
+      },
+      {
+        "parameter": "sensors.monthly_cost_eur",
+        "base": 1.8,
+        "low": 0.9,
+        "high": 2.7,
+        "net_low_eur": 59.0547,
+        "net_high_eur": 15.2393,
+        "n_low": 3,
+        "n_high": 2,
+        "span_eur": 43.8154
+      },
+      {
+        "parameter": "operations.speed_kmh",
+        "base": 25.0,
+        "low": 12.5,
+        "high": 37.5,
+        "net_low_eur": 59.6047,
+        "net_high_eur": 29.2508,
+        "n_low": 2,
+        "n_high": 2,
+        "span_eur": 30.3539
+      },
+      {
+        "parameter": "sensors.accuracy_pct_points",
+        "base": 4.0,
+        "low": 2.0,
+        "high": 6.0,
+        "net_low_eur": 42.6812,
+        "net_high_eur": 30.8078,
+        "n_low": 2,
+        "n_high": 2,
+        "span_eur": 11.8734
+      },
+      {
+        "parameter": "waste.TEX.cost_per_km_eur",
+        "base": 0.42,
+        "low": 0.21,
+        "high": 0.63,
+        "net_low_eur": 31.1479,
+        "net_high_eur": 42.5306,
+        "n_low": 2,
+        "n_high": 2,
+        "span_eur": 11.3827
+      },
+      {
+        "parameter": "policy.max_overflow_risk_s1",
+        "base": 0.1,
+        "low": 0.05,
+        "high": 0.15,
+        "net_low_eur": 33.4434,
+        "net_high_eur": 39.0959,
+        "n_low": 2,
+        "n_high": 2,
+        "span_eur": 5.6524
+      },
+      {
+        "parameter": "waste.ACE.cost_per_km_eur",
+        "base": 0.26,
+        "low": 0.13,
+        "high": 0.39,
+        "net_low_eur": 36.8393,
+        "net_high_eur": 36.8393,
+        "n_low": 2,
+        "n_high": 2,
+        "span_eur": 0.0
+      },
+      {
+        "parameter": "waste.ACE.service_time_min",
+        "base": 4.0,
+        "low": 2.0,
+        "high": 6.0,
+        "net_low_eur": 36.8393,
+        "net_high_eur": 36.8393,
+        "n_low": 2,
+        "n_high": 2,
+        "span_eur": 0.0
+      },
+      {
+        "parameter": "policy.max_overflow_risk_s2.ACE",
+        "base": 0.14,
+        "low": 0.07,
+        "high": 0.21,
+        "net_low_eur": 36.8393,
+        "net_high_eur": 36.8393,
+        "n_low": 2,
+        "n_high": 2,
+        "span_eur": 0.0
+      }
+    ],
+    "thresholds": [
+      {
+        "parameter": "operations.driver_cost_eur_per_hour",
+        "decision": "n_sensors",
+        "direction": "down",
+        "base": 21.0,
+        "value": 16.5129,
+        "change_pct": -21.3672,
+        "precision": 0.0021,
+        "n_sensors_after": 1,
+        "ids_after": [
+          "TEX-001"
+        ]
+      },
+      {
+        "parameter": "waste.TEX.service_time_min",
+        "decision": "n_sensors",
+        "direction": "down",
+        "base": 6.0,
+        "value": 4.6275,
+        "change_pct": -22.875,
+        "precision": 0.0006,
+        "n_sensors_after": 1,
+        "ids_after": [
+          "TEX-001"
+        ]
+      },
+      {
+        "parameter": "operations.driver_cost_eur_per_hour",
+        "decision": "n_sensors",
+        "direction": "up",
+        "base": 21.0,
+        "value": 25.9629,
+        "change_pct": 23.6328,
+        "precision": 0.0021,
+        "n_sensors_after": 3,
+        "ids_after": [
+          "TEX-001",
+          "TEX-028",
+          "TEX-042"
+        ]
+      },
+      {
+        "parameter": "waste.TEX.service_time_min",
+        "decision": "n_sensors",
+        "direction": "up",
+        "base": 6.0,
+        "value": 7.5108,
+        "change_pct": 25.1797,
+        "precision": 0.0006,
+        "n_sensors_after": 3,
+        "ids_after": [
+          "TEX-001",
+          "TEX-028",
+          "TEX-042"
+        ]
+      },
+      {
+        "parameter": "policy.max_overflow_risk_s2.TEX",
+        "decision": "n_sensors",
+        "direction": "down",
+        "base": 0.12,
+        "value": 0.0848,
+        "change_pct": -29.3594,
+        "precision": 0.0,
+        "n_sensors_after": 3,
+        "ids_after": [
+          "TEX-001",
+          "TEX-028",
+          "TEX-042"
+        ]
+      },
+      {
+        "parameter": "sensors.lifetime_years",
+        "decision": "n_sensors",
+        "direction": "down",
+        "base": 5.0,
+        "value": 3.4926,
+        "change_pct": -30.1484,
+        "precision": 0.0005,
+        "n_sensors_after": 1,
+        "ids_after": [
+          "TEX-001"
+        ]
+      },
+      {
+        "parameter": "sensors.install_cost_eur",
+        "decision": "n_sensors",
+        "direction": "down",
+        "base": 165.0,
+        "value": 114.0691,
+        "change_pct": -30.8672,
+        "precision": 0.0165,
+        "n_sensors_after": 3,
+        "ids_after": [
+          "TEX-001",
+          "TEX-028",
+          "TEX-042"
+        ]
+      },
+      {
+        "parameter": "operations.driver_cost_eur_per_hour",
+        "decision": "any_sensor",
+        "direction": "down",
+        "base": 21.0,
+        "value": 14.0208,
+        "change_pct": -33.2344,
+        "precision": 0.0021,
+        "n_sensors_after": 0,
+        "ids_after": []
+      },
+      {
+        "parameter": "policy.max_overflow_risk_s2.TEX",
+        "decision": "n_sensors",
+        "direction": "up",
+        "base": 0.12,
+        "value": 0.1617,
+        "change_pct": 34.7109,
+        "precision": 0.0,
+        "n_sensors_after": 1,
+        "ids_after": [
+          "TEX-001"
+        ]
+      },
+      {
+        "parameter": "sensors.lifetime_years",
+        "decision": "any_sensor",
+        "direction": "down",
+        "base": 5.0,
+        "value": 2.9676,
+        "change_pct": -40.6484,
+        "precision": 0.0005,
+        "n_sensors_after": 0,
+        "ids_after": []
+      },
+      {
+        "parameter": "sensors.install_cost_eur",
+        "decision": "n_sensors",
+        "direction": "up",
+        "base": 165.0,
+        "value": 236.1949,
+        "change_pct": 43.1484,
+        "precision": 0.0165,
+        "n_sensors_after": 1,
+        "ids_after": [
+          "TEX-001"
+        ]
+      },
+      {
+        "parameter": "sensors.lifetime_years",
+        "decision": "n_sensors",
+        "direction": "up",
+        "base": 5.0,
+        "value": 7.232,
+        "change_pct": 44.6406,
+        "precision": 0.0005,
+        "n_sensors_after": 3,
+        "ids_after": [
+          "TEX-001",
+          "TEX-028",
+          "TEX-042"
+        ]
+      },
+      {
+        "parameter": "waste.TEX.service_time_min",
+        "decision": "any_sensor",
+        "direction": "down",
+        "base": 6.0,
+        "value": 3.2672,
+        "change_pct": -45.5469,
+        "precision": 0.0006,
+        "n_sensors_after": 0,
+        "ids_after": []
+      },
+      {
+        "parameter": "sensors.monthly_cost_eur",
+        "decision": "n_sensors",
+        "direction": "down",
+        "base": 1.8,
+        "value": 0.9512,
+        "change_pct": -47.1562,
+        "precision": 0.0002,
+        "n_sensors_after": 3,
+        "ids_after": [
+          "TEX-001",
+          "TEX-028",
+          "TEX-042"
+        ]
+      }
+    ],
+    "first_change": {
+      "any_sensor": {
+        "parameter": "operations.driver_cost_eur_per_hour",
+        "decision": "any_sensor",
+        "direction": "down",
+        "base": 21.0,
+        "value": 14.0208,
+        "change_pct": -33.2344,
+        "precision": 0.0021,
+        "n_sensors_after": 0,
+        "ids_after": []
+      },
+      "n_sensors": {
+        "parameter": "operations.driver_cost_eur_per_hour",
+        "decision": "n_sensors",
+        "direction": "down",
+        "base": 21.0,
+        "value": 16.5129,
+        "change_pct": -21.3672,
+        "precision": 0.0021,
+        "n_sensors_after": 1,
+        "ids_after": [
+          "TEX-001"
+        ]
+      },
+      "all_sensors": null
     }
   },
   "solver_benchmark": {

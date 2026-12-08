@@ -311,6 +311,34 @@ stages:
       - results/partial_sensors/ranking.json:
           cache: false
 
+  # barrido y umbral exacto de la sensorización parcial: no cambia ninguna decisión publicada (S-27)
+  sensitivity:
+    cmd: uv run mc sensitivity
+    deps:
+      - data/raw/historico_recogidas.csv
+      - data/raw/contenedores.csv
+      - data/raw/matriz_distancias.csv
+      - src/madre_coraje/economics
+      - src/madre_coraje/estimation
+      - src/madre_coraje/sensitivity
+      - src/madre_coraje/pipeline.py
+      - results/validation_s2.json
+    params:
+      - planning
+      - waste
+      - operations
+      - sensors
+      - sensor_model
+      - estimation
+      - policy
+      - economics
+      - sensitivity
+    outs:
+      - results/sensitivity.json:
+          cache: false
+      - results/sensitivity/sweeps.json:
+          cache: false
+
   metrics:
     cmd: uv run mc metrics
     deps:
@@ -329,6 +357,7 @@ stages:
       - results/risk_threshold.json
       - results/economics.json
       - results/partial_sensors.json
+      - results/sensitivity.json
     metrics:
       - results/metrics.json:
           cache: false

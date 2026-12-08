@@ -82,6 +82,28 @@ economics:
   solution_limit: { value: 100, unit: "soluciones por VRP de la simulación", source: "assumption:S-23", status: "propuesto" }
   time_limit_s: { value: 20, unit: "s, red de seguridad", source: "assumption:S-23", status: "propuesto" }
 
+sensitivity:
+  relative_range: { value: 0.5, unit: "fracción del valor base (±)", source: "assumption:S-27", status: "propuesto" }
+  grid_points: { value: 201, unit: "puntos por parámetro", source: "assumption:S-27", status: "propuesto" }
+  bisection_tolerance: { value: 0.0001, unit: "fracción del valor base", source: "assumption:S-27", status: "propuesto" }
+  parameters:
+    value:
+      - sensors.install_cost_eur
+      - sensors.monthly_cost_eur
+      - sensors.lifetime_years
+      - sensors.accuracy_pct_points
+      - operations.driver_cost_eur_per_hour
+      - operations.speed_kmh
+      - waste.TEX.cost_per_km_eur
+      - waste.TEX.service_time_min
+      - waste.ACE.cost_per_km_eur
+      - waste.ACE.service_time_min
+      - policy.max_overflow_risk_s1
+      - policy.max_overflow_risk_s2.TEX
+      - policy.max_overflow_risk_s2.ACE
+    source: "assumption:S-27"
+    status: "propuesto"
+
 solver:
   solution_limit: { value: 1000, source: "assumption:S-04", status: "propuesto" }
   time_limit_s: { value: 120, source: "assumption:S-04", status: "propuesto" }
