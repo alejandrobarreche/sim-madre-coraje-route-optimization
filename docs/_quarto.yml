@@ -17,6 +17,8 @@ website:
   navbar:
     logo: assets/logo.svg
     left:
+      - text: Web
+        href: https://alejandrobarreche.github.io/sim-madre-coraje-route-optimization/
       - text: Estado
         href: estado.qmd
       - text: Informe

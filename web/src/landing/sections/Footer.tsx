@@ -43,6 +43,17 @@ export function Footer() {
                 La app
               </a>
             </li>
+            {/* la documentación de Quarto solo existe en GitHub Pages, bajo /docs/ */}
+            <li>
+              <a className="footer-link" href="./docs/report/">
+                Informe técnico
+              </a>
+            </li>
+            <li>
+              <a className="footer-link" href="./docs/slides/">
+                Slides de la exposición
+              </a>
+            </li>
             <li>
               <a className="footer-link" href={REPO}>
                 Código en GitHub

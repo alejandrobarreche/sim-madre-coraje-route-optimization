@@ -38,10 +38,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: pnpm -C web build
-      - run: cp -r web/dist docs/_site/app
+      # la portada del trabajo va en la raíz; la documentación de Quarto, en /docs/
+      - name: Montar el sitio
+        run: |
+          mkdir -p site
+          cp -r web/dist/. site/
+          cp -r docs/_site site/docs
+          mkdir -p site/app
+          printf '<!doctype html><meta charset="utf-8"><title>Vuelta</title><meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"><a href="../">Vuelta</a>\n' > site/app/index.html
+          printf '<!doctype html><meta charset="utf-8"><title>Vuelta · app</title><script>location.replace("../app.html" + location.hash)</script><a href="../app.html">Abrir la app</a>\n' > site/app/app.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/_site
+          path: site
 
   deploy:
     needs: build

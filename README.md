@@ -388,5 +388,5 @@ Fuente: [`config/assumptions.yaml`](config/assumptions.yaml). Solo una persona d
 - Cada tarea es un issue del tablero de GitHub Projects, agrupado por milestone (un bloque del enunciado).
 - Rama por issue, PR con plantilla (fuentes, supuestos, verificación humana), y squash merge por su autor cuando pasan los checks obligatorios (Python, Front y Quarto). No hace falta aprobación; «Generados al día» se ejecuta pero no bloquea.
 - Cada PR recibe un comentario automático con el diff de métricas y parámetros frente a `main`.
-- Al fusionar en `main` se publica la web del proyecto (informe, slides, estado y front estático) en GitHub Pages.
+- Al fusionar en `main` se publica la web en GitHub Pages: la portada del trabajo y la app en la raíz, y el informe, las slides, el estado y los ADR en `/docs/`.
 - Reglas para agentes de código: [`CLAUDE.md`](CLAUDE.md).
