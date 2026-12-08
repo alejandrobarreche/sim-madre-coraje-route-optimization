@@ -27,7 +27,7 @@ Haz commit tú solo al terminar cada cambio significativo, sin preguntar, siempr
 - **Ramas**: una por issue, `feat/<n>-slug` o `fix/<n>-slug`. Nunca trabajes ni hagas push sobre `main`.
 - **Formato**: Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`), en español.
 - **Autoría**: nunca añadas una IA como coautor ni firmas tipo «Generated with…» en commits ni PR.
-- **PR**: pequeño, con `Closes #<n>` y la plantilla rellena. Se fusiona con squash tras CI verde y aprobación del compañero.
+- **PR**: pequeño, con `Closes #<n>` y la plantilla rellena. Lo fusiona su autor con squash cuando pasan los checks obligatorios (Python, Front y Quarto); no hace falta aprobación. Si toca datos, params o `results/`, mira antes «Generados al día», que no bloquea.
 - **Push**: solo de tu rama, al abrir o actualizar su PR.
 - **Conflictos en generados** (`dvc.lock`, `results/`, `uv.lock`, `pnpm-lock.yaml`, tipos TS): no los resuelvas a mano; acepta cualquier versión y regenera (`make all`, `uv lock`, `pnpm -C web install`).
 

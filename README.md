@@ -386,7 +386,7 @@ Fuente: [`config/assumptions.yaml`](config/assumptions.yaml). Solo una persona d
 ## 11. Forma de trabajo
 
 - Cada tarea es un issue del tablero de GitHub Projects, agrupado por milestone (un bloque del enunciado).
-- Rama por issue, PR con plantilla (fuentes, supuestos, verificación humana), CI en verde y aprobación del compañero antes del squash merge.
+- Rama por issue, PR con plantilla (fuentes, supuestos, verificación humana), y squash merge por su autor cuando pasan los checks obligatorios (Python, Front y Quarto). No hace falta aprobación; «Generados al día» se ejecuta pero no bloquea.
 - Cada PR recibe un comentario automático con el diff de métricas y parámetros frente a `main`.
 - Al fusionar en `main` se publica la web del proyecto (informe, slides, estado y front estático) en GitHub Pages.
 - Reglas para agentes de código: [`CLAUDE.md`](CLAUDE.md).
