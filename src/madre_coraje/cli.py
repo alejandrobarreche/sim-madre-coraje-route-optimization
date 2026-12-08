@@ -103,6 +103,12 @@ def economics() -> None:
     typer.echo(pipeline.stage_economics())
 
 
+@app.command("route-sheets")
+def route_sheets() -> None:
+    """Hojas de ruta del conductor en Excel y PDF (#22)."""
+    typer.echo(pipeline.stage_route_sheets())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

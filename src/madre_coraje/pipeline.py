@@ -8,7 +8,7 @@ from typing import Any
 import pandas as pd
 import yaml
 
-from madre_coraje.contracts import CONTRACTS, ContainerState, Network, ScenarioResult, Waste
+from madre_coraje.contracts import CONTRACTS, ContainerState, DailyPlan, Network, ScenarioResult, Waste
 from madre_coraje.diagnosis.fixed_policy import diagnosis_by_container, diagnosis_by_waste
 from madre_coraje.diagnosis.heterogeneity import fill_rates, heterogeneity_summary
 from madre_coraje.economics.backtest import (
@@ -37,6 +37,9 @@ from madre_coraje.estimation.validation import predict_visits, validation_summar
 from madre_coraje.evaluation import readings_at, sensor_check, sensor_check_summary
 from madre_coraje.exports.comparison_workbook import write_comparison_workbook
 from madre_coraje.exports.excel import write_workbook
+from madre_coraje.exports.pdf import write_route_sheet_pdf
+from madre_coraje.exports.route_sheet import sheet_name
+from madre_coraje.exports.xlsx import write_route_sheet_xlsx
 from madre_coraje.io.history import load_history
 from madre_coraje.io.network import load_containers, load_depot, load_distances
 from madre_coraje.io.paths import RESULTS
@@ -70,6 +73,8 @@ STAGE_RESULTS = {
 }
 # curvas fuera de metrics.json para no inflar el diff de métricas del PR
 RISK_CURVES_PATH = RESULTS / "risk_threshold" / "curves.json"
+ROUTE_SHEETS = RESULTS / "exports" / "hojas_ruta"
+SCENARIOS = ("S1", "S2")
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
     "id": "Contenedor",
@@ -686,6 +691,17 @@ def stage_economics() -> Path:
         "same_day": _same_day(params),
     }
     return write_json(STAGE_RESULTS["economics"], payload)
+
+
+def stage_route_sheets() -> Path:
+    """Hoja de ruta del conductor en Excel y PDF para cada escenario y residuo (#22)."""
+    for scenario in SCENARIOS:
+        for waste in WASTES:
+            plan = DailyPlan.model_validate_json((RESULTS / "plans" / f"{scenario}_{waste}.json").read_text())
+            name = sheet_name(plan)
+            write_route_sheet_xlsx(plan, ROUTE_SHEETS / f"{name}.xlsx")
+            write_route_sheet_pdf(plan, ROUTE_SHEETS / f"{name}.pdf")
+    return ROUTE_SHEETS
 
 
 def stage_results() -> dict[str, Any]:

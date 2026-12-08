@@ -9,7 +9,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 
 from madre_coraje.economics.comparison import MONTHS_PER_YEAR, POLICY_LABELS, Totals
-from madre_coraje.exports.excel import _normalize
+from madre_coraje.exports.excel import normalize_workbook
 from madre_coraje.params import Params
 
 WASTE_LABELS = {"TEX": "Textil", "ACE": "Aceite"}
@@ -57,7 +57,7 @@ def write_comparison_workbook(
     _comparison_sheet(wb)
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
-    _normalize(path)
+    normalize_workbook(path)
     return path
 
 

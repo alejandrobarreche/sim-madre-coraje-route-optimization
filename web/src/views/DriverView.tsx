@@ -43,6 +43,8 @@ export function DriverView(props: {
   const plan = result?.plan ?? null;
   const byId = new Map((result?.containers ?? []).map((c) => [c.id, c]));
   const ctx = plan?.context;
+  // hojas generadas por la etapa route_sheets (results/exports/hojas_ruta), servidas en ./data
+  const sheet = plan ? `./data/exports/hojas_ruta/hoja_ruta_${plan.scenario}_${plan.waste}` : "";
   const restrictedEnd = ctx?.restricted_end_min ?? 660;
   const centroStops =
     plan?.trips.flatMap((t) => t.stops.filter((s) => byId.get(s.container_id)?.restricted)) ?? [];
@@ -78,8 +80,14 @@ export function DriverView(props: {
       {plan && (
         <>
           <div className="driver-actions no-print">
-            <button type="button" className="button primary" onClick={() => result && downloadCsv(result)}>
-              Descargar hoja (CSV)
+            <a className="button primary" href={`${sheet}.pdf`} download>
+              Descargar PDF
+            </a>
+            <a className="button secondary" href={`${sheet}.xlsx`} download>
+              Descargar Excel
+            </a>
+            <button type="button" className="button secondary" onClick={() => result && downloadCsv(result)}>
+              CSV
             </button>
             <button type="button" className="button secondary" onClick={() => window.print()}>
               Imprimir

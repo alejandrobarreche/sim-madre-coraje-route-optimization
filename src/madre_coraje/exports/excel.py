@@ -18,11 +18,11 @@ def write_workbook(path: Path, sheets: dict[str, pd.DataFrame]) -> Path:
             for column in sheet.columns:
                 width = max(len(str(cell.value)) if cell.value is not None else 0 for cell in column)
                 sheet.column_dimensions[column[0].column_letter].width = min(max(width + 2, 10), 40)
-    _normalize(path)
+    normalize_workbook(path)
     return path
 
 
-def _normalize(path: Path) -> None:
+def normalize_workbook(path: Path) -> None:
     # openpyxl fecha los ficheros internos del zip y docProps con la hora actual: el .xlsx cambiaría en
     # cada `dvc repro` aunque los datos no cambien y ensuciaría los diffs de los PR.
     with zipfile.ZipFile(path) as source:
