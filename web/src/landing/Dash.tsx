@@ -5,9 +5,16 @@ import type { ReactNode } from "react";
  * barra de título, indicadores separados por líneas finas y tarjetas con su cabecera. Lleva su propia
  * paleta clara, así que se ve igual sobre una sección clara que sobre una en azul noche.
  */
-export function Dash(props: { title: string; meta?: string; controls?: ReactNode; children: ReactNode }) {
+export function Dash(props: {
+  title: string;
+  meta?: string;
+  controls?: ReactNode;
+  /** oscuro: el panel toma el azul noche de la sección en vez de ser una hoja blanca */
+  dark?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="db" data-reveal>
+    <div className={props.dark ? "db db-dark" : "db"} data-reveal>
       <header className="db-bar">
         <div className="db-bar-text">
           <p className="db-title">{props.title}</p>

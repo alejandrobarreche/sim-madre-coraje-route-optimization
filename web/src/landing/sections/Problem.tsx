@@ -82,83 +82,86 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
       </div>
 
       <Dash
+        dark
         title={`Rutas fijas · ${year}`}
         meta={`Histórico de recogidas · ${fmtInt(visits)} visitas`}
         controls={<WasteToggle value={waste} onChange={setWaste} label="Residuo del diagnóstico" />}
       >
-        <DashKpis items={kpis} />
-        <div className="db-grid">
-          <DashCard title="Cómo estaba el contenedor al llegar" meta="% de las visitas">
-            <div className="db-rows">
-              {both.map((b) => (
-                <div key={b.w} className="db-row">
-                  <p className="db-row-label">{b.name}</p>
-                  <StackBar
-                    max={1}
-                    segments={[
-                      {
-                        key: "over",
-                        value: b.d?.overflow_rate ?? 0,
-                        tone: "accent",
-                        label: b.d ? fmtPct(b.d.overflow_rate, 1) : undefined,
-                      },
-                      {
-                        key: "mid",
-                        value: b.d ? 1 - b.d.overflow_rate - b.d.near_empty_rate : 0,
-                        tone: "mid",
-                      },
-                      {
-                        key: "empty",
-                        value: b.d?.near_empty_rate ?? 0,
-                        tone: "ice",
-                        label: b.d ? fmtPct(b.d.near_empty_rate, 1) : undefined,
-                      },
-                    ]}
-                  />
-                </div>
-              ))}
-            </div>
-            <DashLegend
-              items={[
-                { tone: "accent", label: "Desbordado" },
-                { tone: "mid", label: "Medio o lleno" },
-                { tone: "ice", label: "Casi vacío" },
-              ]}
-            />
-          </DashCard>
-          <DashCard title="Lo que costó el año" meta="€ en 2025">
-            <div className="db-rows">
-              {both.map((b) => (
-                <div key={b.w} className="db-row">
-                  <p className="db-row-label">{b.name}</p>
-                  <StackBar
-                    max={costMax}
-                    total={b.f ? fmtEuro2(b.f.cost_eur + b.f.overflow_cost_eur) : "—"}
-                    segments={[
-                      {
-                        key: "route",
-                        value: b.f?.cost_eur ?? 0,
-                        tone: "ink",
-                        label: b.f ? `${fmtInt(b.f.cost_eur)} €` : undefined,
-                      },
-                      {
-                        key: "over",
-                        value: b.f?.overflow_cost_eur ?? 0,
-                        tone: "accent",
-                        label: b.f ? `${fmtInt(b.f.overflow_cost_eur)} €` : undefined,
-                      },
-                    ]}
-                  />
-                </div>
-              ))}
-            </div>
-            <DashLegend
-              items={[
-                { tone: "ink", label: "Ruta: km y conductor" },
-                { tone: "accent", label: "Desbordes" },
-              ]}
-            />
-          </DashCard>
+        <div className="db-split">
+          <DashKpis items={kpis} />
+          <div className="db-stackcards">
+            <DashCard title="Cómo estaba el contenedor al llegar" meta="% de las visitas">
+              <div className="db-rows">
+                {both.map((b) => (
+                  <div key={b.w} className="db-row">
+                    <p className="db-row-label">{b.name}</p>
+                    <StackBar
+                      max={1}
+                      segments={[
+                        {
+                          key: "over",
+                          value: b.d?.overflow_rate ?? 0,
+                          tone: "accent",
+                          label: b.d ? fmtPct(b.d.overflow_rate, 1) : undefined,
+                        },
+                        {
+                          key: "mid",
+                          value: b.d ? 1 - b.d.overflow_rate - b.d.near_empty_rate : 0,
+                          tone: "mid",
+                        },
+                        {
+                          key: "empty",
+                          value: b.d?.near_empty_rate ?? 0,
+                          tone: "ice",
+                          label: b.d ? fmtPct(b.d.near_empty_rate, 1) : undefined,
+                        },
+                      ]}
+                    />
+                  </div>
+                ))}
+              </div>
+              <DashLegend
+                items={[
+                  { tone: "accent", label: "Desbordado" },
+                  { tone: "mid", label: "Medio o lleno" },
+                  { tone: "ice", label: "Casi vacío" },
+                ]}
+              />
+            </DashCard>
+            <DashCard title="Lo que costó el año" meta="€ en 2025">
+              <div className="db-rows">
+                {both.map((b) => (
+                  <div key={b.w} className="db-row">
+                    <p className="db-row-label">{b.name}</p>
+                    <StackBar
+                      max={costMax}
+                      total={b.f ? fmtEuro2(b.f.cost_eur + b.f.overflow_cost_eur) : "—"}
+                      segments={[
+                        {
+                          key: "route",
+                          value: b.f?.cost_eur ?? 0,
+                          tone: "ink",
+                          label: b.f ? `${fmtInt(b.f.cost_eur)} €` : undefined,
+                        },
+                        {
+                          key: "over",
+                          value: b.f?.overflow_cost_eur ?? 0,
+                          tone: "accent",
+                          label: b.f ? `${fmtInt(b.f.overflow_cost_eur)} €` : undefined,
+                        },
+                      ]}
+                    />
+                  </div>
+                ))}
+              </div>
+              <DashLegend
+                items={[
+                  { tone: "ink", label: "Ruta: km y conductor" },
+                  { tone: "accent", label: "Desbordes" },
+                ]}
+              />
+            </DashCard>
+          </div>
         </div>
       </Dash>
     </section>

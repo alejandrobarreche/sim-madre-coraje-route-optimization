@@ -95,10 +95,10 @@ export function Petals() {
     };
     for (let i = 0; i < Math.round(max * 0.6); i++) petals.push(spawn(true));
 
-    // los pétalos cruzan el telón mientras sube y se apagan antes de que los datos queden arriba
+    // los pétalos se apagan al dejar la portada, antes de llegar al panel del diagnóstico
     const opacity = () => {
       const v = window.scrollY / height;
-      return Math.min(Math.max((1.05 - v) / 0.45, 0), 1);
+      return Math.min(Math.max((0.8 - v) / 0.4, 0), 1);
     };
 
     let raf = 0;
