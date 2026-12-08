@@ -9,12 +9,12 @@ export function Dash(props: {
   title: string;
   meta?: string;
   controls?: ReactNode;
-  /** oscuro: el panel toma el azul noche de la sección en vez de ser una hoja blanca */
+  /** oscuro: cristal sobre el azul noche de la sección; si no, cristal claro */
   dark?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className={props.dark ? "db db-dark" : "db"} data-reveal>
+    <div className={props.dark ? "db db-dark" : "db db-glass"} data-reveal>
       <header className="db-bar">
         <div className="db-bar-text">
           <p className="db-title">{props.title}</p>
