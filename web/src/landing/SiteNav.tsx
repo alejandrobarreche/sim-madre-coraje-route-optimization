@@ -32,8 +32,12 @@ export function SiteNav() {
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
       setActive(current);
-      // oscura mientras la foto de la portada sigue detrás de la barra; clara en cuanto se ha apagado
-      setOnDark(window.scrollY < window.innerHeight * 0.4);
+      // oscura mientras haya azul noche detrás: la portada y el diagnóstico hasta que empieza a aclararse
+      const diag = document.getElementById("problema");
+      if (diag) {
+        const fade = Number.parseFloat(getComputedStyle(diag).paddingBottom) || 0;
+        setOnDark(diag.getBoundingClientRect().bottom - fade * 0.6 > 40);
+      } else setOnDark(window.scrollY < window.innerHeight * 0.8);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);

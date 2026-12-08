@@ -18,6 +18,8 @@
   --paper-ink: #f2f2f0;
   --paper-muted: #a9a398;
   --table-line: #cdccc6;
+  /* el azul noche de la portada, que también lleva el diagnóstico antes de pasar al fondo claro */
+  --night: #16131e;
 
   /* una sola tipografía para títulos, texto y cifras */
   --font: "Jost Variable", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
@@ -287,7 +289,7 @@ main > section.hero {
   column-gap: var(--col-gap);
   align-items: center;
   overflow: hidden;
-  background: var(--ground);
+  background: var(--night);
   color: #fff;
 }
 .hero-media {
@@ -296,21 +298,20 @@ main > section.hero {
   z-index: 0;
   transform-origin: 72% 40%;
 }
-/* la foto se disuelve en el fondo de la página por abajo: no hay borde entre la portada y lo siguiente.
-   Va en su propia capa, fija a la portada, para que la foto pueda moverse por detrás al bajar */
+/* el suelo mojado de la plaza se oscurece hacia el azul noche con el que empieza el diagnóstico: no hay
+   borde entre las dos. Va en su propia capa, fija a la portada, para que la foto se mueva por detrás */
 .hero-fade {
   position: absolute;
   left: 0;
   right: 0;
   bottom: -1px;
   z-index: 1;
-  height: 46%;
+  height: 24%;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--ground) 0%, transparent) 0%,
-    color-mix(in srgb, var(--ground) 35%, transparent) 30%,
-    color-mix(in srgb, var(--ground) 80%, transparent) 62%,
-    var(--ground) 92%
+    color-mix(in srgb, var(--night) 0%, transparent) 0%,
+    color-mix(in srgb, var(--night) 55%, transparent) 50%,
+    var(--night) 100%
   );
   pointer-events: none;
 }
@@ -547,12 +548,31 @@ main > section.hero {
 }
 
 /* ---------- diagnóstico: una barra por residuo y las cifras debajo ---------- */
-.diagnosis {
+/* el diagnóstico sigue en el azul noche de la portada y se aclara al final, sin cortes, hacia el fondo */
+main > section.diagnosis {
+  --fade: clamp(220px, 26vw, 360px);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  padding-block: clamp(16px, 3vw, 48px) 0;
+  padding-block: clamp(24px, 3vw, 48px) var(--fade);
+  /* paradas en curva suave (no lineal) para que el paso del oscuro al claro no deje una franja gris */
+  background: linear-gradient(
+    to bottom in oklab,
+    var(--night) 0%,
+    var(--night) calc(100% - var(--fade)),
+    color-mix(in oklab, var(--night) 88%, var(--ground)) calc(100% - var(--fade) * 0.78),
+    color-mix(in oklab, var(--night) 60%, var(--ground)) calc(100% - var(--fade) * 0.55),
+    color-mix(in oklab, var(--night) 28%, var(--ground)) calc(100% - var(--fade) * 0.32),
+    color-mix(in oklab, var(--night) 8%, var(--ground)) calc(100% - var(--fade) * 0.12),
+    var(--ground) 100%
+  );
+  /* sobre el azul noche, la tinta pasa a blanco: las reglas de siempre se pintan en claro */
+  --ink: #fff;
+  --muted: rgb(255 255 255 / 0.62);
+  --surface-2: rgb(255 255 255 / 0.16);
+  --table-line: rgb(255 255 255 / 0.12);
+  color: var(--ink);
 }
 .diagnosis .section-head {
   grid-column: 1 / span 5;
@@ -678,6 +698,9 @@ main > section.hero {
   column-gap: var(--col-gap);
   align-items: center;
   padding-block: var(--gap) 0;
+}
+.diagnosis + .why {
+  padding-top: clamp(40px, 5vw, 96px);
 }
 .why-text {
   grid-column: 1 / span 4;
