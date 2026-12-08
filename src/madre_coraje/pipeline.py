@@ -22,6 +22,7 @@ from madre_coraje.economics.backtest import (
 )
 from madre_coraje.economics.comparison import annual_comparison, seasonal_factor, window_totals
 from madre_coraje.economics.fixed_routes import fixed_route_days, fixed_route_summary
+from madre_coraje.economics.partial_sensors import coverage_curve, partial_summary, sensor_values
 from madre_coraje.economics.risk_threshold import (
     break_even_risk,
     choose_threshold,
@@ -65,11 +66,14 @@ STAGE_RESULTS = {
     "evaluation_s2": RESULTS / "evaluation_s2.json",
     "risk_threshold": RESULTS / "risk_threshold.json",
     "economics": RESULTS / "economics.json",
+    "partial_sensors": RESULTS / "partial_sensors.json",
     # fuera de dvc.yaml: los tiempos dependen de la máquina; se regenera a mano con `mc benchmark` (S-14)
     "solver_benchmark": RESULTS / "solver_benchmark.json",
 }
 # curvas fuera de metrics.json para no inflar el diff de métricas del PR
 RISK_CURVES_PATH = RESULTS / "risk_threshold" / "curves.json"
+PARTIAL_RANKING_PATH = RESULTS / "partial_sensors" / "ranking.json"
+PARTIAL_TOP = 10
 DIAGNOSIS_LABELS = {
     "tipo": "Residuo",
     "id": "Contenedor",
@@ -686,6 +690,36 @@ def stage_economics() -> Path:
         "same_day": _same_day(params),
     }
     return write_json(STAGE_RESULTS["economics"], payload)
+
+
+def stage_partial_sensors() -> Path:
+    """Ranking de contenedores por ahorro anual de un sensor y número óptimo de sensores (#19, S-26)."""
+    params = load_params()
+    containers = load_containers()
+    validation = json.loads(STAGE_RESULTS["validation_s2"].read_text(encoding="utf-8"))["by_waste"]
+    coverage = {w: float(validation[w]["coverage"]) for w in WASTES}
+    at = planning_moment()
+    values = sensor_values(fill_model(at), containers, load_distances(), params, at=at, coverage=coverage)
+    summary = partial_summary(values, params, coverage, PARTIAL_TOP)
+    # contraste con la simulación de #18: mismas visitas anuales y mismo ahorro total, por otro camino
+    economics = json.loads(STAGE_RESULTS["economics"].read_text(encoding="utf-8"))
+    annual, window = economics["annual"], economics["window"]
+    summary["backtest_check"] = {
+        "sensor_saving_eur": annual["sensor_saving_eur"],
+        "visits_per_year": {
+            p: {
+                w: round(window[p][w]["visits"] * annual["scale_to_year"] * annual["seasonal_factor"][w], 1)
+                for w in WASTES
+            }
+            for p in ("S1", "S2")
+        },
+    }
+    curve = coverage_curve(values, summary["sensor_annual_cost_eur"])
+    write_json(
+        PARTIAL_RANKING_PATH,
+        {"ranking": _curve_records(values.round(4)), "curve": _curve_records(curve.round(2))},
+    )
+    return write_json(STAGE_RESULTS["partial_sensors"], summary)
 
 
 def stage_results() -> dict[str, Any]:

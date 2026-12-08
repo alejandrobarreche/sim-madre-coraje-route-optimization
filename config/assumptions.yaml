@@ -230,3 +230,12 @@
   fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (4)"
   estado: propuesto
   responsable: ""
+
+- id: S-26
+  titulo: Valor de un sensor por las visitas que evita
+  supuesto: "El ahorro anual de sensorizar el contenedor i es el coste marginal de una visita (S-22) por las visitas que se evitan al año: V = kg al año / kg medios al vaciar. Sin sensor, la regla del escenario 2 (τ₂ de params.yaml → policy.max_overflow_risk_s2) vacía cuando la mediana prevista para la siguiente ruta llega a capacidad · exp(−z₂ · s_i), con s_i la desviación log predictiva del modelo de llenado (S-16, S-18) corregida con la cobertura del intervalo en la validación temporal (S-19); con sensor, cuando llega a capacidad · (1 − z₁ · 2 %), con el error de la lectura (σ = 2 puntos, S-10) y τ₁ = policy.max_overflow_risk_s1. Como el nivel avanza a saltos de un periodo entre rutas (7/3 días en textil, 7 en aceite), al vaciar está de media medio periodo por debajo de ese umbral, y nunca recoge menos de lo que entra en un periodo. Los kg al año son el ritmo del modelo desde el 23-nov-2026 durante 52 semanas, con su estacionalidad y tendencia. Los desbordes se suponen iguales con y sin sensor. Un sensor compensa si su ahorro supera su coste anual (S-24) y el número óptimo es el que maximiza el saldo acumulado del ranking."
+  justificacion: "En la simulación de #18 casi todo lo que ahorran los sensores son visitas: sin ver el nivel, el escenario 2 vacía antes para cubrir su incertidumbre, mientras que los desbordes de los dos escenarios son parecidos (en textil incluso menos sin sensores). El criterio junta en una sola cifra en euros lo que el enunciado sugiere mirar: el volumen y la volatilidad del contenedor (kg al año y s_i), el error del modelo (s_i calibrada con la validación) y lo caro que es ir hasta él (coste marginal de la visita). Solo usa el histórico, así que se puede decidir antes de instalar. Ignorar la variabilidad diaria en el lado del sensor le da algo más de valor del que tiene, de modo que si un sensor no compensa con esta cuenta, tampoco con la real."
+  impacto: "Ranking de contenedores, número óptimo de sensores y precio de instalación con el que cada uno se pagaría (#19, ADR-0005)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (4)"
+  estado: propuesto
+  responsable: ""

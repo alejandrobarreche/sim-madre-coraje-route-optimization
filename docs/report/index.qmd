@@ -399,7 +399,41 @@ Markdown("\n".join(rows))
 
 **No compensa sensorizar los 90 contenedores.** Pasar de las rutas fijas al calendario dinámico sin sensores (escenario 2) ahorra `{python} an("dynamic_saving_vs_fixed_eur")` € al año sin invertir nada. Los sensores solo añaden la diferencia entre los dos escenarios, `{python} an("sensor_saving_eur")` € al año, y cuestan `{python} an("sensor_annual_cost_eur")` €: el saldo es de `{python} an("sensor_balance_eur")` € al año. Ni regalando la instalación saldría a cuenta, porque solo las cuotas ya suman `{python} an("sensor_fees_annual_eur")` € al año, más que todo el ahorro (`{python} an("sensor_saving_per_sensor_eur", digits=2)` € por sensor y año frente a `{python} an("sensor_fee_per_sensor_eur", digits=2)` € de cuota). El precio de equilibrio de la instalación sale negativo (`{python} an("break_even_install_cost_eur")` €).
 
-La decisión tiene margen: el ahorro tendría que multiplicarse por `{python} an("sensor_cost_to_saving", digits=1)` para cubrir los sensores. Queda por ver si compensa sensorizar solo los contenedores donde el modelo falla más, como los nuevos o los de llenado irregular (#19). `results/exports/comparativa_sensores.xlsx` permite cambiar el precio del sensor, la cuota, la vida útil o los costes de desborde y ver el saldo recalculado.
+La decisión tiene margen: el ahorro tendría que multiplicarse por `{python} an("sensor_cost_to_saving", digits=1)` para cubrir los sensores. `results/exports/comparativa_sensores.xlsx` permite cambiar el precio del sensor, la cuota, la vida útil o los costes de desborde y ver el saldo recalculado.
+
+## Sensorización parcial {#sec-parcial}
+
+```{python}
+#| echo: false
+ps = lambda *k, **kw: m("partial_sensors", *k, **kw)
+```
+
+Que no compensen los 90 no quiere decir que no compense ninguno: el ahorro no se reparte por igual. Sin ver el nivel, el escenario 2 vacía cada contenedor antes de tiempo para cubrir su incertidumbre, y eso cuesta visitas. Un sensor ahorra justo esas visitas, así que vale más donde el contenedor llena mucho, el modelo duda más y la visita es cara (S-26):
+
+$$
+\text{ahorro}_i = c_i \left( \frac{K_i}{f_i^{\text{sin}}} - \frac{K_i}{f_i^{\text{con}}} \right), \qquad
+f_i^{\text{sin}} = \max\!\left( Q_i\, e^{-z_2 s_i} - \tfrac{1}{2} r_i T,\; r_i T \right), \qquad
+f_i^{\text{con}} = \max\!\left( Q_i (1 - z_1 \sigma_{\text{sensor}}) - \tfrac{1}{2} r_i T,\; r_i T \right)
+$$ {#eq-sensor-value}
+
+donde $K_i$ son los kg que entran al año según el modelo de llenado, $r_i = K_i / 364$ su ritmo diario, $Q_i$ la capacidad, $T$ los días entre rutas (7/3 en textil y 7 en aceite), $s_i$ la desviación log de la predicción calibrada con la validación, $\sigma_{\text{sensor}}$ = 2 % el error de la lectura, $z_k = \Phi^{-1}(1 - \tau_k)$ con los riesgos de cada escenario, y $c_i$ el coste marginal de la visita (S-22). $f$ son los kg medios al vaciar, así que $K_i / f$ son las visitas al año.
+
+La fórmula se contrasta con la simulación: aplicada a los 90 contenedores da un ahorro de `{python} ps("all_sensors", "value_eur")` € al año, frente a los `{python} ps("backtest_check", "sensor_saving_eur")` € simulados, y `{python} ps("by_waste", "TEX", "visits_without")` visitas de textil al año sin sensores frente a las `{python} ps("backtest_check", "visits_per_year", "S2", "TEX")` de la simulación (`{python} ps("by_waste", "TEX", "visits_with")` y `{python} ps("backtest_check", "visits_per_year", "S1", "TEX")` con sensores).
+
+```{python}
+#| label: tbl-parcial
+#| tbl-cap: "Los 10 contenedores donde un sensor ahorra más (S-26). Instalación de equilibrio = precio instalado con el que ese sensor se pagaría solo en 5 años (S-24)."
+rows = ["| # | Contenedor | Ubicación | Barrio | kg al año | Visitas sin / con sensor | Ahorro (€/año) | Instalación de equilibrio (€) |", "|---:|---|---|---|---:|---:|---:|---:|"]
+for i in range(10):
+    r = metrics()["partial_sensors"]["top"][i]
+    f = lambda v, d=0: f"{v:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    rows.append(f"| {r['rank']} | {r['id']} | {r['ubicacion']} | {r['barrio']} | {f(r['kg_year'])} | {f(r['visits_without'])} / {f(r['visits_with'])} | {f(r['value_eur'], 1)} | {f(r['break_even_install_eur'])} |")
+Markdown("\n".join(rows))
+```
+
+Un sensor cuesta `{python} ps("sensor_annual_cost_eur", digits=1)` € al año. **Solo `{python} ps("optimal", "n_sensors")` contenedores lo superan, `{python} ", ".join(metrics()["partial_sensors"]["optimal"]["ids"])`, y juntos dejan `{python} ps("optimal", "net_saving_eur", digits=0)` € al año.** Son contenedores de textil de mucho volumen: el criterio premia sobre todo los kg, porque cada punto de incertidumbre se traduce en más visitas cuanto más llena el contenedor. En aceite no compensa ninguno: llenan poco y el modelo los predice mejor. Si la instalación fuera gratis, con solo la cuota de `{python} ps("sensor_fee_annual_eur", digits=1)` € compensarían `{python} ps("worth_if_install_free")`.
+
+La recomendación es no sensorizar: el saldo de los dos primeros es del orden del error de la propia cuenta. Si el patronato quiere probar los sensores, el piloto debería empezar por los primeros de @tbl-parcial, donde la medida tiene más valor, y no por los de aceite ni por los contenedores nuevos. El ranking completo está en `results/partial_sensors/ranking.json` y la decisión en ADR-0005.
 
 # Producto {#sec-producto}
 
