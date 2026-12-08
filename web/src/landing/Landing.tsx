@@ -131,23 +131,17 @@ export function Landing() {
           delay: 0.15,
         });
         gsap.from(".hero-photo", { scale: 1.06, duration: 2.4, ease: "power2.out" });
-        // la portada se queda quieta (sticky) y el diagnóstico pasa por encima como un telón; mientras
-        // tanto la foto se acerca y se oscurece y el texto sube un poco
-        gsap
-          .timeline({
-            scrollTrigger: { trigger: "#problema", start: "top bottom", end: "top top", scrub: 0.4 },
-          })
-          .to(".hero-media", { scale: 1.08, filter: "brightness(0.45)", ease: "none" }, 0)
-          .to(".hero-copy", { yPercent: -18, autoAlpha: 0.2, ease: "none" }, 0)
-          .to(".hero-foot", { autoAlpha: 0, ease: "none", duration: 0.3 }, 0);
+        // al bajar la portada se desvanece en el sitio: la foto baja más despacio que la página y se
+        // apaga, y el texto sube y se va; el diagnóstico aparece debajo sin taparla
+        const leave = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.4 };
+        gsap.to(".hero-media", { yPercent: 22, autoAlpha: 0, ease: "none", scrollTrigger: leave });
+        gsap.to(".hero-copy", {
+          yPercent: -14,
+          autoAlpha: 0,
+          ease: "none",
+          scrollTrigger: { ...leave, end: "75% top" },
+        });
       }
-      // ya tapada, la portada deja de pintarse: así no asoma por los huecos entre secciones
-      ScrollTrigger.create({
-        trigger: "#problema",
-        start: "top top-=40",
-        onEnter: () => gsap.set(".hero", { visibility: "hidden" }),
-        onLeaveBack: () => gsap.set(".hero", { visibility: "visible" }),
-      });
       ScrollTrigger.create({
         trigger: "[data-route-scene]",
         start: "top bottom",

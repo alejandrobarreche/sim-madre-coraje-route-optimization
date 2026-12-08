@@ -16,6 +16,7 @@ export function Hero() {
         />
         <span className="hero-shade" aria-hidden="true" />
       </div>
+      <span className="hero-fade" aria-hidden="true" />
 
       <div className="hero-copy">
         <h1 id="hero-title" className="display" data-hero-line>
@@ -33,15 +34,6 @@ export function Hero() {
             Abrir la app
           </a>
         </div>
-      </div>
-
-      <div className="hero-foot">
-        <a className="scroll-cue" href="#problema">
-          <span className="scroll-pill" aria-hidden="true">
-            <span className="scroll-arrow">↓</span>
-          </span>
-          Descubre más
-        </a>
       </div>
     </section>
   );

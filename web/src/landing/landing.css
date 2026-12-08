@@ -281,31 +281,38 @@ figcaption {
 
 /* ---------- portada: plaza al atardecer a sangre, texto en blanco ---------- */
 main > section.hero {
-  position: sticky;
-  top: 0;
-  z-index: 0;
   min-height: 100svh;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: center;
   overflow: hidden;
-  background: #14121c;
+  background: var(--ground);
   color: #fff;
-}
-/* lo que viene después pasa por encima de la portada como un telón */
-main > section:not(.hero) {
-  z-index: 1;
-}
-main > section.hero + section {
-  box-shadow: 0 -28px 60px -10px rgb(14 13 28 / 0.35);
 }
 .hero-media {
   position: absolute;
   inset: 0;
   z-index: 0;
-  transform-origin: 72% 60%;
-  filter: brightness(1);
+  transform-origin: 72% 40%;
+}
+/* la foto se disuelve en el fondo de la página por abajo: no hay borde entre la portada y lo siguiente.
+   Va en su propia capa, fija a la portada, para que la foto pueda moverse por detrás al bajar */
+.hero-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 1;
+  height: 46%;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--ground) 0%, transparent) 0%,
+    color-mix(in srgb, var(--ground) 35%, transparent) 30%,
+    color-mix(in srgb, var(--ground) 80%, transparent) 62%,
+    var(--ground) 92%
+  );
+  pointer-events: none;
 }
 .hero-photo {
   width: 100%;
@@ -325,14 +332,14 @@ main > section.hero + section {
       rgb(14 13 28 / 0) 100%
     ),
     linear-gradient(90deg, rgb(14 13 28 / 0.38) 0%, rgb(14 13 28 / 0) 58%),
-    linear-gradient(to bottom, rgb(14 13 28 / 0.42) 0%, rgb(14 13 28 / 0) 14%),
-    linear-gradient(to top, rgb(14 13 28 / 0.55) 0%, rgb(14 13 28 / 0) 22%);
+    linear-gradient(to bottom, rgb(14 13 28 / 0.42) 0%, rgb(14 13 28 / 0) 14%);
 }
 .hero-copy {
   position: relative;
   z-index: 2;
   grid-column: 1 / span 7;
-  padding-block: 120px 96px;
+  /* el texto queda en la parte oscura de la foto, por encima del fundido */
+  padding-block: 120px 20svh;
 }
 .hero .display {
   max-width: 10.5ch;
@@ -361,48 +368,12 @@ main > section.hero + section {
 .hero .text-link:hover {
   color: var(--accent-hover);
 }
-.hero > .hero-foot {
-  position: absolute;
-  z-index: 2;
-  left: var(--margin);
-  bottom: 30px;
-}
-.scroll-cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  color: rgb(255 255 255 / 0.9);
-  font-size: var(--step-small);
-  font-weight: 500;
-  text-decoration: none;
-}
-.scroll-pill {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 52px;
-  border: 1.5px solid rgb(255 255 255 / 0.7);
-  border-radius: var(--round);
-}
-.scroll-arrow {
-  animation: cue 1.8s ease-in-out infinite;
-}
-@keyframes cue {
-  50% {
-    transform: translateY(5px);
-  }
-}
 @keyframes vine-sway {
   from {
     transform: rotate(0deg);
   }
   to {
     transform: rotate(1.2deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scroll-arrow {
-    animation: none;
   }
 }
 
@@ -581,7 +552,7 @@ main > section.hero + section {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  padding-block: clamp(80px, 9vw, 140px) 0;
+  padding-block: clamp(16px, 3vw, 48px) 0;
 }
 .diagnosis .section-head {
   grid-column: 1 / span 5;
@@ -1926,18 +1897,18 @@ main > section.route-scene {
     object-position: 74% 50%;
   }
   .hero-shade {
-    background:
-      linear-gradient(to bottom, rgb(14 13 28 / 0.82) 0%, rgb(14 13 28 / 0.6) 45%, rgb(14 13 28 / 0) 70%),
-      linear-gradient(to top, rgb(14 13 28 / 0.5) 0%, rgb(14 13 28 / 0) 20%);
+    background: linear-gradient(
+      to bottom,
+      rgb(14 13 28 / 0.82) 0%,
+      rgb(14 13 28 / 0.6) 45%,
+      rgb(14 13 28 / 0) 70%
+    );
   }
   .hero .lead {
     margin-top: 22px;
   }
   .actions {
     margin-top: 30px;
-  }
-  .hero > .hero-foot {
-    bottom: 20px;
   }
   .compare-stats {
     grid-template-columns: 1fr;

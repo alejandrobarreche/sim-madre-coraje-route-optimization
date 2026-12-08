@@ -32,9 +32,8 @@ export function SiteNav() {
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
       setActive(current);
-      // oscura mientras la portada está detrás de la barra: hasta que el diagnóstico la tapa
-      const next = document.getElementById("problema");
-      setOnDark(next ? next.getBoundingClientRect().top > 48 : window.scrollY < window.innerHeight * 0.9);
+      // oscura mientras la foto de la portada sigue detrás de la barra; clara en cuanto se ha apagado
+      setOnDark(window.scrollY < window.innerHeight * 0.4);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
