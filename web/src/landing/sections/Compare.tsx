@@ -1,14 +1,29 @@
 import { useState } from "react";
-import type { ScenarioResult, Waste } from "../../contracts/types";
-import { fmtDay, fmtDec2, fmtEuro2, fmtKm, fmtNumber } from "../../lib/format";
+import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
+import { fmtDay, fmtDec2, fmtEuro2, fmtInt, fmtKm, fmtNumber } from "../../lib/format";
+import { Dash, DashCard, type DashKpi, DashKpis, DashLegend, StackBar } from "../Dash";
 import { type DayCost, fixedDayCost, type LandingMetrics, planDayCost } from "../data";
 import { WasteToggle } from "../ui";
 
-type Row = { key: string; label: string; when: string; cost: DayCost | null; ours?: boolean };
+type Column = {
+  key: string;
+  label: string;
+  when: string;
+  cost: DayCost | null;
+  containers: string;
+  km: string;
+  overflows: string;
+};
+
+const fromPlan = (plan: DailyPlan | null) => ({
+  containers: plan ? fmtInt(plan.kpis.n_containers) : "—",
+  km: plan ? fmtKm(plan.kpis.km) : "—",
+  overflows: plan ? fmtDec2(plan.kpis.expected_overflows) : "—",
+});
 
 /**
- * El coste de un día con las tres políticas, en barras con la misma escala: lo que cuesta la ruta (km y
- * conductor) y lo que cuestan los desbordes. Debajo, las dos cifras que explican la diferencia.
+ * El mismo día con las tres políticas como un panel de la app: indicadores, el coste del día en barras con
+ * la misma escala (ruta frente a desbordes) y la tabla con el detalle.
  */
 export function Compare(props: {
   metrics: LandingMetrics | null;
@@ -27,15 +42,64 @@ export function Compare(props: {
   const routes = metrics?.fixed_routes?.[waste];
   const days = routes?.route_days;
   const date = fmtDay(plan1?.date ?? "2026-11-23");
-  const saving = fixed && s1 ? fixed.total - s1.total : null;
+  const saving = (c: DayCost | null) => (fixed && c ? fixed.total - c.total : null);
 
-  const rows: Row[] = [
-    { key: "fixed", label: "Rutas fijas", when: `día medio de ${year}`, cost: fixed },
-    { key: "s2", label: "Sin sensores", when: date, cost: s2 },
-    { key: "s1", label: "Con sensores", when: date, cost: s1, ours: true },
+  const columns: Column[] = [
+    {
+      key: "fixed",
+      label: "Rutas fijas",
+      when: `día medio de ${year}`,
+      cost: fixed,
+      containers: diag && days ? fmtNumber(diag.visits / days) : "—",
+      km: routes ? fmtKm(routes.km_per_day) : "—",
+      overflows: diag && days ? fmtDec2(diag.overflow_visits / days) : "—",
+    },
+    { key: "s2", label: "Sin sensores", when: date, cost: s2, ...fromPlan(plan2) },
+    { key: "s1", label: "Con sensores", when: date, cost: s1, ...fromPlan(plan1) },
   ];
-  const max = Math.max(...rows.map((r) => r.cost?.total ?? 0), 1);
-  const pct = (v: number) => `${(v / max) * 100}%`;
+  const max = Math.max(...columns.map((c) => c.cost?.total ?? 0), 1);
+  const s1Saving = saving(s1);
+  const s2Saving = saving(s2);
+
+  const kpis: DashKpi[] = [
+    {
+      label: "Con sensores",
+      value: s1 ? fmtEuro2(s1.total) : "—",
+      sub: s1Saving !== null ? `${fmtEuro2(s1Saving)} menos que las rutas fijas` : undefined,
+      tone: "accent",
+    },
+    {
+      label: "Sin sensores",
+      value: s2 ? fmtEuro2(s2.total) : "—",
+      sub: s2Saving !== null ? `${fmtEuro2(s2Saving)} menos que las rutas fijas` : "en curso",
+    },
+    { label: "Rutas fijas", value: fixed ? fmtEuro2(fixed.total) : "—", sub: `día medio de ${year}` },
+    {
+      label: "Desbordes esperados",
+      value: plan1 ? fmtDec2(plan1.kpis.expected_overflows) : "—",
+      sub: diag && days ? `con sensores, frente a ${fmtDec2(diag.overflow_visits / days)} al día` : undefined,
+    },
+    {
+      label: "Contenedores visitados",
+      value: plan1 ? fmtInt(plan1.kpis.n_containers) : "—",
+      sub: diag && days ? `con sensores, frente a ${fmtNumber(diag.visits / days)} de media` : undefined,
+    },
+    {
+      label: "Recorrido",
+      value: plan1 ? fmtKm(plan1.kpis.km) : "—",
+      unit: "km",
+      sub: routes ? `con sensores, frente a ${fmtKm(routes.km_per_day)} de media` : undefined,
+    },
+  ];
+
+  const rows: { label: string; get: (c: Column) => string; strong?: boolean }[] = [
+    { label: "Contenedores visitados", get: (c) => c.containers },
+    { label: "Recorrido (km)", get: (c) => c.km },
+    { label: "Coste de ruta", get: (c) => (c.cost ? fmtEuro2(c.cost.route) : "—") },
+    { label: "Desbordes", get: (c) => c.overflows },
+    { label: "Coste de los desbordes", get: (c) => (c.cost ? fmtEuro2(c.cost.overflow) : "—") },
+    { label: "Coste del día", get: (c) => (c.cost ? fmtEuro2(c.cost.total) : "—"), strong: true },
+  ];
 
   return (
     <section
@@ -44,78 +108,99 @@ export function Compare(props: {
       aria-labelledby="compare-title"
       data-reveal-group
     >
-      <div className="section-head">
-        <p className="eyebrow" data-reveal>
-          Sensores sí o no
-        </p>
-        <h2 id="compare-title" className="heading" data-reveal>
-          ¿Compensa sensorizar?
-        </h2>
+      <div className="dash-head">
+        <div>
+          <p className="eyebrow" data-reveal>
+            Sensores sí o no
+          </p>
+          <h2 id="compare-title" className="heading" data-reveal>
+            ¿Compensa sensorizar?
+          </h2>
+        </div>
         <p className="lead" data-reveal>
-          {saving !== null && plan1 && routes
-            ? `Con sensores, el vehículo hace ${fmtKm(plan1.kpis.km)} km frente a ${fmtKm(routes.km_per_day)} de media${plan1.kpis.km > routes.km_per_day ? ", pero" : " y"} evita casi todos los desbordes: el día cuesta ${fmtEuro2(saving)} menos.`
+          {s1Saving !== null && plan1 && routes
+            ? `Con sensores, el vehículo hace ${fmtKm(plan1.kpis.km)} km frente a ${fmtKm(routes.km_per_day)} de media${plan1.kpis.km > routes.km_per_day ? ", pero" : " y"} evita casi todos los desbordes: el día cuesta ${fmtEuro2(s1Saving)} menos.`
             : "El mismo día con sensores, sin sensores y con las rutas fijas que se quieren sustituir."}
         </p>
-        <div className="compare-toggle" data-reveal>
-          <WasteToggle value={waste} onChange={setWaste} label="Residuo de la comparación" />
-        </div>
       </div>
 
-      <div className="compare-body">
-        <figure className="cost-chart" data-reveal>
-          <figcaption className="cost-legend">
-            <span>
-              <span className="swatch swatch-ink" /> Ruta: km y conductor
-            </span>
-            <span>
-              <span className="swatch swatch-accent" /> Desbordes
-            </span>
-          </figcaption>
-          <ul className="cost-rows">
-            {rows.map((r) => (
-              <li key={r.key} className={r.ours ? "cost-row is-ours" : "cost-row"}>
-                <p className="cost-name">
-                  <strong>{r.label}</strong> <span>{r.when}</span>
-                </p>
-                <div className="cost-bar">
-                  {r.cost ? (
-                    <>
-                      <span className="cost-route" style={{ width: pct(r.cost.route) }} />
-                      <span className="cost-over" style={{ width: pct(r.cost.overflow) }} />
-                      <span className="cost-total">{fmtEuro2(r.cost.total)}</span>
-                    </>
-                  ) : (
-                    <span className="cost-total is-pending">En curso</span>
-                  )}
+      <Dash
+        title={`Un día de recogida · ${date}`}
+        meta={`Frente al día medio de las rutas fijas de ${year}`}
+        controls={<WasteToggle value={waste} onChange={setWaste} label="Residuo de la comparación" />}
+      >
+        <DashKpis items={kpis} />
+        <div className="db-grid">
+          <DashCard title="Coste del día" meta="€, misma escala">
+            <div className="db-rows db-rows-wide">
+              {columns.map((c) => (
+                <div key={c.key} className="db-row">
+                  <p className="db-row-label">
+                    {c.label}
+                    <span>{c.when}</span>
+                  </p>
+                  <StackBar
+                    max={max}
+                    total={c.cost ? fmtEuro2(c.cost.total) : "En curso"}
+                    segments={
+                      c.cost
+                        ? [
+                            {
+                              key: "route",
+                              value: c.cost.route,
+                              tone: c.key === "s1" ? "ink" : "faint",
+                              label: fmtEuro2(c.cost.route),
+                            },
+                            {
+                              key: "over",
+                              value: c.cost.overflow,
+                              tone: "accent",
+                              label: fmtEuro2(c.cost.overflow),
+                            },
+                          ]
+                        : []
+                    }
+                  />
                 </div>
-                <p className="cost-split">
-                  {r.cost
-                    ? `${fmtEuro2(r.cost.route)} de ruta · ${fmtEuro2(r.cost.overflow)} de desbordes${r.key === "fixed" ? "" : " esperados"}`
-                    : "Cuando esté el modelo de estimación"}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </figure>
-
-        <dl className="compare-stats" data-reveal>
-          <div>
-            <dt>Desbordes esperados</dt>
-            <dd>
-              <b>{plan1 ? fmtDec2(plan1.kpis.expected_overflows) : "—"}</b> frente a{" "}
-              {diag && days ? fmtDec2(diag.overflow_visits / days) : "—"} al día con las rutas fijas de {year}
-            </dd>
-          </div>
-          <div>
-            <dt>Contenedores visitados</dt>
-            <dd>
-              <b>{plan1 ? plan1.kpis.n_containers : "—"}</b> frente a{" "}
-              {diag && days ? fmtNumber(diag.visits / days) : "—"} de media: los que lo necesitan, no los que
-              tocan
-            </dd>
-          </div>
-        </dl>
-      </div>
+              ))}
+            </div>
+            <DashLegend
+              items={[
+                { tone: "faint", label: "Ruta: km y conductor" },
+                { tone: "accent", label: "Desbordes" },
+              ]}
+            />
+          </DashCard>
+          <DashCard title="Detalle del día">
+            <table className="db-table">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="visually-hidden">Indicador</span>
+                  </th>
+                  {columns.map((c) => (
+                    <th key={c.key} scope="col" className={c.key === "s1" ? "num is-ours" : "num"}>
+                      {c.label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.label} className={r.strong ? "is-strong" : undefined}>
+                    <th scope="row">{r.label}</th>
+                    {columns.map((c) => (
+                      <td key={c.key} className={c.key === "s1" ? "num is-ours" : "num"}>
+                        {r.get(c)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </DashCard>
+        </div>
+      </Dash>
     </section>
   );
 }

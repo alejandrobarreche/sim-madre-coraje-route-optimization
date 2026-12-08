@@ -1,32 +1,61 @@
+import { useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro2, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
+import { Dash, DashCard, type DashKpi, DashKpis, DashLegend, StackBar } from "../Dash";
 import type { LandingMetrics } from "../data";
+import { WasteToggle } from "../ui";
 
 const ONE_IN: Record<number, string> = { 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis" };
 
 /**
- * El diagnóstico de las rutas fijas en una sola pieza: cómo se encontró el contenedor en cada visita
- * (desbordado, medio o lleno, casi vacío) como una barra por residuo, y las cifras de coste debajo.
+ * El diagnóstico de las rutas fijas como un panel de la app: indicadores del residuo elegido, cómo se
+ * encontró el contenedor al llegar y cuánto costó el año, ruta frente a desbordes.
  */
 export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
+  const [waste, setWaste] = useState<Waste>("TEX");
   const year = metrics?.diagnosis?.year ?? 2025;
+  const d = metrics?.diagnosis?.by_waste[waste];
+  const f = metrics?.fixed_routes?.[waste];
   const both = (["TEX", "ACE"] as const).map((w) => ({
     w,
+    name: w === "TEX" ? "Ropa" : "Aceite",
     d: metrics?.diagnosis?.by_waste[w],
     f: metrics?.fixed_routes?.[w],
   }));
   const tex = metrics?.diagnosis?.by_waste.TEX;
   const oneIn = tex ? Math.round(1 / tex.overflow_rate) : null;
-  const rows: { label: string; get: (d: (typeof both)[number]) => string; strong?: boolean }[] = [
-    { label: "kg recogidos (S-08)", get: ({ d }) => (d ? fmtInt(d.kg_estimated) : "—") },
-    { label: "km de las rutas fijas (S-13)", get: ({ f }) => (f ? fmtKm(f.km) : "—") },
-    { label: "Coste de rutas: km y conductor", get: ({ f }) => (f ? fmtEuro2(f.cost_eur) : "—") },
-    { label: "Coste de los desbordes", get: ({ f }) => (f ? fmtEuro2(f.overflow_cost_eur) : "—") },
-    { label: "Coste por kg, solo la ruta", get: ({ f }) => (f ? fmtEuroPerKg(f.cost_per_kg_eur) : "—") },
+  const visits = both.reduce((n, b) => n + (b.d?.visits ?? 0), 0);
+  const costMax = Math.max(...both.map((b) => (b.f ? b.f.cost_eur + b.f.overflow_cost_eur : 0)), 1);
+
+  const kpis: DashKpi[] = [
     {
-      label: "Coste por kg con los desbordes",
-      get: ({ f }) => (f ? fmtEuroPerKg(f.cost_per_kg_with_overflows_eur) : "—"),
-      strong: true,
+      label: "Visitas",
+      value: d ? fmtInt(d.visits) : "—",
+      sub: d ? `en ${fmtInt(d.route_days)} días de ruta` : undefined,
+    },
+    {
+      label: "Contenedor desbordado",
+      value: d ? fmtPct(d.overflow_rate, 1) : "—",
+      sub: d ? `${fmtInt(d.overflow_visits)} visitas` : undefined,
+      tone: "accent",
+    },
+    {
+      label: "Contenedor casi vacío",
+      value: d ? fmtPct(d.near_empty_rate, 1) : "—",
+      sub: d ? `${fmtInt(d.near_empty_visits)} visitas que no hacían falta` : undefined,
+      tone: "ice",
+    },
+    {
+      label: "Recogido",
+      value: d ? fmtInt(d.kg_estimated) : "—",
+      unit: "kg",
+      sub: "con los pesos que faltan imputados (S-08)",
+    },
+    { label: "Recorrido", value: f ? fmtKm(f.km) : "—", unit: "km", sub: "rutas fijas reconstruidas (S-13)" },
+    {
+      label: "Coste por kg",
+      value: f ? fmtEuroPerKg(f.cost_per_kg_with_overflows_eur) : "—",
+      sub: f ? `${fmtEuroPerKg(f.cost_per_kg_eur)} solo la ruta` : undefined,
     },
   ];
 
@@ -37,90 +66,101 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
       aria-labelledby="diagnosis-title"
       data-reveal-group
     >
-      <div className="section-head">
-        <p className="eyebrow" data-reveal>
-          El problema
-        </p>
-        <h2 id="diagnosis-title" className="heading" data-reveal>
-          El diagnóstico de {year}
-        </h2>
+      <div className="dash-head">
+        <div>
+          <p className="eyebrow" data-reveal>
+            El problema
+          </p>
+          <h2 id="diagnosis-title" className="heading" data-reveal>
+            El diagnóstico de {year}
+          </h2>
+        </div>
         <p className="lead" data-reveal>
           Con las rutas fijas, {oneIn ? `una de cada ${ONE_IN[oneIn] ?? oneIn}` : "muchas"} visitas de ropa
           encontró el contenedor ya desbordado, mientras el camión paraba en otros casi vacíos.
         </p>
       </div>
 
-      <div className="diag-body">
-        {both.map(({ w, d }) => {
-          const over = d?.overflow_rate ?? 0;
-          const empty = d?.near_empty_rate ?? 0;
-          return (
-            <figure key={w} className="split" data-reveal>
-              <figcaption className="split-head">
-                <strong>{w === "TEX" ? "Ropa" : "Aceite"}</strong>
-                <span>{d ? `${fmtInt(d.visits)} visitas en ${fmtInt(d.route_days)} días de ruta` : "—"}</span>
-              </figcaption>
-              <p className="split-figures" aria-hidden="true">
-                <span>
-                  <b>{fmtPct(over, 1)}</b> desbordado
-                </span>
-                <span>
-                  <b>{fmtPct(empty, 1)}</b> casi vacío
-                </span>
-              </p>
-              <div
-                className="split-bar"
-                role="img"
-                aria-label={`${fmtPct(over, 1)} de las visitas con el contenedor desbordado (${d ? fmtInt(d.overflow_visits) : "—"}) y ${fmtPct(empty, 1)} casi vacío (${d ? fmtInt(d.near_empty_visits) : "—"})`}
-              >
-                <span className="seg seg-over" style={{ width: `${over * 100}%` }} />
-                <span className="seg seg-mid" />
-                <span className="seg seg-empty" style={{ width: `${empty * 100}%` }} />
-              </div>
-            </figure>
-          );
-        })}
-        <ul className="split-legend" data-reveal>
-          <li>
-            <span className="swatch swatch-accent" /> Desbordado
-          </li>
-          <li>
-            <span className="swatch swatch-mid" /> Medio o lleno
-          </li>
-          <li>
-            <span className="swatch swatch-ice" /> Casi vacío
-          </li>
-        </ul>
-
-        <table className="facts" data-reveal>
-          <caption className="visually-hidden">Las rutas fijas en {year}, por residuo</caption>
-          <thead>
-            <tr>
-              <th scope="col">
-                <span className="visually-hidden">Concepto</span>
-              </th>
-              <th scope="col" className="num">
-                Ropa
-              </th>
-              <th scope="col" className="num">
-                Aceite
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.label} className={row.strong ? "is-strong" : undefined}>
-                <th scope="row">{row.label}</th>
-                {both.map((b) => (
-                  <td key={b.w} className="num">
-                    {row.get(b)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Dash
+        title={`Rutas fijas · ${year}`}
+        meta={`Histórico de recogidas · ${fmtInt(visits)} visitas`}
+        controls={<WasteToggle value={waste} onChange={setWaste} label="Residuo del diagnóstico" />}
+      >
+        <DashKpis items={kpis} />
+        <div className="db-grid">
+          <DashCard title="Cómo estaba el contenedor al llegar" meta="% de las visitas">
+            <div className="db-rows">
+              {both.map((b) => (
+                <div key={b.w} className="db-row">
+                  <p className="db-row-label">{b.name}</p>
+                  <StackBar
+                    max={1}
+                    segments={[
+                      {
+                        key: "over",
+                        value: b.d?.overflow_rate ?? 0,
+                        tone: "accent",
+                        label: b.d ? fmtPct(b.d.overflow_rate, 1) : undefined,
+                      },
+                      {
+                        key: "mid",
+                        value: b.d ? 1 - b.d.overflow_rate - b.d.near_empty_rate : 0,
+                        tone: "mid",
+                      },
+                      {
+                        key: "empty",
+                        value: b.d?.near_empty_rate ?? 0,
+                        tone: "ice",
+                        label: b.d ? fmtPct(b.d.near_empty_rate, 1) : undefined,
+                      },
+                    ]}
+                  />
+                </div>
+              ))}
+            </div>
+            <DashLegend
+              items={[
+                { tone: "accent", label: "Desbordado" },
+                { tone: "mid", label: "Medio o lleno" },
+                { tone: "ice", label: "Casi vacío" },
+              ]}
+            />
+          </DashCard>
+          <DashCard title="Lo que costó el año" meta="€ en 2025">
+            <div className="db-rows">
+              {both.map((b) => (
+                <div key={b.w} className="db-row">
+                  <p className="db-row-label">{b.name}</p>
+                  <StackBar
+                    max={costMax}
+                    total={b.f ? fmtEuro2(b.f.cost_eur + b.f.overflow_cost_eur) : "—"}
+                    segments={[
+                      {
+                        key: "route",
+                        value: b.f?.cost_eur ?? 0,
+                        tone: "ink",
+                        label: b.f ? `${fmtInt(b.f.cost_eur)} €` : undefined,
+                      },
+                      {
+                        key: "over",
+                        value: b.f?.overflow_cost_eur ?? 0,
+                        tone: "accent",
+                        label: b.f ? `${fmtInt(b.f.overflow_cost_eur)} €` : undefined,
+                      },
+                    ]}
+                  />
+                </div>
+              ))}
+            </div>
+            <DashLegend
+              items={[
+                { tone: "ink", label: "Ruta: km y conductor" },
+                { tone: "accent", label: "Desbordes" },
+              ]}
+            />
+          </DashCard>
+        </div>
+      </Dash>
     </section>
   );
 }
