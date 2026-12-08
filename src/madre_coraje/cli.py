@@ -109,6 +109,12 @@ def route_sheets() -> None:
     typer.echo(pipeline.stage_route_sheets())
 
 
+@app.command("partial-sensors")
+def partial_sensors() -> None:
+    """Qué contenedores sensorizar si solo se hace una parte y cuántos compensan (#19)."""
+    typer.echo(pipeline.stage_partial_sensors())
+
+
 @app.command("metrics")
 def metrics() -> None:
     """Escribe results/metrics.json (fuente de todas las cifras de docs y slides)."""

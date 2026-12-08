@@ -1,0 +1,1720 @@
+{
+  "ranking": [
+    {
+      "id": "TEX-001",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "calle",
+      "kg_year": 11353.471,
+      "sd_log": 0.2384,
+      "visits_without": 87.4258,
+      "visits_with": 63.7936,
+      "visit_cost_eur": 3.2668,
+      "value_eur": 77.2006,
+      "net_eur": 22.6006,
+      "break_even_install_eur": 278.0032,
+      "rank": 1
+    },
+    {
+      "id": "TEX-028",
+      "tipo": "TEX",
+      "barrio": "Picadueñas",
+      "ubicacion": "supermercado",
+      "kg_year": 12309.0389,
+      "sd_log": 0.2578,
+      "visits_without": 100.0232,
+      "visits_with": 70.3739,
+      "visit_cost_eur": 2.3218,
+      "value_eur": 68.8386,
+      "net_eur": 14.2386,
+      "break_even_install_eur": 236.1931,
+      "rank": 2
+    },
+    {
+      "id": "TEX-042",
+      "tipo": "TEX",
+      "barrio": "La Granja",
+      "ubicacion": "punto limpio",
+      "kg_year": 10404.9235,
+      "sd_log": 0.2248,
+      "visits_without": 76.7479,
+      "visits_with": 57.4819,
+      "visit_cost_eur": 2.3054,
+      "value_eur": 44.4154,
+      "net_eur": -10.1846,
+      "break_even_install_eur": 114.0771,
+      "rank": 3
+    },
+    {
+      "id": "TEX-005",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "punto limpio",
+      "kg_year": 8837.0355,
+      "sd_log": 0.2173,
+      "visits_without": 62.1847,
+      "visits_with": 47.5014,
+      "visit_cost_eur": 2.8232,
+      "value_eur": 41.4546,
+      "net_eur": -13.1454,
+      "break_even_install_eur": 99.2729,
+      "rank": 4
+    },
+    {
+      "id": "TEX-046",
+      "tipo": "TEX",
+      "barrio": "Zona Norte",
+      "ubicacion": "parroquia",
+      "kg_year": 7835.1379,
+      "sd_log": 0.2153,
+      "visits_without": 53.7677,
+      "visits_with": 41.4013,
+      "visit_cost_eur": 3.137,
+      "value_eur": 38.7932,
+      "net_eur": -15.8068,
+      "break_even_install_eur": 85.966,
+      "rank": 5
+    },
+    {
+      "id": "TEX-011",
+      "tipo": "TEX",
+      "barrio": "Santiago",
+      "ubicacion": "calle",
+      "kg_year": 8071.3578,
+      "sd_log": 0.2153,
+      "visits_without": 55.6786,
+      "visits_with": 42.8208,
+      "visit_cost_eur": 2.982,
+      "value_eur": 38.3418,
+      "net_eur": -16.2582,
+      "break_even_install_eur": 83.7089,
+      "rank": 6
+    },
+    {
+      "id": "TEX-004",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "supermercado",
+      "kg_year": 9326.0529,
+      "sd_log": 0.2204,
+      "visits_without": 66.6519,
+      "visits_with": 50.5559,
+      "visit_cost_eur": 2.2966,
+      "value_eur": 36.9654,
+      "net_eur": -17.6346,
+      "break_even_install_eur": 76.8268,
+      "rank": 7
+    },
+    {
+      "id": "TEX-060",
+      "tipo": "TEX",
+      "barrio": "Guadalcacín",
+      "ubicacion": "parroquia",
+      "kg_year": 6406.2307,
+      "sd_log": 0.2579,
+      "visits_without": 45.1269,
+      "visits_with": 33.051,
+      "visit_cost_eur": 2.4893,
+      "value_eur": 30.0609,
+      "net_eur": -24.5391,
+      "break_even_install_eur": 42.3046,
+      "rank": 8
+    },
+    {
+      "id": "TEX-059",
+      "tipo": "TEX",
+      "barrio": "Guadalcacín",
+      "ubicacion": "calle",
+      "kg_year": 7183.1776,
+      "sd_log": 0.2143,
+      "visits_without": 48.5319,
+      "visits_with": 37.5418,
+      "visit_cost_eur": 2.5297,
+      "value_eur": 27.8012,
+      "net_eur": -26.7988,
+      "break_even_install_eur": 31.006,
+      "rank": 9
+    },
+    {
+      "id": "TEX-025",
+      "tipo": "TEX",
+      "barrio": "Picadueñas",
+      "ubicacion": "punto limpio",
+      "kg_year": 4843.7349,
+      "sd_log": 0.213,
+      "visits_without": 31.0959,
+      "visits_with": 24.3604,
+      "visit_cost_eur": 3.9648,
+      "value_eur": 26.7047,
+      "net_eur": -27.8953,
+      "break_even_install_eur": 25.5237,
+      "rank": 10
+    },
+    {
+      "id": "ACE-017",
+      "tipo": "ACE",
+      "barrio": "Hijuela de Lérida",
+      "ubicacion": "zona de bares",
+      "kg_year": 3471.6299,
+      "sd_log": 0.2284,
+      "visits_without": 50.912,
+      "visits_with": 37.2145,
+      "visit_cost_eur": 1.8004,
+      "value_eur": 24.6609,
+      "net_eur": -29.9391,
+      "break_even_install_eur": 15.3047,
+      "rank": 11
+    },
+    {
+      "id": "TEX-044",
+      "tipo": "TEX",
+      "barrio": "La Granja",
+      "ubicacion": "supermercado",
+      "kg_year": 6497.2623,
+      "sd_log": 0.2139,
+      "visits_without": 43.235,
+      "visits_with": 33.5712,
+      "visit_cost_eur": 2.3079,
+      "value_eur": 22.303,
+      "net_eur": -32.297,
+      "break_even_install_eur": 3.5149,
+      "rank": 12
+    },
+    {
+      "id": "TEX-007",
+      "tipo": "TEX",
+      "barrio": "San Miguel",
+      "ubicacion": "punto limpio",
+      "kg_year": 6551.2697,
+      "sd_log": 0.214,
+      "visits_without": 43.6512,
+      "visits_with": 33.8806,
+      "visit_cost_eur": 2.26,
+      "value_eur": 22.0817,
+      "net_eur": -32.5183,
+      "break_even_install_eur": 2.4087,
+      "rank": 13
+    },
+    {
+      "id": "TEX-002",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "supermercado",
+      "kg_year": 5099.9299,
+      "sd_log": 0.2131,
+      "visits_without": 32.9175,
+      "visits_with": 25.7552,
+      "visit_cost_eur": 2.764,
+      "value_eur": 19.7967,
+      "net_eur": -34.8033,
+      "break_even_install_eur": -9.0163,
+      "rank": 14
+    },
+    {
+      "id": "TEX-020",
+      "tipo": "TEX",
+      "barrio": "La Plata",
+      "ubicacion": "calle",
+      "kg_year": 4844.6956,
+      "sd_log": 0.2129,
+      "visits_without": 31.1001,
+      "visits_with": 24.3656,
+      "visit_cost_eur": 2.8132,
+      "value_eur": 18.9451,
+      "net_eur": -35.6549,
+      "break_even_install_eur": -13.2746,
+      "rank": 15
+    },
+    {
+      "id": "TEX-040",
+      "tipo": "TEX",
+      "barrio": "La Granja",
+      "ubicacion": "calle",
+      "kg_year": 4991.5289,
+      "sd_log": 0.2132,
+      "visits_without": 32.1511,
+      "visits_with": 25.1636,
+      "visit_cost_eur": 2.7061,
+      "value_eur": 18.9084,
+      "net_eur": -35.6916,
+      "break_even_install_eur": -13.4581,
+      "rank": 16
+    },
+    {
+      "id": "TEX-008",
+      "tipo": "TEX",
+      "barrio": "San Miguel",
+      "ubicacion": "supermercado",
+      "kg_year": 5384.9818,
+      "sd_log": 0.2133,
+      "visits_without": 34.9729,
+      "visits_with": 27.3208,
+      "visit_cost_eur": 2.4692,
+      "value_eur": 18.8944,
+      "net_eur": -35.7056,
+      "break_even_install_eur": -13.528,
+      "rank": 17
+    },
+    {
+      "id": "TEX-012",
+      "tipo": "TEX",
+      "barrio": "Santiago",
+      "ubicacion": "parroquia",
+      "kg_year": 5295.8499,
+      "sd_log": 0.2129,
+      "visits_without": 34.3156,
+      "visits_with": 26.8297,
+      "visit_cost_eur": 2.3696,
+      "value_eur": 17.7389,
+      "net_eur": -36.8611,
+      "break_even_install_eur": -19.3057,
+      "rank": 18
+    },
+    {
+      "id": "TEX-033",
+      "tipo": "TEX",
+      "barrio": "Chapín",
+      "ubicacion": "calle",
+      "kg_year": 4343.5099,
+      "sd_log": 0.2127,
+      "visits_without": 27.5918,
+      "visits_with": 21.6699,
+      "visit_cost_eur": 2.9744,
+      "value_eur": 17.6142,
+      "net_eur": -36.9858,
+      "break_even_install_eur": -19.9289,
+      "rank": 19
+    },
+    {
+      "id": "TEX-034",
+      "tipo": "TEX",
+      "barrio": "Chapín",
+      "ubicacion": "calle",
+      "kg_year": 4879.6747,
+      "sd_log": 0.2128,
+      "visits_without": 31.3426,
+      "visits_with": 24.5554,
+      "visit_cost_eur": 2.4402,
+      "value_eur": 16.5623,
+      "net_eur": -38.0377,
+      "break_even_install_eur": -25.1887,
+      "rank": 20
+    },
+    {
+      "id": "TEX-031",
+      "tipo": "TEX",
+      "barrio": "Hijuela de Lérida",
+      "ubicacion": "supermercado",
+      "kg_year": 4341.7497,
+      "sd_log": 0.2128,
+      "visits_without": 27.5831,
+      "visits_with": 21.6605,
+      "visit_cost_eur": 2.7703,
+      "value_eur": 16.4075,
+      "net_eur": -38.1925,
+      "break_even_install_eur": -25.9625,
+      "rank": 21
+    },
+    {
+      "id": "TEX-049",
+      "tipo": "TEX",
+      "barrio": "Zona Norte",
+      "ubicacion": "calle",
+      "kg_year": 4914.9223,
+      "sd_log": 0.2129,
+      "visits_without": 31.5953,
+      "visits_with": 24.7468,
+      "visit_cost_eur": 2.2121,
+      "value_eur": 15.1498,
+      "net_eur": -39.4502,
+      "break_even_install_eur": -32.2508,
+      "rank": 22
+    },
+    {
+      "id": "TEX-026",
+      "tipo": "TEX",
+      "barrio": "Picadueñas",
+      "ubicacion": "supermercado",
+      "kg_year": 3069.4786,
+      "sd_log": 0.2129,
+      "visits_without": 19.0083,
+      "visits_with": 15.008,
+      "visit_cost_eur": 3.5314,
+      "value_eur": 14.1265,
+      "net_eur": -40.4735,
+      "break_even_install_eur": -37.3677,
+      "rank": 23
+    },
+    {
+      "id": "TEX-023",
+      "tipo": "TEX",
+      "barrio": "La Plata",
+      "ubicacion": "calle",
+      "kg_year": 3984.9964,
+      "sd_log": 0.2128,
+      "visits_without": 25.1338,
+      "visits_with": 19.768,
+      "visit_cost_eur": 2.6103,
+      "value_eur": 14.0064,
+      "net_eur": -40.5936,
+      "break_even_install_eur": -37.9681,
+      "rank": 24
+    },
+    {
+      "id": "TEX-006",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "calle",
+      "kg_year": 3277.1872,
+      "sd_log": 0.2128,
+      "visits_without": 20.3782,
+      "visits_with": 16.0759,
+      "visit_cost_eur": 3.2353,
+      "value_eur": 13.9193,
+      "net_eur": -40.6807,
+      "break_even_install_eur": -38.4036,
+      "rank": 25
+    },
+    {
+      "id": "TEX-027",
+      "tipo": "TEX",
+      "barrio": "Picadueñas",
+      "ubicacion": "supermercado",
+      "kg_year": 4708.3792,
+      "sd_log": 0.213,
+      "visits_without": 30.1425,
+      "visits_with": 23.6281,
+      "visit_cost_eur": 2.1277,
+      "value_eur": 13.8607,
+      "net_eur": -40.7393,
+      "break_even_install_eur": -38.6965,
+      "rank": 26
+    },
+    {
+      "id": "TEX-053",
+      "tipo": "TEX",
+      "barrio": "Montealto",
+      "ubicacion": "supermercado",
+      "kg_year": 3537.2628,
+      "sd_log": 0.2128,
+      "visits_without": 22.1097,
+      "visits_with": 17.4229,
+      "visit_cost_eur": 2.8535,
+      "value_eur": 13.3738,
+      "net_eur": -41.2262,
+      "break_even_install_eur": -41.1309,
+      "rank": 27
+    },
+    {
+      "id": "TEX-052",
+      "tipo": "TEX",
+      "barrio": "Montealto",
+      "ubicacion": "calle",
+      "kg_year": 3389.6348,
+      "sd_log": 0.2128,
+      "visits_without": 21.1232,
+      "visits_with": 16.6569,
+      "visit_cost_eur": 2.9089,
+      "value_eur": 12.992,
+      "net_eur": -41.608,
+      "break_even_install_eur": -43.0402,
+      "rank": 28
+    },
+    {
+      "id": "TEX-043",
+      "tipo": "TEX",
+      "barrio": "La Granja",
+      "ubicacion": "punto limpio",
+      "kg_year": 4198.9893,
+      "sd_log": 0.213,
+      "visits_without": 26.6045,
+      "visits_with": 20.9006,
+      "visit_cost_eur": 2.2474,
+      "value_eur": 12.819,
+      "net_eur": -41.781,
+      "break_even_install_eur": -43.9049,
+      "rank": 29
+    },
+    {
+      "id": "TEX-016",
+      "tipo": "TEX",
+      "barrio": "San Benito",
+      "ubicacion": "calle",
+      "kg_year": 3524.2515,
+      "sd_log": 0.2129,
+      "visits_without": 22.025,
+      "visits_with": 17.3552,
+      "visit_cost_eur": 2.725,
+      "value_eur": 12.7248,
+      "net_eur": -41.8752,
+      "break_even_install_eur": -44.3762,
+      "rank": 30
+    },
+    {
+      "id": "TEX-054",
+      "tipo": "TEX",
+      "barrio": "Estancia Barrera",
+      "ubicacion": "supermercado",
+      "kg_year": 4038.0815,
+      "sd_log": 0.213,
+      "visits_without": 25.4999,
+      "visits_with": 20.0482,
+      "visit_cost_eur": 2.2512,
+      "value_eur": 12.273,
+      "net_eur": -42.327,
+      "break_even_install_eur": -46.6352,
+      "rank": 31
+    },
+    {
+      "id": "TEX-038",
+      "tipo": "TEX",
+      "barrio": "El Pelirón",
+      "ubicacion": "calle",
+      "kg_year": 3072.3746,
+      "sd_log": 0.2128,
+      "visits_without": 19.0264,
+      "visits_with": 15.0228,
+      "visit_cost_eur": 3.0148,
+      "value_eur": 12.07,
+      "net_eur": -42.53,
+      "break_even_install_eur": -47.6502,
+      "rank": 32
+    },
+    {
+      "id": "TEX-030",
+      "tipo": "TEX",
+      "barrio": "Hijuela de Lérida",
+      "ubicacion": "calle",
+      "kg_year": 3964.0517,
+      "sd_log": 0.2128,
+      "visits_without": 24.9907,
+      "visits_with": 19.6575,
+      "visit_cost_eur": 2.2235,
+      "value_eur": 11.8583,
+      "net_eur": -42.7417,
+      "break_even_install_eur": -48.7087,
+      "rank": 33
+    },
+    {
+      "id": "TEX-024",
+      "tipo": "TEX",
+      "barrio": "La Plata",
+      "ubicacion": "supermercado",
+      "kg_year": 4103.5111,
+      "sd_log": 0.2128,
+      "visits_without": 25.9438,
+      "visits_with": 20.3943,
+      "visit_cost_eur": 2.1202,
+      "value_eur": 11.7659,
+      "net_eur": -42.8341,
+      "break_even_install_eur": -49.1707,
+      "rank": 34
+    },
+    {
+      "id": "TEX-036",
+      "tipo": "TEX",
+      "barrio": "Chapín",
+      "ubicacion": "calle",
+      "kg_year": 4026.4889,
+      "sd_log": 0.2129,
+      "visits_without": 25.4198,
+      "visits_with": 19.987,
+      "visit_cost_eur": 2.1113,
+      "value_eur": 11.4706,
+      "net_eur": -43.1294,
+      "break_even_install_eur": -50.6471,
+      "rank": 35
+    },
+    {
+      "id": "TEX-050",
+      "tipo": "TEX",
+      "barrio": "Montealto",
+      "ubicacion": "parroquia",
+      "kg_year": 2845.0771,
+      "sd_log": 0.2127,
+      "visits_without": 17.5382,
+      "visits_with": 13.862,
+      "visit_cost_eur": 3.0778,
+      "value_eur": 11.3144,
+      "net_eur": -43.2856,
+      "break_even_install_eur": -51.428,
+      "rank": 36
+    },
+    {
+      "id": "TEX-057",
+      "tipo": "TEX",
+      "barrio": "Estancia Barrera",
+      "ubicacion": "calle",
+      "kg_year": 3417.7087,
+      "sd_log": 0.2129,
+      "visits_without": 21.3125,
+      "visits_with": 16.8023,
+      "visit_cost_eur": 2.5082,
+      "value_eur": 11.3127,
+      "net_eur": -43.2873,
+      "break_even_install_eur": -51.4364,
+      "rank": 37
+    },
+    {
+      "id": "TEX-051",
+      "tipo": "TEX",
+      "barrio": "Montealto",
+      "ubicacion": "supermercado",
+      "kg_year": 3872.9136,
+      "sd_log": 0.2127,
+      "visits_without": 24.3689,
+      "visits_with": 19.1778,
+      "visit_cost_eur": 2.1403,
+      "value_eur": 11.1106,
+      "net_eur": -43.4894,
+      "break_even_install_eur": -52.4469,
+      "rank": 38
+    },
+    {
+      "id": "TEX-018",
+      "tipo": "TEX",
+      "barrio": "San Benito",
+      "ubicacion": "calle",
+      "kg_year": 3184.2584,
+      "sd_log": 0.213,
+      "visits_without": 19.7674,
+      "visits_with": 15.5972,
+      "visit_cost_eur": 2.444,
+      "value_eur": 10.1918,
+      "net_eur": -44.4082,
+      "break_even_install_eur": -57.0411,
+      "rank": 39
+    },
+    {
+      "id": "TEX-032",
+      "tipo": "TEX",
+      "barrio": "Hijuela de Lérida",
+      "ubicacion": "calle",
+      "kg_year": 2678.6591,
+      "sd_log": 0.2199,
+      "visits_without": 16.6043,
+      "visits_with": 13.0174,
+      "visit_cost_eur": 2.8409,
+      "value_eur": 10.19,
+      "net_eur": -44.41,
+      "break_even_install_eur": -57.0501,
+      "rank": 40
+    },
+    {
+      "id": "TEX-055",
+      "tipo": "TEX",
+      "barrio": "Estancia Barrera",
+      "ubicacion": "calle",
+      "kg_year": 3283.3705,
+      "sd_log": 0.213,
+      "visits_without": 20.4241,
+      "visits_with": 16.1078,
+      "visit_cost_eur": 2.3142,
+      "value_eur": 9.9889,
+      "net_eur": -44.6111,
+      "break_even_install_eur": -58.0555,
+      "rank": 41
+    },
+    {
+      "id": "TEX-047",
+      "tipo": "TEX",
+      "barrio": "Zona Norte",
+      "ubicacion": "calle",
+      "kg_year": 3138.14,
+      "sd_log": 0.2127,
+      "visits_without": 19.4567,
+      "visits_with": 15.3602,
+      "visit_cost_eur": 2.323,
+      "value_eur": 9.5162,
+      "net_eur": -45.0838,
+      "break_even_install_eur": -60.4188,
+      "rank": 42
+    },
+    {
+      "id": "TEX-010",
+      "tipo": "TEX",
+      "barrio": "San Miguel",
+      "ubicacion": "parroquia",
+      "kg_year": 2829.074,
+      "sd_log": 0.213,
+      "visits_without": 17.4394,
+      "visits_with": 13.7806,
+      "visit_cost_eur": 2.5448,
+      "value_eur": 9.3108,
+      "net_eur": -45.2892,
+      "break_even_install_eur": -61.4459,
+      "rank": 43
+    },
+    {
+      "id": "TEX-048",
+      "tipo": "TEX",
+      "barrio": "Zona Norte",
+      "ubicacion": "calle",
+      "kg_year": 2447.6094,
+      "sd_log": 0.2129,
+      "visits_without": 14.9725,
+      "visits_with": 11.8519,
+      "visit_cost_eur": 2.8875,
+      "value_eur": 9.0106,
+      "net_eur": -45.5894,
+      "break_even_install_eur": -62.9468,
+      "rank": 44
+    },
+    {
+      "id": "TEX-056",
+      "tipo": "TEX",
+      "barrio": "Estancia Barrera",
+      "ubicacion": "calle",
+      "kg_year": 3128.9987,
+      "sd_log": 0.2128,
+      "visits_without": 19.3992,
+      "visits_with": 15.3133,
+      "visit_cost_eur": 2.1,
+      "value_eur": 8.5804,
+      "net_eur": -46.0196,
+      "break_even_install_eur": -65.0979,
+      "rank": 45
+    },
+    {
+      "id": "TEX-013",
+      "tipo": "TEX",
+      "barrio": "Santiago",
+      "ubicacion": "colegio",
+      "kg_year": 2480.5984,
+      "sd_log": 0.2127,
+      "visits_without": 15.182,
+      "visits_with": 12.0178,
+      "visit_cost_eur": 2.5813,
+      "value_eur": 8.1677,
+      "net_eur": -46.4323,
+      "break_even_install_eur": -67.1613,
+      "rank": 46
+    },
+    {
+      "id": "TEX-019",
+      "tipo": "TEX",
+      "barrio": "San Benito",
+      "ubicacion": "punto limpio",
+      "kg_year": 2567.1517,
+      "sd_log": 0.2128,
+      "visits_without": 15.7401,
+      "visits_with": 12.4539,
+      "visit_cost_eur": 2.2487,
+      "value_eur": 7.3897,
+      "net_eur": -47.2103,
+      "break_even_install_eur": -71.0514,
+      "rank": 47
+    },
+    {
+      "id": "TEX-041",
+      "tipo": "TEX",
+      "barrio": "La Granja",
+      "ubicacion": "parroquia",
+      "kg_year": 2321.6098,
+      "sd_log": 0.2129,
+      "visits_without": 14.1677,
+      "visits_with": 11.2198,
+      "visit_cost_eur": 2.3457,
+      "value_eur": 6.9149,
+      "net_eur": -47.6851,
+      "break_even_install_eur": -73.4255,
+      "rank": 48
+    },
+    {
+      "id": "TEX-058",
+      "tipo": "TEX",
+      "barrio": "Guadalcacín",
+      "ubicacion": "calle",
+      "kg_year": 2175.3255,
+      "sd_log": 0.2129,
+      "visits_without": 13.2362,
+      "visits_with": 10.4891,
+      "visit_cost_eur": 2.5171,
+      "value_eur": 6.9146,
+      "net_eur": -47.6854,
+      "break_even_install_eur": -73.4271,
+      "rank": 49
+    },
+    {
+      "id": "TEX-039",
+      "tipo": "TEX",
+      "barrio": "El Pelirón",
+      "ubicacion": "calle",
+      "kg_year": 2533.8123,
+      "sd_log": 0.2129,
+      "visits_without": 15.5267,
+      "visits_with": 12.2857,
+      "visit_cost_eur": 2.1013,
+      "value_eur": 6.8102,
+      "net_eur": -47.7898,
+      "break_even_install_eur": -73.9492,
+      "rank": 50
+    },
+    {
+      "id": "TEX-015",
+      "tipo": "TEX",
+      "barrio": "San Benito",
+      "ubicacion": "calle",
+      "kg_year": 1982.6404,
+      "sd_log": 0.2129,
+      "visits_without": 12.0194,
+      "visits_with": 9.5316,
+      "visit_cost_eur": 2.6027,
+      "value_eur": 6.4751,
+      "net_eur": -48.1249,
+      "break_even_install_eur": -75.6246,
+      "rank": 51
+    },
+    {
+      "id": "TEX-045",
+      "tipo": "TEX",
+      "barrio": "Zona Norte",
+      "ubicacion": "calle",
+      "kg_year": 2010.0541,
+      "sd_log": 0.2128,
+      "visits_without": 12.1905,
+      "visits_with": 9.6675,
+      "visit_cost_eur": 2.4994,
+      "value_eur": 6.3062,
+      "net_eur": -48.2938,
+      "break_even_install_eur": -76.4692,
+      "rank": 52
+    },
+    {
+      "id": "TEX-037",
+      "tipo": "TEX",
+      "barrio": "El Pelirón",
+      "ubicacion": "calle",
+      "kg_year": 1988.1229,
+      "sd_log": 0.2128,
+      "visits_without": 12.0525,
+      "visits_with": 9.5588,
+      "visit_cost_eur": 2.4591,
+      "value_eur": 6.1324,
+      "net_eur": -48.4676,
+      "break_even_install_eur": -77.338,
+      "rank": 53
+    },
+    {
+      "id": "TEX-003",
+      "tipo": "TEX",
+      "barrio": "Centro",
+      "ubicacion": "colegio",
+      "kg_year": 2039.2282,
+      "sd_log": 0.2127,
+      "visits_without": 12.3734,
+      "visits_with": 9.8122,
+      "visit_cost_eur": 2.3495,
+      "value_eur": 6.0174,
+      "net_eur": -48.5826,
+      "break_even_install_eur": -77.9128,
+      "rank": 54
+    },
+    {
+      "id": "TEX-017",
+      "tipo": "TEX",
+      "barrio": "San Benito",
+      "ubicacion": "calle",
+      "kg_year": 1850.8582,
+      "sd_log": 0.2129,
+      "visits_without": 11.192,
+      "visits_with": 8.88,
+      "visit_cost_eur": 2.5939,
+      "value_eur": 5.9969,
+      "net_eur": -48.6031,
+      "break_even_install_eur": -78.0153,
+      "rank": 55
+    },
+    {
+      "id": "TEX-035",
+      "tipo": "TEX",
+      "barrio": "Chapín",
+      "ubicacion": "calle",
+      "kg_year": 1705.7806,
+      "sd_log": 0.2127,
+      "visits_without": 10.283,
+      "visits_with": 8.1658,
+      "visit_cost_eur": 2.7917,
+      "value_eur": 5.9109,
+      "net_eur": -48.6891,
+      "break_even_install_eur": -78.4457,
+      "rank": 56
+    },
+    {
+      "id": "TEX-009",
+      "tipo": "TEX",
+      "barrio": "San Miguel",
+      "ubicacion": "calle",
+      "kg_year": 2160.9902,
+      "sd_log": 0.213,
+      "visits_without": 13.147,
+      "visits_with": 10.4177,
+      "visit_cost_eur": 2.1063,
+      "value_eur": 5.7489,
+      "net_eur": -48.8511,
+      "break_even_install_eur": -79.2556,
+      "rank": 57
+    },
+    {
+      "id": "TEX-022",
+      "tipo": "TEX",
+      "barrio": "La Plata",
+      "ubicacion": "calle",
+      "kg_year": 1992.9041,
+      "sd_log": 0.2128,
+      "visits_without": 12.0825,
+      "visits_with": 9.5825,
+      "visit_cost_eur": 2.1441,
+      "value_eur": 5.3602,
+      "net_eur": -49.2398,
+      "break_even_install_eur": -81.1989,
+      "rank": 58
+    },
+    {
+      "id": "ACE-018",
+      "tipo": "ACE",
+      "barrio": "Chapín",
+      "ubicacion": "supermercado",
+      "kg_year": 2033.5118,
+      "sd_log": 0.1049,
+      "visits_without": 21.0698,
+      "visits_with": 18.9844,
+      "visit_cost_eur": 2.5671,
+      "value_eur": 5.3536,
+      "net_eur": -49.2464,
+      "break_even_install_eur": -81.232,
+      "rank": 59
+    },
+    {
+      "id": "ACE-029",
+      "tipo": "ACE",
+      "barrio": "Estancia Barrera",
+      "ubicacion": "calle",
+      "kg_year": 1336.9847,
+      "sd_log": 0.1033,
+      "visits_without": 12.9283,
+      "visits_with": 11.7473,
+      "visit_cost_eur": 4.4613,
+      "value_eur": 5.269,
+      "net_eur": -49.331,
+      "break_even_install_eur": -81.6552,
+      "rank": 60
+    },
+    {
+      "id": "ACE-014",
+      "tipo": "ACE",
+      "barrio": "Picadueñas",
+      "ubicacion": "calle",
+      "kg_year": 1613.4065,
+      "sd_log": 0.1036,
+      "visits_without": 16.0186,
+      "visits_with": 14.515,
+      "visit_cost_eur": 3.303,
+      "value_eur": 4.9664,
+      "net_eur": -49.6336,
+      "break_even_install_eur": -83.1682,
+      "rank": 61
+    },
+    {
+      "id": "TEX-029",
+      "tipo": "TEX",
+      "barrio": "Hijuela de Lérida",
+      "ubicacion": "calle",
+      "kg_year": 1569.9544,
+      "sd_log": 0.2128,
+      "visits_without": 9.4403,
+      "visits_with": 7.4999,
+      "visit_cost_eur": 2.3016,
+      "value_eur": 4.4659,
+      "net_eur": -50.1341,
+      "break_even_install_eur": -85.6705,
+      "rank": 62
+    },
+    {
+      "id": "TEX-014",
+      "tipo": "TEX",
+      "barrio": "Santiago",
+      "ubicacion": "calle",
+      "kg_year": 1551.7314,
+      "sd_log": 0.2127,
+      "visits_without": 9.3267,
+      "visits_with": 7.4108,
+      "visit_cost_eur": 2.1,
+      "value_eur": 4.0234,
+      "net_eur": -50.5766,
+      "break_even_install_eur": -87.883,
+      "rank": 63
+    },
+    {
+      "id": "ACE-016",
+      "tipo": "ACE",
+      "barrio": "Hijuela de Lérida",
+      "ubicacion": "supermercado",
+      "kg_year": 2369.2653,
+      "sd_log": 0.1098,
+      "visits_without": 25.5647,
+      "visits_with": 22.8063,
+      "visit_cost_eur": 1.4506,
+      "value_eur": 4.0014,
+      "net_eur": -50.5986,
+      "break_even_install_eur": -87.9929,
+      "rank": 64
+    },
+    {
+      "id": "ACE-019",
+      "tipo": "ACE",
+      "barrio": "Chapín",
+      "ubicacion": "supermercado",
+      "kg_year": 1777.5773,
+      "sd_log": 0.1037,
+      "visits_without": 17.9323,
+      "visits_with": 16.2223,
+      "visit_cost_eur": 1.9929,
+      "value_eur": 3.4077,
+      "net_eur": -51.1923,
+      "break_even_install_eur": -90.9615,
+      "rank": 65
+    },
+    {
+      "id": "ACE-007",
+      "tipo": "ACE",
+      "barrio": "San Miguel",
+      "ubicacion": "supermercado",
+      "kg_year": 1919.2904,
+      "sd_log": 0.1042,
+      "visits_without": 19.643,
+      "visits_with": 17.7362,
+      "visit_cost_eur": 1.4407,
+      "value_eur": 2.7472,
+      "net_eur": -51.8528,
+      "break_even_install_eur": -94.2642,
+      "rank": 66
+    },
+    {
+      "id": "ACE-005",
+      "tipo": "ACE",
+      "barrio": "Centro",
+      "ubicacion": "mercado",
+      "kg_year": 1825.3455,
+      "sd_log": 0.1039,
+      "visits_without": 18.5044,
+      "visits_with": 16.7284,
+      "visit_cost_eur": 1.5012,
+      "value_eur": 2.6661,
+      "net_eur": -51.9339,
+      "break_even_install_eur": -94.6695,
+      "rank": 67
+    },
+    {
+      "id": "ACE-008",
+      "tipo": "ACE",
+      "barrio": "Santiago",
+      "ubicacion": "calle",
+      "kg_year": 1505.7675,
+      "sd_log": 0.1034,
+      "visits_without": 14.7946,
+      "visits_with": 13.4217,
+      "visit_cost_eur": 1.84,
+      "value_eur": 2.5263,
+      "net_eur": -52.0737,
+      "break_even_install_eur": -95.3686,
+      "rank": 68
+    },
+    {
+      "id": "TEX-021",
+      "tipo": "TEX",
+      "barrio": "La Plata",
+      "ubicacion": "calle",
+      "kg_year": 890.9211,
+      "sd_log": 0.227,
+      "visits_without": 5.3787,
+      "visits_with": 4.2123,
+      "visit_cost_eur": 2.105,
+      "value_eur": 2.4554,
+      "net_eur": -52.1446,
+      "break_even_install_eur": -95.7232,
+      "rank": 69
+    },
+    {
+      "id": "ACE-022",
+      "tipo": "ACE",
+      "barrio": "La Granja",
+      "ubicacion": "supermercado",
+      "kg_year": 1640.6615,
+      "sd_log": 0.1034,
+      "visits_without": 16.3274,
+      "visits_with": 14.7951,
+      "visit_cost_eur": 1.5837,
+      "value_eur": 2.4267,
+      "net_eur": -52.1733,
+      "break_even_install_eur": -95.8663,
+      "rank": 70
+    },
+    {
+      "id": "ACE-030",
+      "tipo": "ACE",
+      "barrio": "Guadalcacín",
+      "ubicacion": "calle",
+      "kg_year": 1188.8634,
+      "sd_log": 0.1032,
+      "visits_without": 11.3388,
+      "visits_with": 10.3167,
+      "visit_cost_eur": 2.1755,
+      "value_eur": 2.2235,
+      "net_eur": -52.3765,
+      "break_even_install_eur": -96.8823,
+      "rank": 71
+    },
+    {
+      "id": "ACE-004",
+      "tipo": "ACE",
+      "barrio": "Centro",
+      "ubicacion": "calle",
+      "kg_year": 1343.8449,
+      "sd_log": 0.1031,
+      "visits_without": 12.9999,
+      "visits_with": 11.8144,
+      "visit_cost_eur": 1.8334,
+      "value_eur": 2.1734,
+      "net_eur": -52.4266,
+      "break_even_install_eur": -97.1328,
+      "rank": 72
+    },
+    {
+      "id": "ACE-027",
+      "tipo": "ACE",
+      "barrio": "Montealto",
+      "ubicacion": "supermercado",
+      "kg_year": 969.9266,
+      "sd_log": 0.1031,
+      "visits_without": 9.0673,
+      "visits_with": 8.2658,
+      "visit_cost_eur": 2.632,
+      "value_eur": 2.1095,
+      "net_eur": -52.4905,
+      "break_even_install_eur": -97.4524,
+      "rank": 73
+    },
+    {
+      "id": "ACE-009",
+      "tipo": "ACE",
+      "barrio": "Santiago",
+      "ubicacion": "calle",
+      "kg_year": 1254.6432,
+      "sd_log": 0.1031,
+      "visits_without": 12.0373,
+      "visits_with": 10.9476,
+      "visit_cost_eur": 1.873,
+      "value_eur": 2.0409,
+      "net_eur": -52.5591,
+      "break_even_install_eur": -97.7956,
+      "rank": 74
+    },
+    {
+      "id": "ACE-001",
+      "tipo": "ACE",
+      "barrio": "Centro",
+      "ubicacion": "mercado",
+      "kg_year": 964.5553,
+      "sd_log": 0.1033,
+      "visits_without": 9.0145,
+      "visits_with": 8.2164,
+      "visit_cost_eur": 1.9588,
+      "value_eur": 1.5633,
+      "net_eur": -53.0367,
+      "break_even_install_eur": -100.1834,
+      "rank": 75
+    },
+    {
+      "id": "ACE-010",
+      "tipo": "ACE",
+      "barrio": "San Benito",
+      "ubicacion": "calle",
+      "kg_year": 1075.9411,
+      "sd_log": 0.103,
+      "visits_without": 10.1534,
+      "visits_with": 9.2496,
+      "visit_cost_eur": 1.5793,
+      "value_eur": 1.4274,
+      "net_eur": -53.1726,
+      "break_even_install_eur": -100.8632,
+      "rank": 76
+    },
+    {
+      "id": "ACE-024",
+      "tipo": "ACE",
+      "barrio": "La Granja",
+      "ubicacion": "calle",
+      "kg_year": 880.4527,
+      "sd_log": 0.1032,
+      "visits_without": 8.1655,
+      "visits_with": 7.4487,
+      "visit_cost_eur": 1.9335,
+      "value_eur": 1.386,
+      "net_eur": -53.214,
+      "break_even_install_eur": -101.0701,
+      "rank": 77
+    },
+    {
+      "id": "ACE-012",
+      "tipo": "ACE",
+      "barrio": "La Plata",
+      "ubicacion": "calle",
+      "kg_year": 884.1974,
+      "sd_log": 0.1035,
+      "visits_without": 8.206,
+      "visits_with": 7.4827,
+      "visit_cost_eur": 1.8125,
+      "value_eur": 1.311,
+      "net_eur": -53.289,
+      "break_even_install_eur": -101.445,
+      "rank": 78
+    },
+    {
+      "id": "ACE-011",
+      "tipo": "ACE",
+      "barrio": "San Benito",
+      "ubicacion": "calle",
+      "kg_year": 974.8232,
+      "sd_log": 0.103,
+      "visits_without": 9.1159,
+      "visits_with": 8.3109,
+      "visit_cost_eur": 1.5089,
+      "value_eur": 1.2146,
+      "net_eur": -53.3854,
+      "break_even_install_eur": -101.9269,
+      "rank": 79
+    },
+    {
+      "id": "ACE-020",
+      "tipo": "ACE",
+      "barrio": "El Pelirón",
+      "ubicacion": "calle",
+      "kg_year": 969.1364,
+      "sd_log": 0.103,
+      "visits_without": 9.0585,
+      "visits_with": 8.2586,
+      "visit_cost_eur": 1.5001,
+      "value_eur": 1.2,
+      "net_eur": -53.4,
+      "break_even_install_eur": -101.9999,
+      "rank": 80
+    },
+    {
+      "id": "ACE-021",
+      "tipo": "ACE",
+      "barrio": "El Pelirón",
+      "ubicacion": "supermercado",
+      "kg_year": 797.958,
+      "sd_log": 0.103,
+      "visits_without": 7.3455,
+      "visits_with": 6.7058,
+      "visit_cost_eur": 1.8389,
+      "value_eur": 1.1763,
+      "net_eur": -53.4237,
+      "break_even_install_eur": -102.1186,
+      "rank": 81
+    },
+    {
+      "id": "ACE-013",
+      "tipo": "ACE",
+      "barrio": "La Plata",
+      "ubicacion": "supermercado",
+      "kg_year": 996.7926,
+      "sd_log": 0.1033,
+      "visits_without": 9.3429,
+      "visits_with": 8.5135,
+      "visit_cost_eur": 1.4033,
+      "value_eur": 1.1639,
+      "net_eur": -53.4361,
+      "break_even_install_eur": -102.1806,
+      "rank": 82
+    },
+    {
+      "id": "ACE-025",
+      "tipo": "ACE",
+      "barrio": "Zona Norte",
+      "ubicacion": "colegio",
+      "kg_year": 560.6363,
+      "sd_log": 0.1032,
+      "visits_without": 5.0556,
+      "visits_with": 4.6228,
+      "visit_cost_eur": 2.4923,
+      "value_eur": 1.0787,
+      "net_eur": -53.5213,
+      "break_even_install_eur": -102.6065,
+      "rank": 83
+    },
+    {
+      "id": "ACE-023",
+      "tipo": "ACE",
+      "barrio": "La Granja",
+      "ubicacion": "calle",
+      "kg_year": 549.4405,
+      "sd_log": 0.1032,
+      "visits_without": 4.9495,
+      "visits_with": 4.5264,
+      "visit_cost_eur": 2.1183,
+      "value_eur": 0.8963,
+      "net_eur": -53.7037,
+      "break_even_install_eur": -103.5186,
+      "rank": 84
+    },
+    {
+      "id": "ACE-026",
+      "tipo": "ACE",
+      "barrio": "Zona Norte",
+      "ubicacion": "supermercado",
+      "kg_year": 551.5377,
+      "sd_log": 0.1032,
+      "visits_without": 4.9696,
+      "visits_with": 4.5445,
+      "visit_cost_eur": 2.0974,
+      "value_eur": 0.8917,
+      "net_eur": -53.7083,
+      "break_even_install_eur": -103.5415,
+      "rank": 85
+    },
+    {
+      "id": "ACE-006",
+      "tipo": "ACE",
+      "barrio": "San Miguel",
+      "ubicacion": "calle",
+      "kg_year": 652.3933,
+      "sd_log": 0.103,
+      "visits_without": 5.9287,
+      "visits_with": 5.4188,
+      "visit_cost_eur": 1.7399,
+      "value_eur": 0.8871,
+      "net_eur": -53.7129,
+      "break_even_install_eur": -103.5643,
+      "rank": 86
+    },
+    {
+      "id": "ACE-002",
+      "tipo": "ACE",
+      "barrio": "Centro",
+      "ubicacion": "calle",
+      "kg_year": 602.9202,
+      "sd_log": 0.103,
+      "visits_without": 5.4559,
+      "visits_with": 4.9881,
+      "visit_cost_eur": 1.7696,
+      "value_eur": 0.8278,
+      "net_eur": -53.7722,
+      "break_even_install_eur": -103.8611,
+      "rank": 87
+    },
+    {
+      "id": "ACE-028",
+      "tipo": "ACE",
+      "barrio": "Montealto",
+      "ubicacion": "calle",
+      "kg_year": 600.0982,
+      "sd_log": 0.103,
+      "visits_without": 5.429,
+      "visits_with": 4.9637,
+      "visit_cost_eur": 1.6376,
+      "value_eur": 0.7621,
+      "net_eur": -53.8379,
+      "break_even_install_eur": -104.1896,
+      "rank": 88
+    },
+    {
+      "id": "ACE-015",
+      "tipo": "ACE",
+      "barrio": "Picadueñas",
+      "ubicacion": "calle",
+      "kg_year": 595.4168,
+      "sd_log": 0.1033,
+      "visits_without": 5.386,
+      "visits_with": 4.9231,
+      "visit_cost_eur": 1.4286,
+      "value_eur": 0.6613,
+      "net_eur": -53.9387,
+      "break_even_install_eur": -104.6936,
+      "rank": 89
+    },
+    {
+      "id": "ACE-003",
+      "tipo": "ACE",
+      "barrio": "Centro",
+      "ubicacion": "calle",
+      "kg_year": 544.5209,
+      "sd_log": 0.1031,
+      "visits_without": 4.9029,
+      "visits_with": 4.4842,
+      "visit_cost_eur": 1.4242,
+      "value_eur": 0.5964,
+      "net_eur": -54.0036,
+      "break_even_install_eur": -105.0179,
+      "rank": 90
+    }
+  ],
+  "curve": [
+    {
+      "k": 0,
+      "net_eur": 0.0
+    },
+    {
+      "k": 1,
+      "net_eur": 22.6
+    },
+    {
+      "k": 2,
+      "net_eur": 36.84
+    },
+    {
+      "k": 3,
+      "net_eur": 26.65
+    },
+    {
+      "k": 4,
+      "net_eur": 13.51
+    },
+    {
+      "k": 5,
+      "net_eur": -2.3
+    },
+    {
+      "k": 6,
+      "net_eur": -18.56
+    },
+    {
+      "k": 7,
+      "net_eur": -36.19
+    },
+    {
+      "k": 8,
+      "net_eur": -60.73
+    },
+    {
+      "k": 9,
+      "net_eur": -87.53
+    },
+    {
+      "k": 10,
+      "net_eur": -115.42
+    },
+    {
+      "k": 11,
+      "net_eur": -145.36
+    },
+    {
+      "k": 12,
+      "net_eur": -177.66
+    },
+    {
+      "k": 13,
+      "net_eur": -210.18
+    },
+    {
+      "k": 14,
+      "net_eur": -244.98
+    },
+    {
+      "k": 15,
+      "net_eur": -280.64
+    },
+    {
+      "k": 16,
+      "net_eur": -316.33
+    },
+    {
+      "k": 17,
+      "net_eur": -352.03
+    },
+    {
+      "k": 18,
+      "net_eur": -388.89
+    },
+    {
+      "k": 19,
+      "net_eur": -425.88
+    },
+    {
+      "k": 20,
+      "net_eur": -463.92
+    },
+    {
+      "k": 21,
+      "net_eur": -502.11
+    },
+    {
+      "k": 22,
+      "net_eur": -541.56
+    },
+    {
+      "k": 23,
+      "net_eur": -582.03
+    },
+    {
+      "k": 24,
+      "net_eur": -622.63
+    },
+    {
+      "k": 25,
+      "net_eur": -663.31
+    },
+    {
+      "k": 26,
+      "net_eur": -704.05
+    },
+    {
+      "k": 27,
+      "net_eur": -745.27
+    },
+    {
+      "k": 28,
+      "net_eur": -786.88
+    },
+    {
+      "k": 29,
+      "net_eur": -828.66
+    },
+    {
+      "k": 30,
+      "net_eur": -870.54
+    },
+    {
+      "k": 31,
+      "net_eur": -912.87
+    },
+    {
+      "k": 32,
+      "net_eur": -955.4
+    },
+    {
+      "k": 33,
+      "net_eur": -998.14
+    },
+    {
+      "k": 34,
+      "net_eur": -1040.97
+    },
+    {
+      "k": 35,
+      "net_eur": -1084.1
+    },
+    {
+      "k": 36,
+      "net_eur": -1127.39
+    },
+    {
+      "k": 37,
+      "net_eur": -1170.67
+    },
+    {
+      "k": 38,
+      "net_eur": -1214.16
+    },
+    {
+      "k": 39,
+      "net_eur": -1258.57
+    },
+    {
+      "k": 40,
+      "net_eur": -1302.98
+    },
+    {
+      "k": 41,
+      "net_eur": -1347.59
+    },
+    {
+      "k": 42,
+      "net_eur": -1392.68
+    },
+    {
+      "k": 43,
+      "net_eur": -1437.97
+    },
+    {
+      "k": 44,
+      "net_eur": -1483.55
+    },
+    {
+      "k": 45,
+      "net_eur": -1529.57
+    },
+    {
+      "k": 46,
+      "net_eur": -1576.01
+    },
+    {
+      "k": 47,
+      "net_eur": -1623.22
+    },
+    {
+      "k": 48,
+      "net_eur": -1670.9
+    },
+    {
+      "k": 49,
+      "net_eur": -1718.59
+    },
+    {
+      "k": 50,
+      "net_eur": -1766.38
+    },
+    {
+      "k": 51,
+      "net_eur": -1814.5
+    },
+    {
+      "k": 52,
+      "net_eur": -1862.8
+    },
+    {
+      "k": 53,
+      "net_eur": -1911.26
+    },
+    {
+      "k": 54,
+      "net_eur": -1959.85
+    },
+    {
+      "k": 55,
+      "net_eur": -2008.45
+    },
+    {
+      "k": 56,
+      "net_eur": -2057.14
+    },
+    {
+      "k": 57,
+      "net_eur": -2105.99
+    },
+    {
+      "k": 58,
+      "net_eur": -2155.23
+    },
+    {
+      "k": 59,
+      "net_eur": -2204.48
+    },
+    {
+      "k": 60,
+      "net_eur": -2253.81
+    },
+    {
+      "k": 61,
+      "net_eur": -2303.44
+    },
+    {
+      "k": 62,
+      "net_eur": -2353.57
+    },
+    {
+      "k": 63,
+      "net_eur": -2404.15
+    },
+    {
+      "k": 64,
+      "net_eur": -2454.75
+    },
+    {
+      "k": 65,
+      "net_eur": -2505.94
+    },
+    {
+      "k": 66,
+      "net_eur": -2557.79
+    },
+    {
+      "k": 67,
+      "net_eur": -2609.73
+    },
+    {
+      "k": 68,
+      "net_eur": -2661.8
+    },
+    {
+      "k": 69,
+      "net_eur": -2713.95
+    },
+    {
+      "k": 70,
+      "net_eur": -2766.12
+    },
+    {
+      "k": 71,
+      "net_eur": -2818.5
+    },
+    {
+      "k": 72,
+      "net_eur": -2870.92
+    },
+    {
+      "k": 73,
+      "net_eur": -2923.41
+    },
+    {
+      "k": 74,
+      "net_eur": -2975.97
+    },
+    {
+      "k": 75,
+      "net_eur": -3029.01
+    },
+    {
+      "k": 76,
+      "net_eur": -3082.18
+    },
+    {
+      "k": 77,
+      "net_eur": -3135.4
+    },
+    {
+      "k": 78,
+      "net_eur": -3188.68
+    },
+    {
+      "k": 79,
+      "net_eur": -3242.07
+    },
+    {
+      "k": 80,
+      "net_eur": -3295.47
+    },
+    {
+      "k": 81,
+      "net_eur": -3348.89
+    },
+    {
+      "k": 82,
+      "net_eur": -3402.33
+    },
+    {
+      "k": 83,
+      "net_eur": -3455.85
+    },
+    {
+      "k": 84,
+      "net_eur": -3509.56
+    },
+    {
+      "k": 85,
+      "net_eur": -3563.26
+    },
+    {
+      "k": 86,
+      "net_eur": -3616.98
+    },
+    {
+      "k": 87,
+      "net_eur": -3670.75
+    },
+    {
+      "k": 88,
+      "net_eur": -3724.59
+    },
+    {
+      "k": 89,
+      "net_eur": -3778.53
+    },
+    {
+      "k": 90,
+      "net_eur": -3832.53
+    }
+  ]
+}
