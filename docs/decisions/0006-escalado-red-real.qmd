@@ -1,0 +1,66 @@
+---
+title: "ADR-0006 · Escalado a 20 naves y 1.512 contenedores: un VRP por nave"
+date: 2026-12-08
+description: "La red real se descompone por nave; cada nave resuelve cada día un problema del tamaño de Jerez en menos de un segundo"
+---
+
+**Estado:** propuesta (S-28, S-29).
+
+```{python}
+#| echo: false
+from madre_coraje.report import m, metrics
+sb = lambda *k, **kw: m("scale_benchmark", *k, **kw)
+valid = "pasan" if metrics().get("scale_benchmark", {}).get("summary", {}).get("all_valid") else "NO pasan todas"
+curve = {row["candidates"]: row for row in metrics().get("scale_benchmark", {}).get("curve", [])}
+c = lambda n, key, digits=0: m("scale_benchmark", "curve", digits=digits) if n not in curve else (
+    f"{curve[n][key]:,.{digits}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+)
+```
+
+## Contexto
+
+La pregunta 5 del enunciado pide qué cambiaríamos para usar la solución en las 20 naves y los 1.512 contenedores reales de Madre Coraje. En Jerez, un día tiene un puñado de paradas por residuo y OR-Tools da el óptimo en menos de un segundo (ADR-0003). Repartidos entre las naves, son unos `{python} sb("network", "per_depot_median")` contenedores por nave. No tenemos las ubicaciones reales, así que medimos con una red sintética del mismo tamaño construida copiando la geometría de Jerez (S-28).
+
+## Decisión
+
+Cada pieza escala de forma distinta, así que la propuesta va por capas:
+
+1. **Selección y estimación, contenedor a contenedor.** La regla de riesgo (S-12, S-20) y el ritmo de los sensores (S-10) se calculan por contenedor. Su coste crece en proporción al número de contenedores y no hace falta cambiarlas. El modelo de llenado del escenario 2 (S-16) se ajusta una vez para toda la red: los efectos comunes (mes, tendencia, ubicación) ganan datos y cada contenedor conserva su efecto propio contraído hacia su grupo (S-18). Habría que añadir un efecto por ciudad o nave, porque el llenado de Madrid no tiene por qué parecerse al de Jerez.
+2. **Un VRP por nave y residuo** (S-29). Cada contenedor se asigna a la nave más cercana, y cada nave resuelve cada día el mismo VRP multiviaje de Jerez con su camión y su furgoneta. Las naves no comparten vehículos, así que los problemas son independientes y se pueden resolver en paralelo.
+3. **Partir más solo si hace falta.** Si una nave tiene más candidatos de los que un vehículo puede atender en una jornada, la solución no es un solver más potente sino otro vehículo o repartir los contenedores frontera con la nave vecina.
+
+## Evidencia
+
+**Red sintética** (`uv run mc scale-benchmark`): `{python} sb("network", "depots")` naves en `{python} sb("network", "cities")` ciudades y `{python} sb("network", "containers_total")` contenedores (`{python} sb("network", "containers", "TEX")` de textil y `{python} sb("network", "containers", "ACE")` de aceite). Tras asignarlos a la nave más cercana, cada nave tiene entre `{python} sb("network", "per_depot_min")` y `{python} sb("network", "per_depot_max")`. Cambian de nave `{python} sb("network", "reassigned")` contenedores, todos dentro de su misma ciudad.
+
+**Un día de toda la red, nave a nave:**
+
+- `{python} sb("summary", "instances")` VRP (uno por nave y residuo) con `{python} sb("summary", "candidates")` paradas en total, como mucho `{python} sb("summary", "max_candidates")` por problema.
+- Se visitan todas: `{python} sb("summary", "postponed")` aplazados. Las `{python} sb("summary", "instances")` rutas `{python} valid` el validador independiente.
+- Tiempo: `{python} sb("summary", "serial_s", digits=1)` s para toda la red una tras otra, con una mediana de `{python} sb("summary", "median_instance_s", digits=2)` s por problema. En paralelo, el día tarda lo que la nave más lenta: `{python} sb("summary", "max_depot_s", digits=2)` s.
+
+**Qué pasa si no se descompone.** Un solo VRP con cada vez más candidatos obligatorios alrededor de una nave:
+
+| Candidatos | Visitados | Aplazados | Segundos |
+|---:|---:|---:|---:|
+| 10 | `{python} c(10, "visited")` | `{python} c(10, "postponed")` | `{python} c(10, "seconds", 1)` |
+| 20 | `{python} c(20, "visited")` | `{python} c(20, "postponed")` | `{python} c(20, "seconds", 1)` |
+| 30 | `{python} c(30, "visited")` | `{python} c(30, "postponed")` | `{python} c(30, "seconds", 1)` |
+| 40 | `{python} c(40, "visited")` | `{python} c(40, "postponed")` | `{python} c(40, "seconds", 1)` |
+| 60 | `{python} c(60, "visited")` | `{python} c(60, "postponed")` | `{python} c(60, "seconds", 1)` |
+
+Hasta `{python} sb("summary", "curve_max_without_postponing")` candidatos el vehículo los atiende todos en una jornada y OR-Tools tarda alrededor de un segundo. A partir de ahí la jornada no da para todos y el solver tiene que decidir cuáles aplaza. Desde `{python} sb("summary", "curve_first_time_limit")` candidatos agota su límite de tiempo de seguridad (`solver.time_limit_s`, S-04) y aun así aplaza contenedores. El cuello de botella es el vehículo, no el algoritmo: juntar varias naves en un único problema solo lo haría más lento.
+
+## Alternativas descartadas
+
+- **Un VRP único multidepósito para toda la red.** Con unos `{python} sb("summary", "candidates")` candidatos al día, está muy por encima de donde la curva ya agota el límite de tiempo. Además, las naves no comparten vehículos, así que no hay nada que ganar optimizando juntas.
+- **MILP exacto por nave.** Ya no cierra en `{python} m("solver_benchmark", "milp_time_limit_s")` s algunos casos de `{python} m("solver_benchmark", "summary", "smallest_milp_timeout")` contenedores (ADR-0003). Queda como referencia para certificar la heurística en instancias pequeñas.
+- **Agrupar antes de rutear (cluster-first, route-second) dentro de cada nave.** Con como mucho `{python} sb("summary", "max_candidates")` candidatos por nave, OR-Tools ya decide a la vez qué contenedor va en qué viaje. Solo tendría sentido con varios vehículos por nave.
+
+## Consecuencias
+
+- **Para el conductor**, nada cambia: su hoja de ruta es la de su nave y su vehículo.
+- **Para la delegada**, el front pasa a tener un selector de nave y una vista agregada: indicadores por nave, desbordes esperados y aplazados de toda la red.
+- **Datos:** hay que cargar las ubicaciones reales y una matriz de distancias por nave (unos `{python} sb("network", "per_depot_max")` puntos por lado), no una de toda la red.
+- **Cálculo:** cada nave planifica sola en menos de un segundo, así que el plan diario de toda la red cabe en un proceso nocturno o bajo demanda por la mañana, sin servidores dedicados.
+- **Límite conocido:** el resultado vale con un vehículo por residuo y nave y una fracción de candidatos como la del 23-nov (S-28). En las naves con más volumen, o en los picos de primavera y otoño, habrá que medir de nuevo y, si se pasa de unos `{python} sb("summary", "curve_max_without_postponing")` candidatos por vehículo, añadir flota.

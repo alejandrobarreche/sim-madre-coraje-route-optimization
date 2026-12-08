@@ -61,6 +61,12 @@ def benchmark() -> None:
     typer.echo(pipeline.run_solver_benchmark())
 
 
+@app.command("scale-benchmark")
+def scale_benchmark() -> None:
+    """Un día de una red sintética de 20 naves y 1.512 contenedores, nave a nave. Fuera de dvc (S-28)."""
+    typer.echo(pipeline.run_scale_benchmark_stage())
+
+
 @app.command("eda")
 def eda() -> None:
     """Estacionalidad, colegios, eventos del aceite y tendencia en el histórico (#13)."""

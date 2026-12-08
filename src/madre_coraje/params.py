@@ -135,6 +135,18 @@ class Solver(_Frozen):
     benchmark_sizes: tuple[int, ...] = (6, 9, 12, 15)
 
 
+class Scale(_Frozen):
+    depots: int
+    cities: int
+    containers: dict[Waste, int]
+    detour_factor: float
+    city_spacing_km: float
+    depot_spacing_km: float
+    jitter_km: float
+    seed: int
+    curve_sizes: tuple[int, ...]
+
+
 class Params(_Frozen):
     planning: Planning
     validation_split: ValidationSplit
@@ -148,6 +160,7 @@ class Params(_Frozen):
     economics: Economics
     sensitivity: Sensitivity
     solver: Solver
+    scale: Scale
 
 
 def hhmm_to_min(hhmm: str) -> int:

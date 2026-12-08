@@ -109,3 +109,16 @@ solver:
   time_limit_s: { value: 120, source: "assumption:S-04", status: "propuesto" }
   milp_time_limit_s: { value: 60, unit: "s por instancia", source: "assumption:S-14", status: "propuesto" }
   benchmark_sizes: { value: [6, 9, 12, 15], unit: "contenedores", source: "assumption:S-14", status: "propuesto" }
+
+scale:
+  depots: { value: 20, unit: "naves", source: "ENUNCIADO#datos-reales-de-la-entidad (Naves logísticas 2022)", status: "propuesto" }
+  cities: { value: 7, unit: "ciudades con nave", source: "ENUNCIADO#datos-reales-de-la-entidad (Jerez, Málaga, Córdoba, Granada, Huelva, Madrid y Sevilla)", status: "propuesto" }
+  containers:
+    TEX: { value: 1033, unit: "contenedores", source: "ENUNCIADO#datos-reales-de-la-entidad (Contenedores en la vía pública 2022)", status: "propuesto" }
+    ACE: { value: 479, unit: "contenedores", source: "ENUNCIADO#datos-reales-de-la-entidad (Contenedores en la vía pública 2022)", status: "propuesto" }
+  detour_factor: { value: 1.35, unit: "distancia por carretera / línea recta", source: "ENUNCIADO#datos-de-la-operacion", status: "propuesto" }
+  city_spacing_km: { value: 100, unit: "km entre ciudades", source: "assumption:S-28", status: "propuesto" }
+  depot_spacing_km: { value: 8, unit: "km de la nave al centro de su ciudad", source: "assumption:S-28", status: "propuesto" }
+  jitter_km: { value: 0.5, unit: "km de desviación al copiar una ubicación de Jerez", source: "assumption:S-28", status: "propuesto" }
+  seed: { value: 2026, source: "assumption:S-28", status: "propuesto" }
+  curve_sizes: { value: [10, 20, 30, 40, 60], unit: "candidatos obligatorios en un solo VRP", source: "assumption:S-28", status: "propuesto" }

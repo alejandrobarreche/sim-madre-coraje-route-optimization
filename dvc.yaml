@@ -349,6 +349,7 @@ stages:
       - results/plan_s1.json
       - results/fixed_routes.json
       - results/solver_benchmark.json
+      - results/scale_benchmark.json
       - results/eda.json
       - results/estimation_s2.json
       - results/validation_s2.json

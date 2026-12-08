@@ -112,7 +112,7 @@
       "expected_overflows": 0.099
     },
     "solver": "ortools-gls (límite 1000 soluciones)",
-    "params_hash": "5ec4a1bcaf0d",
+    "params_hash": "2cfbc5faf7c8",
     "context": {
       "vehicle": "Camión de textil",
       "vehicle_capacity_kg": 1400.0,

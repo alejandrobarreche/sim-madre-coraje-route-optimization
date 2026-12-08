@@ -247,3 +247,20 @@
   fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (6)"
   estado: propuesto
   responsable: ""
+- id: S-28
+  titulo: Red sintética del tamaño real a partir de Jerez
+  supuesto: "Para medir el escalado (#24) se genera una red de 20 naves y 1.512 contenedores (1.033 de textil y 479 de aceite), el tamaño real de Madre Coraje. Las naves se reparten entre 7 ciudades separadas 100 km (params.yaml → scale.city_spacing_km); dentro de una ciudad con varias naves, cada una está a 8 km del centro (scale.depot_spacing_km). Cada nave recibe su parte de los contenedores de cada residuo copiando al azar, con reemplazo, ubicaciones de Jerez respecto a Guadalcacín, giradas un ángulo al azar por nave y con un ruido normal de 0,5 km (scale.jitter_km); conservan si están en zona restringida. Las distancias son la línea recta × 1,35, como en el caso. El día de prueba visita en cada nave la misma fracción de contenedores que el plan con sensores del 23-nov (results/plan_s1.json), con cargas al azar entre el 45 % y el 100 % de la capacidad, como en el banco de pruebas de S-14. La curva de un solo VRP usa de 10 a 60 candidatos obligatorios de textil alrededor de una nave (scale.curve_sizes). Semilla fija (scale.seed). Los tiempos se miden en el portátil del equipo, así que results/scale_benchmark.json se regenera a mano con `uv run mc scale-benchmark` y no forma parte de `dvc repro`."
+  justificacion: "El enunciado no da las ubicaciones reales de las naves ni de sus contenedores. Copiar la geometría de Jerez mantiene lo que importa para el tiempo de cálculo: cuántos contenedores tiene cada nave, cómo se reparten alrededor de ella y la ventana de Centro. Las ciudades están lo bastante lejos para que ningún contenedor quede más cerca de una nave de otra ciudad; las naves de una misma ciudad se solapan, así que la asignación a la nave más cercana (S-29) sí cambia algunos contenedores. La fracción diaria del 23-nov es la de un lunes de noviembre; en un día de más llenado habría más candidatos por nave, que es lo que mide la curva."
+  impacto: "Prueba de rendimiento y argumento de escalado de ADR-0006 (#24, pregunta 5)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (5)"
+  estado: propuesto
+  responsable: ""
+
+- id: S-29
+  titulo: Un camión y una furgoneta por nave, contenedor asignado a la nave más cercana
+  supuesto: "En la red real cada nave tiene, como Jerez, un camión de textil y una furgoneta de aceite con los mismos parámetros del enunciado, y cada contenedor lo recoge la nave más cercana en línea recta. Cada día se resuelve un VRP multiviaje independiente por nave y residuo, el mismo modelo de Jerez, sin compartir vehículos entre naves."
+  justificacion: "El enunciado solo describe la flota de Jerez. Con un vehículo por residuo y nave, cada subproblema tiene el tamaño de un día de Jerez (unos 10 candidatos), en el que OR-Tools ya está certificado frente al MILP (S-14). Asignar por cercanía es la regla más simple; si una nave no da abasto, el siguiente paso sería repartir contenedores frontera entre naves vecinas o añadir un vehículo, que el modelo de un vehículo con varios viajes no cubre."
+  impacto: "Descomposición por nave de ADR-0006 y prueba de rendimiento (#24)."
+  fuente: "ENUNCIADO#que-teneis-que-responder-y-exponer (5)"
+  estado: propuesto
+  responsable: ""
