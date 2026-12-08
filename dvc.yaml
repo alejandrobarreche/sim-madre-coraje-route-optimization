@@ -272,6 +272,19 @@ stages:
       - results/exports/comparativa_sensores.xlsx:
           cache: false
 
+  route_sheets:
+    cmd: uv run mc route-sheets
+    deps:
+      - results/plans/S1_TEX.json
+      - results/plans/S1_ACE.json
+      - results/plans/S2_TEX.json
+      - results/plans/S2_ACE.json
+      - src/madre_coraje/exports
+      - design/logo.svg
+    outs:
+      - results/exports/hojas_ruta:
+          cache: false
+
   partial_sensors:
     cmd: uv run mc partial-sensors
     deps:

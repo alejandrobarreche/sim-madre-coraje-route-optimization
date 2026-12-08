@@ -1,10 +1,15 @@
 import { cpSync, existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 const RESULTS = resolve(__dirname, "../results");
+const CONTENT_TYPES: Record<string, string> = {
+  ".json": "application/json",
+  ".pdf": "application/pdf",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
 
 function results(): Plugin {
   return {
@@ -13,7 +18,7 @@ function results(): Plugin {
       server.middlewares.use("/data", (req, res, next) => {
         const file = join(RESULTS, decodeURIComponent(req.url ?? "").split("?")[0] ?? "");
         if (!file.startsWith(RESULTS) || !existsSync(file)) return next();
-        res.setHeader("Content-Type", "application/json");
+        res.setHeader("Content-Type", CONTENT_TYPES[extname(file)] ?? "application/octet-stream");
         res.end(readFileSync(file));
       });
     },

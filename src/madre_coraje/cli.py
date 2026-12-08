@@ -103,6 +103,12 @@ def economics() -> None:
     typer.echo(pipeline.stage_economics())
 
 
+@app.command("route-sheets")
+def route_sheets() -> None:
+    """Hojas de ruta del conductor en Excel y PDF (#22)."""
+    typer.echo(pipeline.stage_route_sheets())
+
+
 @app.command("partial-sensors")
 def partial_sensors() -> None:
     """Qué contenedores sensorizar si solo se hace una parte y cuántos compensan (#19)."""
