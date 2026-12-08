@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from madre_coraje.contracts import Waste
 
@@ -18,6 +18,12 @@ WASTES: tuple[Waste, ...] = ("TEX", "ACE")
 
 class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+def _hhmm(value: object) -> object:
+    # `dvc exp run -S` reescribe params.yaml sin comillas y YAML 1.1 lee 15:00 como sexagesimal (900),
+    # que son justo los minutos desde las 00:00
+    return min_to_hhmm(value) if isinstance(value, int) else value
 
 
 class WasteParams(_Frozen):
@@ -37,6 +43,8 @@ class Planning(_Frozen):
     next_opportunity: dict[Waste, dt.date]
     dynamic_weekdays: dict[Waste, list[int]]
 
+    _time = field_validator("sensor_reading_time", mode="before")(_hhmm)
+
 
 class ValidationSplit(_Frozen):
     train_until: dt.date
@@ -52,6 +60,10 @@ class Operations(_Frozen):
     restricted_window_end: str
     vehicles_per_waste: int
     depot_id: str
+
+    _times = field_validator(
+        "shift_start", "shift_end", "restricted_window_start", "restricted_window_end", mode="before"
+    )(_hhmm)
 
     @property
     def shift_start_min(self) -> int:
