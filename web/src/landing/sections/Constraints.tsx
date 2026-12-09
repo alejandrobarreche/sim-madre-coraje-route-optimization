@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtClock, fmtEuro, fmtEuro2, fmtInt, fmtKm } from "../../lib/format";
 import { type LandingMetrics, riskClass } from "../data";
-import { Assumption } from "../ui";
+import { Assumption, SectionHead } from "../ui";
 
 const T0 = 480;
 const T1 = 900;
@@ -237,19 +237,12 @@ export function Constraints(props: {
 
   return (
     <section className="constraints" aria-labelledby="constraints-title">
-      <header className="section-head" data-reveal-group>
-        <p className="eyebrow" data-reveal>
-          Escenario 1 · la ruta
-        </p>
-        <h2 id="constraints-title" className="heading heading-wide" data-reveal>
-          Seis reglas que cumple cada ruta
-        </h2>
-        <p className="lead lead-wide" data-reveal>
-          Con la lista del día, el optimizador busca el orden de paradas más barato que respete lo que pasa en
-          la calle: lo que cabe en el camión, el horario del conductor y las calles peatonales de Centro. Los
-          dibujos usan la ruta de ropa del lunes 23.
-        </p>
-      </header>
+      <SectionHead
+        id="constraints-title"
+        eyebrow="Escenario 1 · la ruta"
+        title="Seis reglas que cumple cada ruta"
+        lead="Con la lista del día, el optimizador busca el orden de paradas más barato que respete lo que pasa en la calle: lo que cabe en el camión, el horario del conductor y las calles peatonales de Centro. Los dibujos usan la ruta de ropa del lunes 23."
+      />
 
       <div className="rule-cards" data-reveal-group>
         <Card

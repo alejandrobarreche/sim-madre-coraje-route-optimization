@@ -30,6 +30,17 @@ export type LandingMetrics = {
   };
   fixed_routes?: { year: number } & Record<Waste, FixedRoutes>;
   plan_s1?: { policy_tau: number };
+  validation_s2?: {
+    trained_until: string;
+    by_waste: Record<Waste, Validation>;
+  };
+};
+
+export type Validation = {
+  mae_kg: number;
+  mae_naive_kg: number;
+  overflows: number;
+  confusion: { anticipated: number; missed: number; false_alarms: number; quiet_ok: number };
 };
 
 export type LandingData = {

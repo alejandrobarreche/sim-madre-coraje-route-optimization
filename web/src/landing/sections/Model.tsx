@@ -3,7 +3,7 @@ import type { ContainerState, ScenarioResult, Waste } from "../../contracts/type
 import { fmtDay, fmtPct } from "../../lib/format";
 import { type LandingMetrics, type RiskClass, riskClass } from "../data";
 import { Flora } from "../Flora";
-import { WasteIcon, WasteToggle } from "../ui";
+import { SectionHead, WasteIcon, WasteToggle } from "../ui";
 
 const CLASS_TITLE: Record<RiskClass, string> = {
   mandatory: "Se recogen hoy",
@@ -75,19 +75,12 @@ export function Rule({
 
   return (
     <section className="rule sheet sheet-over" id="sensores" aria-labelledby="rule-title">
-      <header className="section-head" data-reveal-group>
-        <p className="eyebrow" data-reveal>
-          Escenario 1 · con sensores
-        </p>
-        <h2 id="rule-title" className="heading heading-wide" data-reveal>
-          Se recoge hoy lo que se desbordaría antes de la próxima ruta
-        </h2>
-        <p className="lead lead-wide" data-reveal>
-          Cada mañana a las 06:00 llega la lectura de los 90 contenedores. Sabemos cuánto tiene cada uno y,
-          por las lecturas de los días anteriores, a qué ritmo se llena. Con eso calculamos qué probabilidad
-          tiene de rebosar antes de que vuelva a pasar el camión.
-        </p>
-      </header>
+      <SectionHead
+        id="rule-title"
+        eyebrow="Escenario 1 · con sensores"
+        title="Se recoge hoy lo que se desbordaría antes de la próxima ruta"
+        lead="Cada mañana a las 06:00 llega la lectura de los 90 contenedores. Sabemos cuánto tiene cada uno y, por las lecturas de los días anteriores, a qué ritmo se llena. Con eso calculamos qué probabilidad tiene de rebosar antes de que vuelva a pasar el camión."
+      />
 
       <ol className="rule-steps" data-reveal-group>
         <li data-reveal>

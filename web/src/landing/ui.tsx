@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import type { Waste } from "../contracts/types";
 
 /** El anillo abierto de Vuelta alrededor de la base: el motivo de toda la página. */
@@ -73,5 +73,38 @@ export function WasteToggle(props: { value: Waste; onChange: (w: Waste) => void;
         </label>
       ))}
     </fieldset>
+  );
+}
+
+/**
+ * Cabecera de las secciones principales, siempre con la misma lógica: antetítulo «parte · tema», título y
+ * entradilla. `split` (la de casi todas) pone la entradilla en la columna derecha, alineada por la base con
+ * la primera línea del título; `stat` (solo la primera sección) apila el bloque y abre con la cifra grande.
+ */
+export function SectionHead(props: {
+  id: string;
+  eyebrow: string;
+  title: ReactNode;
+  lead: ReactNode;
+  stat?: string;
+  variant?: "split" | "stat";
+  children?: ReactNode;
+}) {
+  const variant = props.variant ?? "split";
+  return (
+    <header className={`section-head section-head-${variant}`} data-reveal-group>
+      <p className="eyebrow" data-reveal>
+        {props.eyebrow}
+      </p>
+      <h2 id={props.id} className="heading" data-reveal>
+        {props.stat && <span className="head-stat">{props.stat}</span>}
+        {props.stat && " "}
+        {props.title}
+      </h2>
+      <div className="section-head-side" data-reveal>
+        <p className="lead">{props.lead}</p>
+        {props.children}
+      </div>
+    </header>
   );
 }

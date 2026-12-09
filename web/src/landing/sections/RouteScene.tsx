@@ -103,9 +103,9 @@ export function RouteScene(props: {
           height="1200"
         />
         <div className="route-panel">
-          <h2 id="route-title" className="heading">
+          <h3 id="route-title" className="heading">
             La ruta del lunes 23
-          </h2>
+          </h3>
           <WasteToggle value={waste} onChange={props.onWaste} label="Residuo de la ruta" />
           <p className="clock">
             <span className="clock-time">{fmtClock(minute)}</span>
@@ -223,9 +223,9 @@ export function Shift({ plan, waste }: { plan: DailyPlan | null; waste: Waste })
   return (
     <section className="shift" aria-labelledby="shift-title" data-reveal-group>
       <div className="shift-head" data-reveal>
-        <h2 id="shift-title" className="heading-small">
+        <h3 id="shift-title" className="heading-small">
           La jornada de {waste === "TEX" ? "ropa" : "aceite"}
-        </h2>
+        </h3>
         <p className="muted">
           Sale de Guadalcacín a las {fmtClock(start)}, descarga entre viaje y viaje y termina a las{" "}
           {fmtClock(end)}: quedan {fmtDuration(ctx.shift_end_min - end)} de margen.

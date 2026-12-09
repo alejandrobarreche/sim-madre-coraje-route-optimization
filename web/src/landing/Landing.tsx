@@ -132,9 +132,10 @@ export function Landing() {
         });
         gsap.from(".hero-photo", { scale: 1.06, duration: 2.4, ease: "power2.out" });
         // al bajar la portada se desvanece en el sitio: la foto baja más despacio que la página y se
-        // apaga, y el texto sube y se va; el diagnóstico aparece debajo sin taparla
+        // oscurece sin desaparecer (si se apaga del todo queda una franja negra vacía antes del
+        // diagnóstico), y el texto sube y se va
         const leave = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.4 };
-        gsap.to(".hero-media", { yPercent: 22, autoAlpha: 0, ease: "none", scrollTrigger: leave });
+        gsap.to(".hero-media", { yPercent: 22, autoAlpha: 0.35, ease: "none", scrollTrigger: leave });
         gsap.to(".hero-copy", {
           yPercent: -14,
           autoAlpha: 0,

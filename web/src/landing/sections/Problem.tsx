@@ -2,9 +2,8 @@ import { useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
-import { Assumption, WasteIcon, WasteToggle } from "../ui";
+import { Assumption, SectionHead, WasteIcon, WasteToggle } from "../ui";
 
-const ONE_IN: Record<number, string> = { 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis" };
 const NAME: Record<Waste, string> = { TEX: "Ropa", ACE: "Aceite" };
 
 /** Cien visitas como cien contenedores: primero las que lo encontraron desbordado, al final las casi vacías. */
@@ -46,21 +45,18 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
 
   return (
     <section className="diagnosis tone-night" id="problema" aria-labelledby="diagnosis-title">
-      <header className="section-head" data-reveal-group>
-        <p className="eyebrow" data-reveal>
-          El problema · las rutas fijas en {year}
-        </p>
-        <h2 id="diagnosis-title" className="heading heading-wide" data-reveal>
-          {oneIn
-            ? `Una de cada ${ONE_IN[oneIn] ?? oneIn} visitas de ropa encontró el contenedor desbordado`
-            : "Las rutas fijas llegan tarde a unos contenedores y pronto a otros"}
-        </h2>
-        <p className="lead lead-wide" data-reveal>
-          Hoy cada contenedor se vacía en una fecha fija: la ropa cada 14 días y el aceite cada 28. Cuando el
-          camión llega, unos ya han rebosado y la ropa está en el suelo; otros siguen casi vacíos y la parada
-          no sirve de nada.
-        </p>
-      </header>
+      <SectionHead
+        id="diagnosis-title"
+        variant="stat"
+        eyebrow={`El problema · las rutas fijas en ${year}`}
+        stat={oneIn ? `1 de cada ${oneIn}` : undefined}
+        title={
+          oneIn
+            ? "visitas de ropa encontró el contenedor desbordado"
+            : "Las rutas fijas llegan tarde a unos contenedores y pronto a otros"
+        }
+        lead="Hoy cada contenedor se vacía en una fecha fija: la ropa cada 14 días y el aceite cada 28. Cuando el camión llega, unos ya han rebosado y la ropa está en el suelo; otros siguen casi vacíos y la parada no sirve de nada."
+      />
 
       <div className="visits" data-reveal-group>
         {both.map(({ w, d, f }) => (
@@ -180,21 +176,14 @@ export function Why({ metrics, network }: { metrics: LandingMetrics | null; netw
 
   return (
     <section className="why sheet sheet-over" aria-labelledby="why-title">
-      <header className="section-head" data-reveal-group>
-        <p className="eyebrow" data-reveal>
-          Por qué falla
-        </p>
-        <h2 id="why-title" className="heading heading-wide" data-reveal>
-          El camión pasa cada {period} días, pero cada contenedor se llena a su ritmo
-        </h2>
-        <p className="lead lead-wide" data-reveal>
-          Así están tres contenedores de {word} el día que llega el camión. Con la misma fecha para todos, el
-          rápido lleva días rebosando y el lento apenas tiene nada.
-        </p>
-        <div data-reveal>
-          <WasteToggle value={waste} onChange={setWaste} label="Residuo del ejemplo" />
-        </div>
-      </header>
+      <SectionHead
+        id="why-title"
+        eyebrow="El problema · por qué falla"
+        title={`El camión pasa cada ${period} días, pero cada contenedor se llena a su ritmo`}
+        lead={`Así están tres contenedores de ${word} el día que llega el camión. Con la misma fecha para todos, el rápido lleva días rebosando y el lento apenas tiene nada.`}
+      >
+        <WasteToggle value={waste} onChange={setWaste} label="Residuo del ejemplo" />
+      </SectionHead>
 
       <div className="why-bins" data-reveal-group>
         {bins.map((b) => {

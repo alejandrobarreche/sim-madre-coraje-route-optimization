@@ -1,10 +1,16 @@
-import { fmtInt, fmtPct } from "../../lib/format";
+import type { Waste } from "../../contracts/types";
+import { fmtInt, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
+import { SectionHead } from "../ui";
+
+const WASTES = ["TEX", "ACE"] as const;
+const NAME: Record<Waste, string> = { TEX: "Ropa", ACE: "Aceite" };
 
 type Item = { name: string; note: string; text: string };
 
 export function Estimation({ metrics }: { metrics: LandingMetrics | null }) {
   const history = metrics?.data?.history;
+  const validation = metrics?.validation_s2?.by_waste;
   const traps: Item[] = [
     {
       name: "Desbordados",
@@ -57,16 +63,12 @@ export function Estimation({ metrics }: { metrics: LandingMetrics | null }) {
       aria-labelledby="estimation-title"
       data-reveal-group
     >
-      <div className="estimation-head">
-        <h2 id="estimation-title" className="heading" data-reveal>
-          Sin sensores
-        </h2>
-        <p className="lead" data-reveal>
-          Sin lecturas, cuánto lleva cada contenedor se estima con las{" "}
-          {history ? fmtInt(history.visits) : "3.689"} visitas del histórico. Los datos tienen trampas y el
-          llenado tiene ritmos que hay que descubrir.
-        </p>
-      </div>
+      <SectionHead
+        id="estimation-title"
+        eyebrow="Escenario 2 · sin sensores"
+        title="El llenado se estima con el histórico de recogidas"
+        lead={`Sin lecturas, cuánto lleva cada contenedor se estima con las ${history ? fmtInt(history.visits) : "3.689"} visitas del histórico. Los datos tienen trampas y el llenado tiene ritmos que hay que descubrir.`}
+      />
 
       <div className="menu">
         <div className="menu-category" data-reveal>
@@ -119,23 +121,40 @@ export function Estimation({ metrics }: { metrics: LandingMetrics | null }) {
 
       <div className="validation" data-reveal>
         <p className="validation-title">
-          <strong>Validación</strong> · entrenar hasta el 31 de agosto de 2026 y predecir las recogidas
-          posteriores
+          <strong>Validación</strong> · entrenado hasta el 31 de agosto de 2026 y probado con las recogidas de
+          septiembre a noviembre
         </p>
-        <dl>
-          <div>
-            <dt>Error medio</dt>
-            <dd>En curso</dd>
-          </div>
-          <div>
-            <dt>Desbordes anticipados</dt>
-            <dd>En curso</dd>
-          </div>
-          <div>
-            <dt>Falsas alarmas</dt>
-            <dd>En curso</dd>
-          </div>
-        </dl>
+        {validation ? (
+          <dl>
+            <div>
+              <dt>Error medio por visita</dt>
+              {WASTES.map((w) => (
+                <dd key={w}>
+                  <span className="validation-waste">{NAME[w]}</span> {fmtNumber(validation[w].mae_kg)} kg
+                </dd>
+              ))}
+            </div>
+            <div>
+              <dt>Desbordes anticipados</dt>
+              {WASTES.map((w) => (
+                <dd key={w}>
+                  <span className="validation-waste">{NAME[w]}</span> {validation[w].confusion.anticipated} de{" "}
+                  {validation[w].overflows}
+                </dd>
+              ))}
+            </div>
+            <div>
+              <dt>Falsas alarmas</dt>
+              {WASTES.map((w) => (
+                <dd key={w}>
+                  <span className="validation-waste">{NAME[w]}</span> {validation[w].confusion.false_alarms}
+                </dd>
+              ))}
+            </div>
+          </dl>
+        ) : (
+          <p className="validation-pending">La validación aún no está calculada: ejecuta `make all`.</p>
+        )}
       </div>
     </section>
   );

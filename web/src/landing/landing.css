@@ -48,8 +48,8 @@
   --measure: 65ch;
 
   /* siete tamaños y ninguno más: pie de gráfico, pequeño, texto, entradilla, cifra, título y portada */
-  --step-xs: 0.8125rem;
-  --step-small: 0.875rem;
+  --step-xs: 0.875rem;
+  --step-small: 0.9375rem;
   --step-body: 1.0625rem;
   --step-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
   --step-sub: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
@@ -205,7 +205,6 @@ main > section.hero {
   margin-top: calc(-1 * var(--sheet-r));
 }
 
-.estimation-head > *,
 .menu-split > *,
 .validation > *,
 .folder-body > *,
@@ -460,8 +459,8 @@ main > section.hero {
 }
 .hero-facts dt {
   order: 2;
-  color: rgb(255 255 255 / 0.72);
-  font-size: var(--step-small);
+  color: rgb(255 255 255 / 0.82);
+  font-size: var(--step-body);
 }
 .hero-facts dd {
   order: 1;
@@ -487,15 +486,6 @@ main > section.hero {
   fill: currentColor;
   stroke: none;
 }
-@keyframes vine-sway {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(1.2deg);
-  }
-}
-
 /* pétalos: lienzo fijo por encima de las secciones y por debajo de la barra */
 .petals {
   position: fixed;
@@ -581,16 +571,6 @@ main > section.hero {
   padding: 0.95em 1.1em;
   font-size: var(--step-body);
 }
-.nav-icon {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  width: 17px;
-  height: 17px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .nav-links a:hover,
 .nav-sheet a:hover {
   color: var(--ink);
@@ -642,44 +622,11 @@ main > section.hero {
 .nav-app:active {
   transform: scale(0.97);
 }
-/* la flecha: se asoma al pasar por encima y, al pulsar, sale por la derecha y vuelve a entrar */
-.nav-app-arrow {
-  display: inline-flex;
-  overflow: hidden;
-}
-.nav-app-icon {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.2s ease;
-}
-.nav-app:hover .nav-app-icon {
-  transform: translateX(2px);
-}
+/* al pulsar, el botón se rellena de tinta y la app se abre en cuanto termina */
 .nav-app.is-launching {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--ground);
-}
-.nav-app.is-launching .nav-app-icon {
-  color: var(--accent);
-  animation: nav-app-go 0.42s cubic-bezier(0.6, 0, 0.3, 1) both;
-}
-@keyframes nav-app-go {
-  0% {
-    transform: translateX(0);
-  }
-  45% {
-    transform: translateX(120%);
-  }
-  46% {
-    transform: translateX(-120%);
-  }
-  100% {
-    transform: translateX(0);
-  }
 }
 
 .nav-sheet {
@@ -695,27 +642,7 @@ main > section.hero {
   display: none;
 }
 
-/* ---------- cabecera de sección: título y entradilla ---------- */
-.section-head .lead {
-  margin-top: 24px;
-}
-
 /* ---------- secciones de datos: cabecera corta y un panel de la app incrustado ---------- */
-.dash-head {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  row-gap: 24px;
-  align-items: end;
-}
-.dash-head > div {
-  grid-column: 1 / span 6;
-}
-.dash-head > .lead {
-  grid-column: 8 / span 5;
-  font-size: var(--step-body);
-}
 /* el panel lleva la paleta clara de la app: se ve igual sobre una sección clara que sobre una oscura */
 .db {
   --ink: var(--color-neutral-900);
@@ -1045,16 +972,23 @@ main > section.hero {
   box-shadow: inset 0 1px 0 var(--veil-2);
 }
 
-/* ---------- cabecera de sección: antetítulo, título y entradilla a todo el ancho de la página ---------- */
+/* ---------- cabecera de sección (SectionHead): antetítulo, título y entradilla ----------
+   split: título a la izquierda y entradilla a la derecha, con la primera línea de las dos en la misma base;
+   stat: todo apilado en un bloque de 65ch que abre con la cifra grande (solo la primera sección) */
 .section-head {
+  grid-column: 1 / -1;
   display: grid;
-  gap: 24px;
-  justify-items: start;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  row-gap: 20px;
+  align-items: baseline;
 }
 .eyebrow {
+  grid-column: 1 / -1;
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  margin: 0;
   color: var(--muted);
   font-size: var(--step-small);
   font-weight: 600;
@@ -1067,17 +1001,42 @@ main > section.hero {
   height: 2px;
   background: var(--accent);
 }
-/* el ancho lo pone la página (1440 px como mucho), no la pantalla */
-.heading-wide {
-  max-width: 22ch;
+.section-head .heading {
+  grid-column: 1 / span 6;
+  max-width: 20ch;
 }
-.lead-wide {
-  max-width: none;
+.section-head-side {
+  grid-column: 8 / span 5;
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+.section-head-side .lead {
+  max-width: var(--measure);
+}
+.section-head-stat .heading,
+.section-head-stat .section-head-side {
+  grid-column: 1 / span 8;
+}
+.section-head-stat .heading {
+  max-width: 24ch;
+}
+.section-head-stat .section-head-side {
+  margin-top: 8px;
+}
+.head-stat {
+  display: block;
+  margin-bottom: 0.12em;
+  color: var(--accent);
+  font-size: calc(var(--step-display) * 1.6);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 }
 
 /* ---------- diagnóstico: cien visitas dibujadas por residuo y lo que costó el año ---------- */
+/* arranca pegado a la portada: la foto se funde en su negro y la cifra entra en cuanto se baja */
 .diagnosis {
-  padding-block: var(--gap) calc(var(--gap) + var(--sheet-r));
+  padding-block: clamp(32px, 3vw, 48px) calc(var(--gap) + var(--sheet-r));
 }
 .visits {
   display: grid;
@@ -1395,10 +1354,9 @@ main > section.hero {
   font-weight: 600;
 }
 .rule-figure {
-  margin: var(--col-gap) 0 0;
-  padding: clamp(24px, 2.6vw, 40px);
-  border-radius: var(--radius);
-  background: var(--ground);
+  margin: clamp(56px, 6vw, 88px) 0 0;
+  padding: clamp(28px, 3vw, 40px) 0 0;
+  border-top: 1px solid var(--shade-2);
 }
 .rule-figure-head {
   display: flex;
@@ -1988,18 +1946,6 @@ main > section.route-scene {
   margin-top: clamp(64px, 6vw, 120px);
   padding-block: clamp(80px, 8vw, 140px) calc(clamp(80px, 8vw, 128px) + var(--sheet-r));
 }
-.estimation-head {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  align-items: end;
-}
-.estimation-head .heading {
-  grid-column: 1 / span 6;
-}
-.estimation-head .lead {
-  grid-column: 8 / span 5;
-}
 .menu-category {
   margin: 96px 0 40px;
 }
@@ -2098,11 +2044,23 @@ main > section.route-scene {
   font-size: var(--step-small);
   color: var(--muted);
 }
+.validation dt {
+  margin-bottom: 8px;
+}
 .validation dd {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   font-size: var(--step-lead);
   font-weight: 600;
+}
+.validation-waste {
+  display: inline-block;
+  min-width: 4.2em;
   color: var(--muted);
+  font-size: var(--step-small);
+  font-weight: 500;
+}
+.validation-pending {
+  grid-column: 7 / span 6;
 }
 
 /* ---------- comparación: panel con el coste del día y su detalle ---------- */
@@ -2111,7 +2069,7 @@ main > section.route-scene {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  padding-block: clamp(72px, 7vw, 128px) 0;
+  padding-block: clamp(72px, 7vw, 128px) clamp(48px, 5vw, 80px);
 }
 .db-rows-wide .db-row {
   grid-template-columns: 112px minmax(0, 1fr);
@@ -2163,20 +2121,23 @@ main > section.route-scene {
   font-weight: 600;
 }
 
-/* la comparación en cristal claro */
+/* la comparación va plana sobre la hoja: separada por líneas y espacio, sin losa propia */
 .db-glass {
   --panel: transparent;
-  border-color: var(--glass-light-edge);
-  background: var(--veil-3);
-  box-shadow:
-    inset 0 1px 0 var(--veil-4),
-    0 30px 70px -40px var(--shade-3);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
+  margin-top: clamp(48px, 5vw, 72px);
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .db-glass .db-bar {
-  border-bottom-color: var(--shade-1);
+  padding: 0 0 16px;
+  border-bottom-color: var(--shade-2);
   background: transparent;
+}
+.db-glass .db-body {
+  padding: 24px 0 0;
 }
 .db-glass .db-kpis {
   gap: 0 24px;
@@ -2186,42 +2147,33 @@ main > section.route-scene {
   background: transparent;
 }
 .db-glass .toggle {
-  border: 1px solid var(--glass-light-edge);
-  background: var(--veil-3);
-  box-shadow: inset 0 1px 0 var(--veil-4);
+  border: 1px solid var(--shade-2);
+  background: var(--surface);
 }
 
-/* ---------- la app: carpetas apiladas ---------- */
+/* ---------- la app: tres carpetas seguidas; cada pestaña se apoya en el final de la anterior ---------- */
 .showcase {
   padding-block: var(--gap) 0;
 }
-.showcase-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 88px;
-}
 .folders {
-  margin-inline: calc(-1 * var(--page-pad));
+  margin: calc(56px + 46px) calc(-1 * var(--page-pad)) 0;
 }
 .folder {
-  position: sticky;
-  min-height: 86svh;
-  padding: 0 var(--page-pad) 56px;
+  position: relative;
+  padding: 0 var(--page-pad) clamp(56px, 6vw, 88px);
+}
+/* de la segunda en adelante, la franja de la pestaña lleva el color de la carpeta anterior */
+.folder + .folder {
+  padding-top: 46px;
 }
 .folder-1 {
-  top: 0;
   background: var(--surface);
 }
 .folder-2 {
-  top: 64px;
-  background: var(--surface-2);
+  background: linear-gradient(var(--surface) 0 46px, var(--surface-2) 46px);
 }
 .folder-3 {
-  top: 128px;
-  background: var(--surface-3);
+  background: linear-gradient(var(--surface-2) 0 46px, var(--surface-3) 46px);
 }
 .folder-tab {
   position: absolute;
@@ -2243,6 +2195,9 @@ main > section.route-scene {
 }
 .folder-3 .folder-tab {
   background: var(--surface-3);
+}
+.folder + .folder .folder-tab {
+  top: 0;
 }
 .folder-tab h3 {
   margin: 0;
@@ -2318,31 +2273,6 @@ main > section.route-scene {
   padding: var(--gap) var(--page-pad) 40px;
   background: var(--ground);
 }
-/* buganvilla anclada a la palabra: cuelga desde arriba del pie por detrás de «elta» y acaba antes de las
-   columnas */
-.footer-word {
-  position: relative;
-}
-.footer-vine {
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--gap) * -1 - 0.3em);
-  right: -12%;
-  width: max(76%, 260px);
-  pointer-events: none;
-}
-.footer-vine img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transform-origin: 40% 0;
-  animation: vine-sway 9s ease-in-out infinite alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .footer-vine img {
-    animation: none;
-  }
-}
 .footer-word {
   -webkit-text-stroke: 0.06em var(--ground);
   paint-order: stroke fill;
@@ -2415,8 +2345,8 @@ main > section.route-scene {
     grid-column: 1 / -1;
     margin-top: 48px;
   }
-  .dash-head > div,
-  .dash-head > .lead {
+  .section-head .heading,
+  .section-head-side {
     grid-column: 1 / -1;
   }
   .db-kpis {
@@ -2520,9 +2450,6 @@ main > section.route-scene {
     width: 150px;
     right: 16px;
   }
-  .rule-figure {
-    padding: 20px;
-  }
 
   .band-copy {
     margin: 0 12px 12px;
@@ -2574,13 +2501,6 @@ main > section.route-scene {
   .route-legend {
     display: none;
   }
-  .estimation-head .heading,
-  .estimation-head .lead {
-    grid-column: 1 / -1;
-  }
-  .estimation-head .lead {
-    margin-top: 24px;
-  }
   .menu-items {
     grid-template-columns: 1fr;
     gap: 28px;
@@ -2595,12 +2515,6 @@ main > section.route-scene {
   .validation dl {
     grid-template-columns: 1fr;
     gap: 16px;
-  }
-  .folder {
-    position: relative;
-    top: auto;
-    min-height: 0;
-    margin-top: 64px;
   }
   .folder-tab {
     min-width: 0;

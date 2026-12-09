@@ -3,7 +3,7 @@ import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtDay, fmtDec2, fmtEuro2, fmtInt, fmtKm, fmtNumber } from "../../lib/format";
 import { Dash, DashCard, type DashKpi, DashKpis, DashLegend, StackBar } from "../Dash";
 import { type DayCost, fixedDayCost, type LandingMetrics, planDayCost } from "../data";
-import { WasteToggle } from "../ui";
+import { SectionHead, WasteToggle } from "../ui";
 
 type Column = {
   key: string;
@@ -108,18 +108,16 @@ export function Compare(props: {
       aria-labelledby="compare-title"
       data-reveal-group
     >
-      <div className="dash-head">
-        <div>
-          <h2 id="compare-title" className="heading" data-reveal>
-            ¿Compensa sensorizar?
-          </h2>
-        </div>
-        <p className="lead" data-reveal>
-          {s1Saving !== null && plan1 && routes
+      <SectionHead
+        id="compare-title"
+        eyebrow="Los dos escenarios · el mismo día"
+        title="¿Compensa sensorizar?"
+        lead={
+          s1Saving !== null && plan1 && routes
             ? `Con sensores, el vehículo hace ${fmtKm(plan1.kpis.km)} km frente a ${fmtKm(routes.km_per_day)} de media${plan1.kpis.km > routes.km_per_day ? ", pero" : " y"} evita casi todos los desbordes: el día cuesta ${fmtEuro2(s1Saving)} menos.`
-            : "El mismo día con sensores, sin sensores y con las rutas fijas que se quieren sustituir."}
-        </p>
-      </div>
+            : "El mismo día con sensores, sin sensores y con las rutas fijas que se quieren sustituir."
+        }
+      />
 
       <Dash
         title={`Un día de recogida · ${date}`}
