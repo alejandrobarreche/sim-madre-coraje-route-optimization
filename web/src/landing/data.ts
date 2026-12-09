@@ -30,10 +30,20 @@ export type LandingMetrics = {
   };
   fixed_routes?: { year: number } & Record<Waste, FixedRoutes>;
   plan_s1?: { policy_tau: number };
+  estimation_s2?: { by_waste: Record<Waste, FillModel> };
   validation_s2?: {
     trained_until: string;
     by_waste: Record<Waste, Validation>;
   };
+};
+
+/** Lo que publica el modelo de llenado del escenario 2 (S-16, S-18) y que dibuja la portada. */
+export type FillModel = {
+  yearly_growth: number;
+  school_break_factor: number;
+  monthly_factor: Record<string, number>;
+  location_factor: Record<string, number>;
+  observations: { exact: number; censored: number; interval: number };
 };
 
 export type Validation = {

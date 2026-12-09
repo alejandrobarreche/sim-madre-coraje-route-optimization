@@ -179,7 +179,7 @@ export function Landing() {
 
   return (
     <div className="landing" ref={rootRef}>
-      <SiteNav />
+      <SiteNav waste={waste} onWaste={changeWaste} />
       <Petals />
       <main>
         <Hero facts={data?.metrics?.data?.containers} />
@@ -196,14 +196,13 @@ export function Landing() {
         {data && (
           <>
             <Diagnosis metrics={data.metrics} />
-            <Why metrics={data.metrics} network={data.network} />
-            <Rule s1={data.s1} metrics={data.metrics} />
+            <Why metrics={data.metrics} network={data.network} waste={waste} />
+            <Rule s1={data.s1} metrics={data.metrics} waste={waste} />
             <Constraints s1={data.s1} metrics={data.metrics} />
             <CentroBand restricted={data.metrics?.data?.containers.restricted} />
             <RouteScene
               plan={plan}
               waste={waste}
-              onWaste={changeWaste}
               minute={minute}
               onMinute={changeMinute}
               leg={moment.leg}
@@ -211,8 +210,8 @@ export function Landing() {
               containers={containers}
             />
             <Shift plan={plan} waste={waste} />
-            <Estimation metrics={data.metrics} />
-            <Compare metrics={data.metrics} s1={data.s1} s2={data.s2} />
+            <Estimation metrics={data.metrics} waste={waste} />
+            <Compare metrics={data.metrics} s1={data.s1} s2={data.s2} waste={waste} />
             <AppShowcase />
           </>
         )}

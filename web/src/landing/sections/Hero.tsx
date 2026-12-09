@@ -22,7 +22,7 @@ export function Hero({ facts }: { facts?: Facts }) {
 
       <div className="hero-copy">
         <h1 id="hero-title" className="display" data-hero-line>
-          Rutas diarias para la ropa y el aceite
+          <span className="gold">Rutas diarias</span> para la ropa y el aceite
         </h1>
         <p className="lead" data-hero-line>
           Cada mañana elegimos qué contenedores de Madre Coraje en Jerez hay que vaciar y en qué orden pasar

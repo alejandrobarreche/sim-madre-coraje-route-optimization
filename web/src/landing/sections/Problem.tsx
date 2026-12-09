@@ -1,8 +1,7 @@
-import { useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
-import { Assumption, SectionHead, WasteIcon, WasteToggle } from "../ui";
+import { Assumption, SectionHead, WasteIcon } from "../ui";
 
 const NAME: Record<Waste, string> = { TEX: "Ropa", ACE: "Aceite" };
 
@@ -159,8 +158,15 @@ function Bin({ level, tone }: { level: number; tone: "over" | "mid" | "empty" })
 }
 
 /** Por qué una política fija desborda y visita vacíos a la vez: tres contenedores el día que llega el camión. */
-export function Why({ metrics, network }: { metrics: LandingMetrics | null; network: Network }) {
-  const [waste, setWaste] = useState<Waste>("TEX");
+export function Why({
+  metrics,
+  network,
+  waste,
+}: {
+  metrics: LandingMetrics | null;
+  network: Network;
+  waste: Waste;
+}) {
   const h = metrics?.diagnosis?.heterogeneity?.[waste];
   const capacity = network.containers.find((c) => c.waste === waste)?.capacity_kg ?? 0;
   const period = h?.period_days ?? (waste === "TEX" ? 14 : 28);
@@ -181,9 +187,7 @@ export function Why({ metrics, network }: { metrics: LandingMetrics | null; netw
         eyebrow="El problema · por qué falla"
         title={`El camión pasa cada ${period} días, pero cada contenedor se llena a su ritmo`}
         lead={`Así están tres contenedores de ${word} el día que llega el camión. Con la misma fecha para todos, el rápido lleva días rebosando y el lento apenas tiene nada.`}
-      >
-        <WasteToggle value={waste} onChange={setWaste} label="Residuo del ejemplo" />
-      </SectionHead>
+      />
 
       <div className="why-bins" data-reveal-group>
         {bins.map((b) => {

@@ -1,6 +1,7 @@
 import { type MouseEvent, useEffect, useState } from "react";
+import type { Waste } from "../contracts/types";
 import { reducedMotion } from "./motion";
-import { Mark } from "./ui";
+import { Mark, WasteToggle } from "./ui";
 
 // trazos de 24 × 24 para cada sección: un contenedor que rebosa, una señal, una ruta, una curva estimada y la app
 const ICONS = {
@@ -27,16 +28,19 @@ function NavIcon({ d, className }: { d: string; className?: string }) {
   );
 }
 
-const APP = "./app.html#/plan?s=S1&w=TEX";
+const appHref = (w: Waste) => `./app.html#/plan?s=S1&w=${w}`;
+// secciones sobre fondo oscuro: ahí el cristal de la barra lleva la tinta clara
+const DARK = ".hero, .tone-night, .band, .route-scene";
 // lo que dura la salida de la flecha antes de saltar a la app (coincide con nav-app-go en landing.css)
 const LAUNCH_MS = 420;
 
 /**
- * Barra fija y transparente: marca, secciones con su icono agrupadas en un carril (la actual sobre el fondo de la
- * página) y el acceso a la app.
- * En pantallas estrechas las secciones se abren en un panel desde el botón «Secciones».
+ * Barra fija de cristal líquido: marca, secciones con su icono, el residuo que se ve en toda la página y el
+ * acceso a la app. La tinta cambia según el fondo que pasa por debajo. En pantallas estrechas las secciones se
+ * abren en un panel desde el botón «Secciones».
  */
-export function SiteNav() {
+export function SiteNav({ waste, onWaste }: { waste: Waste; onWaste: (w: Waste) => void }) {
+  const [dark, setDark] = useState(true);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [launching, setLaunching] = useState(false);
@@ -52,6 +56,10 @@ export function SiteNav() {
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
       setActive(current);
+      const under = document
+        .elementsFromPoint(window.innerWidth / 2, 34)
+        .find((el) => el.closest("main > section, footer"));
+      setDark(Boolean(under?.closest(DARK)));
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -76,7 +84,7 @@ export function SiteNav() {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reducedMotion()) return;
     e.preventDefault();
     setLaunching(true);
-    window.setTimeout(() => window.location.assign(APP), LAUNCH_MS);
+    window.setTimeout(() => window.location.assign(appHref(waste)), LAUNCH_MS);
   };
 
   const links = (onPick?: () => void) =>
@@ -91,14 +99,14 @@ export function SiteNav() {
             onClick={onPick}
           >
             <NavIcon d={item.icon} />
-            {item.label}
+            <span className="nav-label">{item.label}</span>
           </a>
         </li>
       );
     });
 
   return (
-    <header className="site-nav">
+    <header className={dark ? "site-nav is-dark" : "site-nav"}>
       <a className="nav-brand" href="#inicio" aria-label="Vuelta, inicio">
         <Mark size={24} />
         <span>Vuelta</span>
@@ -107,6 +115,7 @@ export function SiteNav() {
         <ul>{links()}</ul>
       </nav>
       <div className="nav-end">
+        <WasteToggle value={waste} onChange={onWaste} label="Residuo que se ve en la página" />
         <button
           type="button"
           className="nav-menu"
@@ -116,7 +125,7 @@ export function SiteNav() {
         >
           {open ? "Cerrar" : "Secciones"}
         </button>
-        <a className={launching ? "nav-app is-launching" : "nav-app"} href={APP} onClick={launch}>
+        <a className={launching ? "nav-app is-launching" : "nav-app"} href={appHref(waste)} onClick={launch}>
           Abrir la app
           <span className="nav-app-arrow" aria-hidden="true">
             <NavIcon d="M5 12h14M13 6l6 6-6 6" className="nav-app-icon" />
@@ -128,7 +137,7 @@ export function SiteNav() {
           <ul>
             {links(() => setOpen(false))}
             <li className="nav-sheet-app">
-              <a href={APP}>Abrir la app</a>
+              <a href={appHref(waste)}>Abrir la app</a>
             </li>
           </ul>
         </nav>

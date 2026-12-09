@@ -69,7 +69,7 @@ export function WasteToggle(props: { value: Waste; onChange: (w: Waste) => void;
             onChange={() => props.onChange(w)}
           />
           <WasteIcon waste={w} />
-          {w === "TEX" ? "Ropa" : "Aceite"}
+          <span className="toggle-text">{w === "TEX" ? "Ropa" : "Aceite"}</span>
         </label>
       ))}
     </fieldset>

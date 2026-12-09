@@ -1,9 +1,7 @@
-import { useState } from "react";
 import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtDay, fmtDec2, fmtEuro2, fmtInt, fmtKm, fmtNumber } from "../../lib/format";
-import { Dash, DashCard, type DashKpi, DashKpis, DashLegend, StackBar } from "../Dash";
 import { type DayCost, fixedDayCost, type LandingMetrics, planDayCost } from "../data";
-import { SectionHead, WasteToggle } from "../ui";
+import { SectionHead, WasteIcon } from "../ui";
 
 type Column = {
   key: string;
@@ -22,16 +20,16 @@ const fromPlan = (plan: DailyPlan | null) => ({
 });
 
 /**
- * El mismo día con las tres políticas como un panel de la app: indicadores, el coste del día en barras con
- * la misma escala (ruta frente a desbordes) y la tabla con el detalle.
+ * El mismo día con las tres políticas: el coste del día en barras con la misma escala (ruta frente a
+ * desbordes), la tabla con el detalle al lado y tres cifras debajo.
  */
 export function Compare(props: {
   metrics: LandingMetrics | null;
   s1: Record<Waste, ScenarioResult | null>;
   s2: Record<Waste, ScenarioResult | null>;
+  waste: Waste;
 }) {
-  const [waste, setWaste] = useState<Waste>("TEX");
-  const { metrics } = props;
+  const { metrics, waste } = props;
   const year = metrics?.fixed_routes?.year ?? 2025;
   const plan1 = props.s1[waste]?.plan ?? null;
   const plan2 = props.s2[waste]?.plan ?? null;
@@ -59,36 +57,23 @@ export function Compare(props: {
   ];
   const max = Math.max(...columns.map((c) => c.cost?.total ?? 0), 1);
   const s1Saving = saving(s1);
-  const s2Saving = saving(s2);
 
-  const kpis: DashKpi[] = [
-    {
-      label: "Con sensores",
-      value: s1 ? fmtEuro2(s1.total) : "—",
-      sub: s1Saving !== null ? `${fmtEuro2(s1Saving)} menos que las rutas fijas` : undefined,
-      tone: "accent",
-    },
-    {
-      label: "Sin sensores",
-      value: s2 ? fmtEuro2(s2.total) : "—",
-      sub: s2Saving !== null ? `${fmtEuro2(s2Saving)} menos que las rutas fijas` : "en curso",
-    },
-    { label: "Rutas fijas", value: fixed ? fmtEuro2(fixed.total) : "—", sub: `día medio de ${year}` },
+  const figs = [
     {
       label: "Desbordes esperados",
       value: plan1 ? fmtDec2(plan1.kpis.expected_overflows) : "—",
-      sub: diag && days ? `con sensores, frente a ${fmtDec2(diag.overflow_visits / days)} al día` : undefined,
+      sub: diag && days ? `con sensores, frente a ${fmtDec2(diag.overflow_visits / days)} al día` : "",
+      win: true,
     },
     {
       label: "Contenedores visitados",
       value: plan1 ? fmtInt(plan1.kpis.n_containers) : "—",
-      sub: diag && days ? `con sensores, frente a ${fmtNumber(diag.visits / days)} de media` : undefined,
+      sub: diag && days ? `con sensores, frente a ${fmtNumber(diag.visits / days)} de media` : "",
     },
     {
       label: "Recorrido",
-      value: plan1 ? fmtKm(plan1.kpis.km) : "—",
-      unit: "km",
-      sub: routes ? `con sensores, frente a ${fmtKm(routes.km_per_day)} de media` : undefined,
+      value: plan1 ? `${fmtKm(plan1.kpis.km)} km` : "—",
+      sub: routes ? `con sensores, frente a ${fmtKm(routes.km_per_day)} de media` : "",
     },
   ];
 
@@ -102,12 +87,7 @@ export function Compare(props: {
   ];
 
   return (
-    <section
-      className="compare sheet sheet-over"
-      id="comparar"
-      aria-labelledby="compare-title"
-      data-reveal-group
-    >
+    <section className="compare" id="comparar" aria-labelledby="compare-title" data-reveal-group>
       <SectionHead
         id="compare-title"
         eyebrow="Los dos escenarios · el mismo día"
@@ -119,83 +99,89 @@ export function Compare(props: {
         }
       />
 
-      <Dash
-        title={`Un día de recogida · ${date}`}
-        meta={`Frente al día medio de las rutas fijas de ${year}`}
-        controls={<WasteToggle value={waste} onChange={setWaste} label="Residuo de la comparación" />}
-      >
-        <DashKpis items={kpis} />
-        <div className="db-grid">
-          <DashCard title="Coste del día" meta="€, misma escala">
-            <div className="db-rows db-rows-wide">
-              {columns.map((c) => (
-                <div key={c.key} className="db-row">
-                  <p className="db-row-label">
-                    {c.label}
-                    <span>{c.when}</span>
-                  </p>
-                  <StackBar
-                    max={max}
-                    total={c.cost ? fmtEuro2(c.cost.total) : "En curso"}
-                    segments={
-                      c.cost
-                        ? [
-                            {
-                              key: "route",
-                              value: c.cost.route,
-                              tone: c.key === "s1" ? "ink" : "faint",
-                              label: fmtEuro2(c.cost.route),
-                            },
-                            {
-                              key: "over",
-                              value: c.cost.overflow,
-                              tone: "accent",
-                              label: fmtEuro2(c.cost.overflow),
-                            },
-                          ]
-                        : []
-                    }
-                  />
+      <div className="panel" data-reveal-group>
+        <figure className="panel-g" data-reveal>
+          <p className="lab">
+            <WasteIcon waste={waste} />
+            Coste de un día de recogida de {waste === "TEX" ? "ropa" : "aceite"}, en euros y con la misma
+            escala
+          </p>
+          <div className="cost-rows">
+            {columns.map((c) => (
+              <div key={c.key} className={c.key === "s1" ? "cost-row is-ours" : "cost-row"}>
+                <p className="cost-label">
+                  {c.label}
+                  <span>{c.when}</span>
+                </p>
+                <div className="cost-track">
+                  {c.cost ? (
+                    <>
+                      <span
+                        className="cost-route"
+                        style={{ width: `${(c.cost.route / max) * 100}%` }}
+                        title={`Ruta: ${fmtEuro2(c.cost.route)}`}
+                      />
+                      <span
+                        className="cost-over"
+                        style={{ width: `${(c.cost.overflow / max) * 100}%` }}
+                        title={`Desbordes: ${fmtEuro2(c.cost.overflow)}`}
+                      />
+                    </>
+                  ) : null}
                 </div>
-              ))}
-            </div>
-            <DashLegend
-              items={[
-                { tone: "faint", label: "Ruta: km y conductor" },
-                { tone: "accent", label: "Desbordes" },
-              ]}
-            />
-          </DashCard>
-          <DashCard title="Detalle del día">
-            <table className="db-table">
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className="visually-hidden">Indicador</span>
+                <p className="cost-total">{c.cost ? fmtEuro2(c.cost.total) : "En curso"}</p>
+              </div>
+            ))}
+          </div>
+          <ul className="cost-legend">
+            <li>
+              <span className="cost-dot cost-route" /> Ruta: km y conductor
+            </li>
+            <li>
+              <span className="cost-dot cost-over" /> Desbordes
+            </li>
+          </ul>
+        </figure>
+        <div className="panel-c" data-reveal>
+          <p className="lab">El detalle del día</p>
+          <table className="cost-table">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="visually-hidden">Indicador</span>
+                </th>
+                {columns.map((c) => (
+                  <th key={c.key} scope="col" className={c.key === "s1" ? "num is-ours" : "num"}>
+                    {c.label}
                   </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.label} className={r.strong ? "is-strong" : undefined}>
+                  <th scope="row">{r.label}</th>
                   {columns.map((c) => (
-                    <th key={c.key} scope="col" className={c.key === "s1" ? "num is-ours" : "num"}>
-                      {c.label}
-                    </th>
+                    <td key={c.key} className={c.key === "s1" ? "num is-ours" : "num"}>
+                      {r.get(c)}
+                    </td>
                   ))}
                 </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.label} className={r.strong ? "is-strong" : undefined}>
-                    <th scope="row">{r.label}</th>
-                    {columns.map((c) => (
-                      <td key={c.key} className={c.key === "s1" ? "num is-ours" : "num"}>
-                        {r.get(c)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </DashCard>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </Dash>
+      </div>
+
+      <dl className="figs compare-figs" data-reveal>
+        {figs.map((f) => (
+          <div key={f.label} className={f.win ? "is-win" : undefined}>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+            <span>{f.sub}</span>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

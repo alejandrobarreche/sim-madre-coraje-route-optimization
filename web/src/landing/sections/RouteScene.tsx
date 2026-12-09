@@ -14,7 +14,6 @@ import {
 } from "../../lib/format";
 import type { Leg } from "../../lib/journey";
 import { palette } from "../palette";
-import { WasteToggle } from "../ui";
 
 type Step = { time: string; title: string; text: string };
 
@@ -69,7 +68,6 @@ function describe(leg: Leg | null, minute: number, end: number | null): string {
 export function RouteScene(props: {
   plan: DailyPlan | null;
   waste: Waste;
-  onWaste: (w: Waste) => void;
   minute: number;
   onMinute: (m: number) => void;
   leg: Leg | null;
@@ -106,7 +104,6 @@ export function RouteScene(props: {
           <h3 id="route-title" className="heading">
             La ruta del lunes 23
           </h3>
-          <WasteToggle value={waste} onChange={props.onWaste} label="Residuo de la ruta" />
           <p className="clock">
             <span className="clock-time">{fmtClock(minute)}</span>
             <span className="clock-status">{describe(leg, minute, end)}</span>
