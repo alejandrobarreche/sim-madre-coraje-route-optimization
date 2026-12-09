@@ -486,6 +486,15 @@ main > section.hero {
   fill: currentColor;
   stroke: none;
 }
+@keyframes vine-sway {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
 /* pétalos: lienzo fijo por encima de las secciones y por debajo de la barra */
 .petals {
   position: fixed;
@@ -571,6 +580,16 @@ main > section.hero {
   padding: 0.95em 1.1em;
   font-size: var(--step-body);
 }
+.nav-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  width: 17px;
+  height: 17px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .nav-links a:hover,
 .nav-sheet a:hover {
   color: var(--ink);
@@ -622,11 +641,44 @@ main > section.hero {
 .nav-app:active {
   transform: scale(0.97);
 }
-/* al pulsar, el botón se rellena de tinta y la app se abre en cuanto termina */
+/* la flecha: se asoma al pasar por encima y, al pulsar, sale por la derecha y vuelve a entrar */
+.nav-app-arrow {
+  display: inline-flex;
+  overflow: hidden;
+}
+.nav-app-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+.nav-app:hover .nav-app-icon {
+  transform: translateX(2px);
+}
 .nav-app.is-launching {
   border-color: var(--ink);
   background: var(--ink);
   color: var(--ground);
+}
+.nav-app.is-launching .nav-app-icon {
+  color: var(--accent);
+  animation: nav-app-go 0.42s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+@keyframes nav-app-go {
+  0% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(120%);
+  }
+  46% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(0);
+  }
 }
 
 .nav-sheet {
@@ -2272,6 +2324,31 @@ main > section.route-scene {
   margin-top: clamp(64px, 6vw, 120px);
   padding: var(--gap) var(--page-pad) 40px;
   background: var(--ground);
+}
+/* buganvilla anclada a la palabra: cuelga desde arriba del pie por detrás de «elta» y acaba antes de las
+   columnas */
+.footer-word {
+  position: relative;
+}
+.footer-vine {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--gap) * -1 - 0.3em);
+  right: -12%;
+  width: max(76%, 260px);
+  pointer-events: none;
+}
+.footer-vine img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 40% 0;
+  animation: vine-sway 9s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-vine img {
+    animation: none;
+  }
 }
 .footer-word {
   -webkit-text-stroke: 0.06em var(--ground);

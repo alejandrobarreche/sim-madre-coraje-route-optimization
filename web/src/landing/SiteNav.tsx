@@ -2,20 +2,37 @@ import { type MouseEvent, useEffect, useState } from "react";
 import { reducedMotion } from "./motion";
 import { Mark } from "./ui";
 
+// trazos de 24 × 24 para cada sección: un contenedor que rebosa, una señal, una ruta, una curva estimada y la app
+const ICONS = {
+  problema: "M5 9h14l-1.2 11H6.2zM4 9h16M9 5.5c0-1 1-1.5 2-1.5s1.5.8 2.5.8S15 4 15 4",
+  sensores: "M12 20v-6M8.5 10.5a5 5 0 0 1 7 0M5.6 7.6a9 9 0 0 1 12.8 0M12 14h.01",
+  ruta: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
+  "sin-sensores": "M4 20h16M4 16c3 0 4-8 8-8s5 5 8 5M4 16v4",
+  app: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 9h16M9 9v11",
+} as const;
+
 export const NAV = [
-  { href: "#problema", label: "El problema" },
-  { href: "#sensores", label: "Con sensores" },
-  { href: "#ruta", label: "La ruta" },
-  { href: "#sin-sensores", label: "Sin sensores" },
-  { href: "#app", label: "La app" },
+  { href: "#problema", label: "El problema", icon: ICONS.problema },
+  { href: "#sensores", label: "Con sensores", icon: ICONS.sensores },
+  { href: "#ruta", label: "La ruta", icon: ICONS.ruta },
+  { href: "#sin-sensores", label: "Sin sensores", icon: ICONS["sin-sensores"] },
+  { href: "#app", label: "La app", icon: ICONS.app },
 ];
 
+function NavIcon({ d, className }: { d: string; className?: string }) {
+  return (
+    <svg className={className ?? "nav-icon"} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
 const APP = "./app.html#/plan?s=S1&w=TEX";
-// lo que tarda el botón en rellenarse antes de saltar a la app (la transición de .nav-app en landing.css)
-const LAUNCH_MS = 220;
+// lo que dura la salida de la flecha antes de saltar a la app (coincide con nav-app-go en landing.css)
+const LAUNCH_MS = 420;
 
 /**
- * Barra fija y transparente: marca, secciones agrupadas en un carril (la actual sobre el fondo de la
+ * Barra fija y transparente: marca, secciones con su icono agrupadas en un carril (la actual sobre el fondo de la
  * página) y el acceso a la app.
  * En pantallas estrechas las secciones se abren en un panel desde el botón «Secciones».
  */
@@ -39,7 +56,7 @@ export function SiteNav() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
-    // al volver atrás desde la app el navegador puede restaurar la página con el botón aún relleno
+    // al volver atrás desde la app el navegador puede restaurar la página con la flecha a medio animar
     const onShow = () => setLaunching(false);
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -73,6 +90,7 @@ export function SiteNav() {
             aria-current={current ? "location" : undefined}
             onClick={onPick}
           >
+            <NavIcon d={item.icon} />
             {item.label}
           </a>
         </li>
@@ -100,6 +118,9 @@ export function SiteNav() {
         </button>
         <a className={launching ? "nav-app is-launching" : "nav-app"} href={APP} onClick={launch}>
           Abrir la app
+          <span className="nav-app-arrow" aria-hidden="true">
+            <NavIcon d="M5 12h14M13 6l6 6-6 6" className="nav-app-icon" />
+          </span>
         </a>
       </div>
       {open && (

@@ -21,6 +21,16 @@ export function Footer() {
           <Mark size={240} />
         </span>
         <h2 id="footer-title" className="footer-word" data-reveal>
+          {/* buganvilla como la de la portada: cuelga desde arriba del pie por detrás de «elta» */}
+          <span className="footer-vine" aria-hidden="true">
+            <img
+              src="./landing/flora/enredadera-corta.webp"
+              alt=""
+              width="1000"
+              height="961"
+              loading="lazy"
+            />
+          </span>
           Vuelta
         </h2>
       </div>
