@@ -42,10 +42,10 @@ export function AppShowcase() {
             <div className="folder-tab">
               <h3 id={`folder-${i}`}>{v.tab}</h3>
             </div>
-            <p className="folder-who">{v.who}</p>
             <div className="folder-body">
               <img src={v.image} alt={v.alt} width="1440" height="900" />
               <div className="folder-text">
+                <p className="folder-who">{v.who}</p>
                 <p>{v.text}</p>
                 <a className="button" href={v.href}>
                   Abrir {v.tab.toLowerCase()}

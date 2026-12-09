@@ -139,7 +139,7 @@ a {
 .mark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 36px;
   padding: 0 8px;
   text-decoration: none;
@@ -173,7 +173,7 @@ nav {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 34px;
   padding: 0 8px;
   border-radius: var(--radius-control);
@@ -198,12 +198,12 @@ nav {
 .sidebar-foot {
   margin-top: auto;
   display: grid;
-  gap: 6px;
+  gap: 8px;
   padding: 0 8px;
 }
 
 .back-link {
-  margin: 0 -8px 10px;
+  margin: 0 -8px 8px;
   color: var(--text);
   font-weight: 500;
 }
@@ -268,7 +268,7 @@ nav {
 
 .title-text {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -297,7 +297,7 @@ h1 {
   display: inline-flex;
   gap: 2px;
   margin: 0;
-  padding: 3px;
+  padding: 4px;
   border: 0;
   border-radius: 10px;
   background: var(--ground);
@@ -341,7 +341,7 @@ h1 {
   justify-content: center;
   gap: 8px;
   height: var(--control-height);
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: var(--radius-control);
   border: 1px solid transparent;
   font: 500 var(--fs-sm) / 1 var(--font);
@@ -405,7 +405,7 @@ h1 {
   align-items: baseline;
   justify-content: space-between;
   gap: 4px 16px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .card-head h2 {
@@ -440,7 +440,7 @@ h1 {
 }
 
 .empty {
-  padding: 14px;
+  padding: 16px;
   border: 1px dashed var(--control);
   border-radius: 8px;
   color: var(--muted);
@@ -482,7 +482,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 16px;
+  gap: 8px 16px;
   font-size: var(--fs-xs);
   color: var(--muted);
 }
@@ -490,7 +490,7 @@ h1 {
 .legend-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .ramp {
@@ -521,7 +521,7 @@ h1 {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-right: 8px;
   flex: none;
 }
 
@@ -540,7 +540,7 @@ h1 {
   display: block;
   width: max-content;
   margin: 0 auto;
-  padding: 0 6px;
+  padding: 0 8px;
   border-radius: 4px;
   background: rgb(255 255 255 / 0.85);
   color: var(--primary-strong);
@@ -584,7 +584,7 @@ h1 {
   display: grid;
   align-content: start;
   gap: 2px;
-  padding: 10px 12px 12px;
+  padding: 8px 12px 12px;
   border-left: 1px solid var(--rule);
 }
 
@@ -767,7 +767,7 @@ h1 {
 .tl-readout strong {
   color: var(--text);
   font-weight: 600;
-  margin-right: 6px;
+  margin-right: 8px;
 }
 
 .tl-loads {
@@ -775,20 +775,20 @@ h1 {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tl-loads li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 12px;
+  gap: 8px 12px;
   align-items: center;
 }
 
 .tl-trip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-weight: 500;
 }
 
@@ -874,7 +874,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--fs-xs);
   line-height: var(--lh-body);
   color: var(--muted);
@@ -1031,9 +1031,9 @@ h1 {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 4px 14px;
+  gap: 4px 16px;
   min-height: 68px;
-  padding: 10px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -1060,7 +1060,7 @@ h1 {
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .tags:empty {
@@ -1274,7 +1274,7 @@ h1 {
   }
 
   .segmented button {
-    padding: 0 9px;
+    padding: 0 8px;
     font-size: var(--fs-xs);
   }
 
@@ -1331,7 +1331,7 @@ h1 {
   .facts > div,
   .facts > div:first-child {
     border-left: 0;
-    padding: 10px 0;
+    padding: 8px 0;
     border-top: 1px solid var(--rule);
   }
 

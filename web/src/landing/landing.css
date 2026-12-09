@@ -37,6 +37,7 @@
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-sub: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
   --step-head: clamp(2rem, 1.1rem + 3.9vw, 4.75rem);
   --step-display: clamp(2.75rem, 0.9rem + 6.6vw, 7.75rem);
 
@@ -429,7 +430,7 @@ main > section.hero {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px 34px;
+  gap: 16px 32px;
   margin-top: 44px;
 }
 .hero .text-link {
@@ -491,8 +492,8 @@ main > section.hero {
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 16px 7px 8px;
+  gap: 8px;
+  padding: 8px 16px 8px 8px;
   color: var(--ink);
   font-size: var(--step-body);
   font-weight: 600;
@@ -500,7 +501,7 @@ main > section.hero {
   text-decoration: none;
 }
 .nav-links {
-  padding: 5px;
+  padding: 4px;
 }
 .nav-links ul,
 .nav-sheet ul {
@@ -605,7 +606,7 @@ main > section.hero {
 
 /* ---------- cabecera de sección: título y entradilla ---------- */
 .section-head .lead {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 
 /* ---------- diagnóstico: una barra por residuo y las cifras debajo ---------- */
@@ -667,7 +668,7 @@ main > section.hero {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 14px;
+  gap: 4px 16px;
 }
 .db-title {
   font-size: 18px;
@@ -679,12 +680,12 @@ main > section.hero {
   color: var(--muted);
 }
 .db .toggle {
-  padding: 3px;
+  padding: 4px;
   border-radius: 10px;
   background: #ebebe6;
 }
 .db .toggle label {
-  padding: 7px 13px;
+  padding: 8px 12px;
   border-radius: 7px;
   color: var(--muted);
   font-size: 12px;
@@ -731,7 +732,7 @@ main > section.hero {
   display: grid;
   align-content: start;
   gap: 2px;
-  padding: 14px 16px 16px;
+  padding: 16px 16px 16px;
   background: var(--panel);
 }
 .db-kpi.is-accent {
@@ -776,7 +777,7 @@ main > section.hero {
   align-content: stretch;
 }
 .db-split .db-kpi {
-  padding: 18px 20px;
+  padding: 16px 20px;
 }
 .db-split .db-kpi-value {
   font-size: 28px;
@@ -796,7 +797,7 @@ main > section.hero {
   align-content: start;
   gap: 16px;
   min-width: 0;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border: 1px solid var(--border);
   border-radius: 12px;
 }
@@ -819,7 +820,7 @@ main > section.hero {
 }
 .db-rows {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 .db-row {
   display: grid;
@@ -834,7 +835,7 @@ main > section.hero {
 .db-stack {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .db-stack-track {
   flex: 1;
@@ -891,7 +892,7 @@ main > section.hero {
 .db-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 8px 16px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -931,31 +932,39 @@ main > section.hero {
   border-bottom-color: rgb(255 255 255 / 0.08);
   background: transparent;
 }
-/* cada indicador y cada tarjeta es una pieza de cristal propia, con su borde de luz arriba */
+/* dentro del panel de cristal no hay más cajas: indicadores y gráficos se separan con espacio y un filete */
 .db-dark .db-kpis {
-  gap: 10px;
+  gap: 0 24px;
   overflow: visible;
   border: 0;
   border-radius: 0;
   background: transparent;
 }
-.db-dark .db-kpi,
-.db-dark .db-card {
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 14px;
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 50%), rgb(255 255 255 / 0.03);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+.db-dark {
+  --sep: var(--border);
 }
-.db-dark .db-kpi.is-accent {
-  box-shadow:
-    inset 0 3px 0 var(--accent),
-    inset 0 1px 0 rgb(255 255 255 / 0.12);
+.db-glass {
+  --sep: rgb(22 20 18 / 0.12);
 }
-.db-dark .db-kpi.is-ice {
-  box-shadow:
-    inset 0 3px 0 var(--ice),
-    inset 0 1px 0 rgb(255 255 255 / 0.12);
+:is(.db-dark, .db-glass) .db-kpi,
+:is(.db-dark, .db-glass) .db-card {
+  border: 0;
+  border-top: 1px solid var(--sep);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:is(.db-dark, .db-glass) .db-kpi {
+  padding: 16px 0 20px;
+}
+:is(.db-dark, .db-glass) .db-card {
+  padding: 16px 0 0;
+}
+:is(.db-dark, .db-glass) .db-kpi.is-accent {
+  border-top: 2px solid var(--accent);
+}
+:is(.db-dark, .db-glass) .db-kpi.is-ice {
+  border-top: 2px solid var(--ice);
 }
 .db-dark .toggle {
   border: 1px solid rgb(255 255 255 / 0.14);
@@ -977,7 +986,7 @@ main > section.hero {
 .why-text {
   grid-column: 1 / span 4;
   display: grid;
-  gap: 22px;
+  gap: 24px;
 }
 .why-text .heading {
   margin-bottom: 12px;
@@ -1053,7 +1062,7 @@ main > section.hero {
   border-radius: var(--radius);
 }
 .risk-group {
-  margin-top: 30px;
+  margin-top: 32px;
 }
 .risk-head {
   margin-bottom: 12px;
@@ -1061,7 +1070,7 @@ main > section.hero {
 .gauges {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .gauge {
   width: 32px;
@@ -1100,7 +1109,7 @@ main > section.equations {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  padding-block: var(--gap) calc(clamp(96px, 9vw, 150px) + var(--sheet-r));
+  padding-block: var(--gap) calc(clamp(96px, 9vw, 152px) + var(--sheet-r));
   background: var(--ground);
 }
 .equations > * {
@@ -1115,8 +1124,8 @@ main > section.equations {
 }
 .objective {
   display: grid;
-  gap: 14px;
-  padding: 28px 30px;
+  gap: 16px;
+  padding: 28px 32px;
   border-radius: var(--radius);
   background: var(--ink);
   color: var(--ground);
@@ -1140,19 +1149,18 @@ main > section.equations {
 .pieces {
   grid-column: 7 / span 6;
   display: grid;
-  gap: 8px;
+  border-bottom: 1px solid var(--table-line);
 }
+/* una lista con filetes, no una pila de tarjetas: el único bloque con fondo es el objetivo */
 .piece {
-  border-radius: 14px;
-  background: var(--surface);
-  transition: background-color 0.2s ease;
+  border-top: 1px solid var(--table-line);
 }
 .piece summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 22px 26px;
+  padding: 24px 0;
   cursor: pointer;
   list-style: none;
 }
@@ -1193,13 +1201,13 @@ main > section.equations {
 .piece-body {
   display: grid;
   gap: 16px;
-  padding: 0 26px 26px;
+  padding: 0 0 32px;
 }
 .piece-body > * {
   min-width: 0;
 }
 .piece-body .tex-block {
-  padding: 18px 20px;
+  padding: 16px 20px;
   background: var(--ground);
   font-size: 1.08em;
 }
@@ -1215,7 +1223,7 @@ main > section.equations {
 }
 .symbols {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
 }
 .symbols div {
@@ -1244,18 +1252,11 @@ main > section.equations {
   }
 }
 
-/* las fórmulas en cristal: piezas claras y el objetivo oscuro, sobre luz suave */
+/* el objetivo en cristal oscuro sobre luz suave; las piezas, en lista */
 main > section.equations {
   background:
     radial-gradient(32% 36% at 90% 22%, rgb(61 130 214 / 0.16), transparent 70%),
     radial-gradient(36% 40% at 6% 88%, rgb(227 162 26 / 0.22), transparent 70%), var(--ground);
-}
-.equations .piece {
-  border: 1px solid var(--glass-light-edge);
-  background: var(--glass-light);
-  box-shadow: var(--glass-light-shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%);
 }
 .equations .piece-body .tex-block {
   border-radius: 10px;
@@ -1296,10 +1297,10 @@ main > section.band {
   z-index: 1;
   justify-self: end;
   display: grid;
-  gap: 18px;
+  gap: 16px;
   max-width: 560px;
   margin: 0 var(--page-pad) 48px;
-  padding: 36px 38px;
+  padding: 36px 40px;
   border: 1px solid var(--glass-light-edge);
   border-radius: var(--radius);
   background: var(--glass-light-strong);
@@ -1347,12 +1348,12 @@ main > section.route-scene {
 }
 .route-panel .heading {
   font-size: min(var(--step-head), 4.2vw);
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .clock {
   display: grid;
   gap: 4px;
-  margin: 26px 0 14px;
+  margin: 24px 0 16px;
 }
 .clock-time {
   font-size: var(--step-head);
@@ -1387,8 +1388,8 @@ main > section.route-scene {
 .kpis {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px 22px;
-  margin: 26px 0;
+  gap: 16px 24px;
+  margin: 24px 0;
 }
 .kpis dt {
   font-size: var(--step-small);
@@ -1402,7 +1403,7 @@ main > section.route-scene {
 }
 .scrub {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--step-small);
   color: var(--muted);
 }
@@ -1411,15 +1412,15 @@ main > section.route-scene {
   accent-color: var(--accent);
 }
 .route-hint {
-  margin-top: 10px;
+  margin-top: 8px;
   font-size: var(--step-small);
   color: var(--muted);
 }
 .route-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 18px 0 0;
+  gap: 8px 16px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
   font-size: var(--step-small);
@@ -1450,7 +1451,7 @@ main > section.route-scene {
   display: grid;
   gap: 8px;
   max-width: 400px;
-  padding: 26px 28px;
+  padding: 24px 28px;
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: var(--radius);
   background: var(--glass-dark);
@@ -1482,7 +1483,7 @@ main > section.route-scene {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: start;
-  padding-block: clamp(64px, 7vw, 110px) 0;
+  padding-block: clamp(64px, 7vw, 112px) 0;
 }
 .shift-head {
   grid-column: 1 / span 4;
@@ -1495,7 +1496,7 @@ main > section.route-scene {
 }
 .timeline {
   grid-column: 6 / span 7;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
 }
 .timeline-track {
   position: relative;
@@ -1550,7 +1551,7 @@ main > section.route-scene {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
   font-size: var(--step-small);
@@ -1590,17 +1591,14 @@ main > section.route-scene {
   grid-column: 8 / span 5;
 }
 .menu-category {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
   margin: 96px 0 40px;
 }
 .menu-category h3 {
   margin: 0;
   font-family: var(--font);
-  font-size: var(--step-head);
+  font-size: var(--step-sub);
   font-weight: 600;
-  line-height: var(--lh-head);
+  line-height: var(--lh-sub);
   letter-spacing: -0.02em;
 }
 .menu-items {
@@ -1613,7 +1611,7 @@ main > section.route-scene {
 }
 .menu-items li {
   display: flex;
-  gap: 18px;
+  gap: 16px;
 }
 .menu-dot {
   flex: none;
@@ -1633,7 +1631,7 @@ main > section.route-scene {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .menu-note {
   font-size: var(--step-small);
@@ -1663,7 +1661,7 @@ main > section.route-scene {
   border-radius: 50%;
 }
 .disc-photo figcaption {
-  margin-top: 14px;
+  margin-top: 16px;
   text-align: center;
 }
 .validation {
@@ -1722,7 +1720,7 @@ main > section.route-scene {
 }
 .db-table th,
 .db-table td {
-  padding: 8px 0 8px 10px;
+  padding: 8px 0 8px 8px;
   border-bottom: 1px solid var(--rule);
   text-align: left;
   font-weight: 400;
@@ -1777,23 +1775,11 @@ main > section.route-scene {
   background: transparent;
 }
 .db-glass .db-kpis {
-  gap: 10px;
+  gap: 0 24px;
   overflow: visible;
   border: 0;
   border-radius: 0;
   background: transparent;
-}
-.db-glass .db-kpi,
-.db-glass .db-card {
-  border: 1px solid var(--glass-light-edge);
-  border-radius: 14px;
-  background: var(--glass-light);
-  box-shadow: var(--glass-light-shadow);
-}
-.db-glass .db-kpi.is-accent {
-  box-shadow:
-    inset 0 3px 0 var(--accent),
-    var(--glass-light-shadow);
 }
 .db-glass .toggle {
   border: 1px solid var(--glass-light-edge);
@@ -1841,7 +1827,7 @@ main > section.route-scene {
   align-items: center;
   height: 46px;
   min-width: 260px;
-  padding: 0 26px;
+  padding: 0 24px;
   background: inherit;
   border-radius: 23px 23px 0 0;
 }
@@ -1860,9 +1846,6 @@ main > section.route-scene {
   font-weight: 600;
 }
 .folder-who {
-  position: absolute;
-  top: 20px;
-  right: var(--page-pad);
   font-size: var(--step-small);
   color: var(--muted);
 }
@@ -1885,8 +1868,23 @@ main > section.route-scene {
 .folder-text {
   grid-column: 9 / span 4;
   display: grid;
-  gap: 28px;
+  gap: 24px;
   justify-items: start;
+}
+/* para quién es cada vista, pegado a su texto: el antetítulo de la carpeta */
+.folder-text .folder-who {
+  margin-bottom: -16px;
+}
+/* el plan, la vista principal, abre con la captura a la izquierda; las otras dos alternan para no repetir */
+@media (min-width: 1101px) {
+  .folder-2 .folder-body img {
+    grid-column: 5 / span 8;
+    grid-row: 1;
+  }
+  .folder-2 .folder-text {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+  }
 }
 
 /* ---------- plantas de patio ---------- */
@@ -1948,7 +1946,7 @@ main > section.route-scene {
 .footer-mark {
   display: flex;
   align-items: center;
-  gap: clamp(18px, 3vw, 48px);
+  gap: clamp(16px, 3vw, 48px);
   color: var(--ink);
 }
 .footer-mark svg {
@@ -1985,7 +1983,7 @@ main > section.route-scene {
   color: var(--accent);
 }
 .footer-head {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   color: var(--ink);
   font-weight: 600;
 }
@@ -2087,16 +2085,16 @@ main > section.route-scene {
     height: 26px;
   }
   .piece summary {
-    padding: 18px 18px;
+    padding: 16px 16px;
   }
   .piece-body {
-    padding: 0 18px 20px;
+    padding: 0 16px 20px;
   }
   .symbols div {
     grid-template-columns: 7rem 1fr;
   }
   .objective {
-    padding: 22px 20px;
+    padding: 24px 20px;
   }
   .band-copy {
     margin: 0 12px 12px;
@@ -2139,7 +2137,7 @@ main > section.route-scene {
   }
   .route-panel {
     grid-column: 1 / -1;
-    padding: 18px;
+    padding: 16px;
     border-radius: var(--radius);
   }
   .route-panel .heading {
@@ -2147,14 +2145,14 @@ main > section.route-scene {
     margin-bottom: 12px;
   }
   .clock {
-    margin: 14px 0 10px;
+    margin: 16px 0 8px;
   }
   .clock-time {
     font-size: 2.5rem;
   }
   .kpis {
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 8px;
     margin: 16px 0;
   }
   .kpis dd {
@@ -2184,20 +2182,16 @@ main > section.route-scene {
   }
   .validation dl {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
   }
   .folder {
     position: relative;
     top: auto;
     min-height: 0;
-    margin-top: 62px;
+    margin-top: 64px;
   }
   .folder-tab {
     min-width: 0;
-  }
-  .folder-who {
-    position: static;
-    padding-top: 16px;
   }
   .folder-body {
     padding-top: 20px;
@@ -2227,19 +2221,19 @@ main > section.route-scene {
     );
   }
   .hero .lead {
-    margin-top: 22px;
+    margin-top: 24px;
   }
   .actions {
-    margin-top: 30px;
+    margin-top: 32px;
   }
   .db-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .db-body {
-    padding: 14px;
+    padding: 16px;
   }
   .db-card {
-    padding: 14px;
+    padding: 16px;
   }
   .db-kpi-value,
   .db-split .db-kpi-value {
@@ -2249,11 +2243,11 @@ main > section.route-scene {
   .db-row,
   .db-rows-wide .db-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    gap: 8px;
   }
   .db-row-label span {
     display: inline;
-    margin-left: 6px;
+    margin-left: 8px;
   }
   .db-seg span {
     display: none;
@@ -2266,6 +2260,6 @@ main > section.route-scene {
   }
   .db-table th,
   .db-table td {
-    padding-left: 6px;
+    padding-left: 8px;
   }
 }

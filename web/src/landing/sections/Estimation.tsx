@@ -71,7 +71,6 @@ export function Estimation({ metrics }: { metrics: LandingMetrics | null }) {
       <div className="menu">
         <div className="menu-category" data-reveal>
           <h3>Trampas del histórico</h3>
-          <span className="muted">{traps.length}</span>
         </div>
         <ul className="menu-items">
           {traps.map((item) => (
@@ -90,7 +89,6 @@ export function Estimation({ metrics }: { metrics: LandingMetrics | null }) {
 
         <div className="menu-category" data-reveal>
           <h3>Lo que mueve el llenado</h3>
-          <span className="muted">{drivers.length}</span>
         </div>
         <div className="menu-split">
           <ul className="menu-items menu-items-single">
