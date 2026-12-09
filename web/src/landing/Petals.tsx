@@ -100,7 +100,7 @@ export function Petals() {
     // más a la izquierda que a la derecha: un azar uniforme elevado a 1,6
     const column = () => rand(0, 1) ** 1.6 * 0.66 - 0.04;
     const spawn = (anywhere: boolean): Piece => {
-      const flower = Math.random() < 0.28;
+      const flower = false;
       const z = rand(0.6, 1.5);
       const hue = rand(326, 338);
       return {

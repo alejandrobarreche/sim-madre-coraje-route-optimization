@@ -24,7 +24,7 @@ export function setupMotion(root: HTMLElement): () => void {
     const onAnchor = (event: MouseEvent) => {
       const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       const hash = link?.getAttribute("href");
-      if (!hash || hash.length < 2) return;
+      if (!hash || hash.length < 2 || hash.startsWith("#/")) return;
       const target = document.querySelector(hash);
       if (!target) return;
       event.preventDefault();

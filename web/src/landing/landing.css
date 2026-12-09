@@ -68,11 +68,11 @@
   /* un solo radio para paneles y fotos: nada de esquinas gigantes asimétricas */
   --radius: 18px;
   /* controles: esquina media, ni píldora ni recta; los segmentos interiores, algo menos */
-  --radius-control: 10px;
-  --radius-inner: 7px;
+  --radius-control: 14px;
+  --radius-inner: 10px;
   /* barra de navegación */
-  --nav-h: 68px;
-  --nav-fs: 1.0625rem;
+  --nav-h: 60px;
+  --nav-fs: 0.975rem;
 }
 
 *,
@@ -2475,5 +2475,37 @@ main > section.route-scene {
   }
   .hero .lead {
     margin-top: 24px;
+  }
+}
+
+/* ---------- pestañas: cada una empieza bajo la barra y las hojas no se montan sobre nada ---------- */
+main.is-page > section:first-child {
+  margin-top: 0;
+  padding-top: calc(var(--nav-h) + clamp(32px, 3vw, 48px));
+}
+.scenarios {
+  padding-block: var(--gap);
+}
+.scenario-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--col-gap);
+  margin-top: clamp(28px, 3vw, 44px);
+}
+.scenario-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: clamp(22px, 2.4vw, 34px);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.scenario-card .button {
+  justify-self: start;
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  .scenario-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -13,12 +13,19 @@ const ICONS = {
 } as const;
 
 export const NAV = [
-  { href: "#problema", label: "El problema", icon: ICONS.problema },
-  { href: "#sensores", label: "Con sensores", icon: ICONS.sensores },
-  { href: "#ruta", label: "La ruta", icon: ICONS.ruta },
-  { href: "#sin-sensores", label: "Sin sensores", icon: ICONS["sin-sensores"] },
-  { href: "#app", label: "La app", icon: ICONS.app },
-];
+  { id: "problema", label: "El problema", icon: ICONS.problema },
+  { id: "escenario-1", label: "Escenario 1", icon: ICONS.sensores },
+  { id: "escenario-2", label: "Escenario 2", icon: ICONS["sin-sensores"] },
+  { id: "comparar", label: "Comparar", icon: ICONS.ruta },
+  { id: "app", label: "La app", icon: ICONS.app },
+] as const;
+
+export type TabId = "inicio" | (typeof NAV)[number]["id"];
+
+export const tabFromHash = (hash: string): TabId => {
+  const id = hash.replace(/^#\/?/, "");
+  return NAV.find((item) => item.id === id)?.id ?? "inicio";
+};
 
 function NavIcon({ d, className }: { d: string; className?: string }) {
   return (
@@ -30,32 +37,23 @@ function NavIcon({ d, className }: { d: string; className?: string }) {
 
 const appHref = (w: Waste) => `./app.html#/plan?s=S1&w=${w}`;
 // secciones sobre fondo oscuro: ahí el cristal de la barra lleva la tinta clara
-const DARK = ".hero, .tone-night, .band, .route-scene";
+const DARK = ".hero, .tone-night, .band";
 // lo que dura la salida de la flecha antes de saltar a la app (coincide con nav-app-go en landing.css)
 const LAUNCH_MS = 420;
 
 /**
- * Barra fija de cristal líquido: marca, secciones con su icono, el residuo que se ve en toda la página y el
- * acceso a la app. La tinta cambia según el fondo que pasa por debajo. En pantallas estrechas las secciones se
+ * Barra fija de cristal líquido: marca, pestañas con su icono, el residuo que se ve en toda la página y el
+ * acceso a la app. Cada pestaña es una ruta de hash. La tinta cambia según el fondo que pasa por debajo. En pantallas estrechas las secciones se
  * abren en un panel desde el botón «Secciones».
  */
-export function SiteNav({ waste, onWaste }: { waste: Waste; onWaste: (w: Waste) => void }) {
+export function SiteNav({ tab, waste, onWaste }: { tab: TabId; waste: Waste; onWaste: (w: Waste) => void }) {
   const [dark, setDark] = useState(true);
-  const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [launching, setLaunching] = useState(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: recalcula el fondo bajo la barra al cambiar de pestaña
   useEffect(() => {
-    const ids = NAV.map((item) => item.href.slice(1));
-    // la sección actual es la última cuyo comienzo ya ha pasado el 40 % de la pantalla
     const update = () => {
-      const line = window.innerHeight * 0.4;
-      let current: string | null = null;
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) current = id;
-      }
-      setActive(current);
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 34)
         .find((el) => el.closest("main > section, footer"));
@@ -77,7 +75,7 @@ export function SiteNav({ waste, onWaste }: { waste: Waste; onWaste: (w: Waste) 
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pageshow", onShow);
     };
-  }, []);
+  }, [tab]);
 
   const launch = (e: MouseEvent<HTMLAnchorElement>) => {
     // con modificadores (nueva pestaña) o sin animaciones, el enlace se comporta como siempre
@@ -89,13 +87,13 @@ export function SiteNav({ waste, onWaste }: { waste: Waste; onWaste: (w: Waste) 
 
   const links = (onPick?: () => void) =>
     NAV.map((item) => {
-      const current = active === item.href.slice(1);
+      const current = tab === item.id;
       return (
-        <li key={item.href}>
+        <li key={item.id}>
           <a
-            href={item.href}
+            href={`#/${item.id}`}
             className={current ? "is-active" : undefined}
-            aria-current={current ? "location" : undefined}
+            aria-current={current ? "page" : undefined}
             onClick={onPick}
           >
             <NavIcon d={item.icon} />
@@ -107,7 +105,7 @@ export function SiteNav({ waste, onWaste }: { waste: Waste; onWaste: (w: Waste) 
 
   return (
     <header className={dark ? "site-nav is-dark" : "site-nav"}>
-      <a className="nav-brand" href="#inicio" aria-label="Vuelta, inicio">
+      <a className="nav-brand" href="#/inicio" aria-label="Vuelta, inicio">
         <Mark size={24} />
         <span>Vuelta</span>
       </a>
