@@ -121,7 +121,7 @@ export function PlanView(props: {
         <div className="title-actions">
           <ScenarioControls route={route} navigate={navigate} />
           <a className="button primary" href={toHash({ ...route, view: "conductor" })}>
-            Hoja del conductor
+            Abrir la hoja del conductor
           </a>
         </div>
       </section>

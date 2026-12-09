@@ -90,7 +90,7 @@ export function SiteNav() {
         >
           {open ? "Cerrar" : "Secciones"}
         </button>
-        <a className="button button-small nav-app" href={APP}>
+        <a className="nav-app glass" href={APP}>
           Abrir la app
         </a>
       </div>
@@ -99,7 +99,7 @@ export function SiteNav() {
           <ul>
             {links(() => setOpen(false))}
             <li className="nav-sheet-app">
-              <a href={APP}>Abrir la app →</a>
+              <a href={APP}>Abrir la app</a>
             </li>
           </ul>
         </nav>

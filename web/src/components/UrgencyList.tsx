@@ -56,7 +56,7 @@ export function UrgencyList(props: { containers: ContainerState[]; plan: DailyPl
         })}
       </ul>
       {ranked.length > props.rows && (
-        <button type="button" className="link-button" onClick={() => setAll((v) => !v)}>
+        <button type="button" className="button ghost small urgency-more" onClick={() => setAll((v) => !v)}>
           {all ? "Ver solo los más urgentes" : `Ver los ${ranked.length}`}
         </button>
       )}

@@ -99,7 +99,7 @@ export function DayTimeline(props: {
       <div className="tl-controls">
         <button
           type="button"
-          className="button secondary play"
+          className="button secondary small"
           onClick={togglePlay}
           aria-label={playing ? "Pausar la jornada" : "Reproducir la jornada"}
         >

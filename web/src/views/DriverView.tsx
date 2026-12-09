@@ -86,11 +86,11 @@ export function DriverView(props: {
             <a className="button secondary" href={`${sheet}.xlsx`} download>
               Descargar Excel
             </a>
-            <button type="button" className="button secondary" onClick={() => result && downloadCsv(result)}>
-              CSV
+            <button type="button" className="button ghost" onClick={() => result && downloadCsv(result)}>
+              Descargar CSV
             </button>
-            <button type="button" className="button secondary" onClick={() => window.print()}>
-              Imprimir
+            <button type="button" className="button ghost" onClick={() => window.print()}>
+              Imprimir la hoja
             </button>
           </div>
           {centroStops.length > 0 && (
@@ -139,8 +139,14 @@ export function DriverView(props: {
                         <span className="num sub">{fmtKg(stopKg(stop))} kg</span>
                       </span>
                       {c && (
-                        <a className="go no-print" href={directions(c)} target="_blank" rel="noreferrer">
-                          Cómo llegar
+                        <a
+                          className="button secondary small directions no-print"
+                          href={directions(c)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Cómo llegar <span aria-hidden="true">↗</span>
+                          <span className="sr-only"> (abre el mapa en otra pestaña)</span>
                         </a>
                       )}
                     </li>

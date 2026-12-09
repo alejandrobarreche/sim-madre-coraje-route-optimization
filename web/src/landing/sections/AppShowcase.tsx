@@ -47,7 +47,7 @@ export function AppShowcase() {
               <div className="folder-text">
                 <p className="folder-who">{v.who}</p>
                 <p>{v.text}</p>
-                <a className="button" href={v.href}>
+                <a className={i === 0 ? "button" : "button button-secondary"} href={v.href}>
                   Abrir {v.tab.toLowerCase()}
                 </a>
               </div>

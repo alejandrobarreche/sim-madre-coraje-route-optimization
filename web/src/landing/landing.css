@@ -20,6 +20,7 @@
   --table-line: #cdccc6;
   /* el azul noche de la portada, que también lleva el diagnóstico antes de pasar al fondo claro */
   --night: #16131e;
+  --focus: #161412;
 
   /* dos tipografías: Jost (geométrica, de rótulo) para títulos, interfaz y cifras; Source Serif 4 para el texto corrido */
   --font: "Jost Variable", "Jost", "Futura", "Century Gothic", sans-serif;
@@ -101,8 +102,9 @@ a {
   color: var(--accent-ink);
 }
 
+/* el anillo de foco va en tinta (en blanco sobre lo oscuro): el albero no llega a 3:1 sobre la cal */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -156,6 +158,12 @@ main > section {
   --glass-light-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(22 20 18 / 0.05),
     0 18px 40px -28px rgb(22 20 18 / 0.35);
+}
+/* sobre lo oscuro, el anillo de foco pasa a blanco cálido */
+.tone-night,
+main > section.hero,
+.site-nav.is-on-dark {
+  --focus: #f2f2f0;
 }
 /* el tono noche redefine la paleta dentro de la sección: las reglas de siempre se pintan en claro */
 .tone-night {
@@ -271,18 +279,24 @@ figcaption {
 .button:active {
   transform: scale(0.97);
 }
-.button-small {
-  padding: 0.75em 1.2em;
-  font-size: var(--step-small);
+/* secundario: mismo tamaño y forma, sin relleno; para la segunda acción cuando la primera ya es albero */
+.button-secondary {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
 }
+.button-secondary:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+/* terciario: un enlace de texto; al pasar por encima engorda el subrayado, no cambia a un color sin contraste */
 .text-link {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 0.07em;
-  transition: color 0.2s ease;
+  transition: text-decoration-thickness 0.2s ease;
 }
 .text-link:hover {
-  color: var(--accent);
+  text-decoration-thickness: 0.14em;
 }
 
 .toggle {
@@ -314,8 +328,8 @@ figcaption {
   background: var(--ink);
   color: var(--ground);
 }
-.toggle label:focus-within {
-  outline: 2px solid var(--accent);
+.toggle label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .toggle input {
@@ -535,8 +549,7 @@ main > section.hero {
   background: var(--ink);
   color: var(--ground);
 }
-.nav-links a:active,
-.nav-menu:active {
+.nav-links a:active {
   transform: scale(0.97);
 }
 .nav-end {
@@ -545,15 +558,27 @@ main > section.hero {
   align-items: center;
   gap: 8px;
 }
-.nav-menu {
-  display: none;
+.nav-menu,
+.nav-app {
   padding: 0.78em 1.2em;
+  text-decoration: none;
   color: var(--ink);
   font: inherit;
   font-size: var(--step-small);
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
+}
+.nav-menu {
+  display: none;
+}
+/* la app en la barra es secundaria: la acción principal de cada pantalla la lleva la página */
+.nav-app:hover {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.nav-menu:active,
+.nav-app:active {
+  transform: scale(0.97);
 }
 .nav-sheet {
   position: absolute;
@@ -593,6 +618,7 @@ main > section.hero {
 .site-nav.is-on-dark .nav-brand,
 .site-nav.is-on-dark .nav-links a,
 .site-nav.is-on-dark .nav-menu,
+.site-nav.is-on-dark .nav-app,
 .site-nav.is-on-dark .nav-sheet a {
   color: #fff;
 }
@@ -2059,6 +2085,27 @@ main > section.route-scene {
   }
   .footer-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- área táctil de 44 px en el teléfono y en pantallas táctiles ---------- */
+@media (max-width: 760px), (pointer: coarse) {
+  .nav-menu,
+  .nav-app,
+  .toggle label,
+  .db .toggle label {
+    padding-block: 15px;
+  }
+  .nav-sheet a {
+    min-height: 44px;
+  }
+  .text-link,
+  .footer-link {
+    display: inline-block;
+    padding-block: 10px;
+  }
+  .footer-cols ul {
+    gap: 0;
   }
 }
 

@@ -22,6 +22,8 @@
   --primary-strong: var(--color-brand-primary-strong);
   --action: var(--color-brand-accent);
   --action-hover: #efb43c;
+  --action-active: color-mix(in srgb, var(--action), var(--text) 12%);
+  --control-strong: var(--color-neutral-500);
   --negative: var(--color-fill-overflow);
   --pill-negative-bg: #fdecea;
   --pill-negative-ink: #8a1c16;
@@ -344,8 +346,11 @@ h1 {
   padding: 0 16px;
   border-radius: var(--radius-control);
   border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
   font: 500 var(--fs-sm) / 1 var(--font);
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 120ms ease,
@@ -356,37 +361,56 @@ h1 {
   transform: translateY(1px);
 }
 
+/* primario: la acción principal de la pantalla, solo una */
 .button.primary {
   background: var(--action);
-  color: var(--text);
 }
 
 .button.primary:hover {
   background: var(--action-hover);
 }
 
-.button.secondary {
-  background: var(--surface);
-  border-color: var(--control);
-  color: var(--text);
+.button.primary:active {
+  background: var(--action-active);
 }
 
-.button.secondary:hover {
+/* secundario: acciones de apoyo, con borde de 3:1 sobre la hoja */
+.button.secondary {
+  background: var(--surface);
+  border-color: var(--control-strong);
+}
+
+/* ghost: acciones menores, sin caja hasta que se pasa por encima */
+.button.ghost {
+  padding: 0 8px;
+}
+
+.button.secondary:hover,
+.button.ghost:hover {
   background: var(--raised);
 }
 
-.link-button {
-  margin-top: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--primary);
-  font: 500 var(--fs-sm) / var(--lh-body) var(--font);
-  cursor: pointer;
+.button.secondary:active,
+.button.ghost:active {
+  background: var(--active);
 }
 
-.link-button:hover {
-  text-decoration: underline;
+.button.small {
+  height: 28px;
+  padding: 0 12px;
+}
+
+.button.ghost.small {
+  padding: 0 8px;
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  background: var(--active);
+  border-color: transparent;
+  color: var(--faint);
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* ── Tarjetas y rejillas ───────────────────────────────────────────────── */
@@ -749,11 +773,6 @@ h1 {
   gap: 8px 12px;
 }
 
-.tl-controls .play {
-  height: 32px;
-  padding: 0 12px;
-}
-
 .tl-controls input[type="range"] {
   width: 100%;
   accent-color: var(--primary);
@@ -1078,23 +1097,6 @@ h1 {
   font-weight: 600;
 }
 
-.go {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 12px;
-  border: 1px solid var(--control);
-  border-radius: var(--radius-control);
-  text-decoration: none;
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.go:hover {
-  background: var(--raised);
-}
-
 .trip-foot {
   padding-top: 12px;
   color: var(--muted);
@@ -1319,7 +1321,7 @@ h1 {
     grid-template-columns: 36px minmax(0, 1fr) auto;
   }
 
-  .go {
+  .directions {
     grid-column: 2 / -1;
     justify-self: start;
   }
@@ -1339,6 +1341,32 @@ h1 {
     display: block;
     overflow-x: auto;
   }
+}
+
+/* área táctil de 44 px en el móvil y en pantallas táctiles */
+@media (max-width: 640px), (pointer: coarse) {
+  .button,
+  .button.small,
+  .segmented button,
+  .nav-item {
+    min-height: 44px;
+  }
+
+  .menu-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* más específico que .leaflet-touch .leaflet-bar a, que lo deja en 30 px */
+  .leaflet-container .leaflet-control-zoom.leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+}
+
+.urgency-more {
+  margin: 8px 0 0 -8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

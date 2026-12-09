@@ -28,7 +28,7 @@ export function Hero() {
         </p>
         <div className="actions" data-hero-line>
           <a className="button" href="#ruta">
-            Ver la ruta del lunes 23 <span aria-hidden="true">→</span>
+            Ver la ruta del lunes 23
           </a>
           <a className="text-link" href="./app.html#/plan?s=S1&w=TEX">
             Abrir la app
