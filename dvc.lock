@@ -155,17 +155,17 @@ stages:
       size: 308
     - path: design/tokens.json
       hash: md5
-      md5: 016119c01bb6070d8bd49c9d36e619b4
-      size: 5265
+      md5: d43fc5cad33620ccaaec81e0ea81214b
+      size: 6676
     - path: src/madre_coraje/theme.py
       hash: md5
-      md5: 2847472b7b17e72e2778b32adcb7a8a3
-      size: 4749
+      md5: bfcb1a37f5d16a62cffce23527e2fe73
+      size: 4765
     outs:
     - path: docs/_brand.yml
       hash: md5
-      md5: 3f6771dd9e32e381f1e2d9caa5bc0687
-      size: 782
+      md5: 08980d6f682da601cf09073710502414
+      size: 810
     - path: docs/assets/logo.svg
       hash: md5
       md5: 276eeb799806c7b73d354bae606263d5
@@ -176,12 +176,12 @@ stages:
       size: 308
     - path: web/src/styles/tokens.css
       hash: md5
-      md5: 2278a66b29a507c7c5cf5a74def91f08
-      size: 1472
+      md5: 480e63d42ea4cf2c21e75d1dac0b4103
+      size: 1756
     - path: web/src/styles/tokens.ts
       hash: md5
-      md5: fe5693ae9007421c37f1a553016498af
-      size: 1657
+      md5: 7995b6aac92ce1a2478511ad32b255e3
+      size: 1902
   diagnosis:
     cmd: uv run mc diagnosis
     deps:

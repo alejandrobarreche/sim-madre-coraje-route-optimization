@@ -9,27 +9,32 @@
  */
 :root {
   --ground: var(--color-neutral-50);
-  --surface: #ffffff;
-  --raised: #f7f7f5;
+  --surface: var(--color-neutral-0);
+  --raised: var(--color-neutral-25);
   --active: var(--color-neutral-100);
-  --border: #e3e3de;
-  --rule: #eeeeea;
+  --border: var(--color-neutral-100);
+  --rule: var(--color-neutral-50);
   --control: var(--color-neutral-300);
   --text: var(--color-neutral-900);
-  --muted: #5c5850;
-  --faint: #6b675f;
+  --muted: var(--color-neutral-600);
+  /* un solo gris de texto secundario: el anterior «faint» era casi igual y no aportaba jerarquía */
+  --faint: var(--muted);
   --primary: var(--color-brand-primary);
   --primary-strong: var(--color-brand-primary-strong);
   --action: var(--color-brand-accent);
-  --action-hover: #efb43c;
+  --action-hover: var(--color-brand-accent-hover);
   --action-active: color-mix(in srgb, var(--action), var(--text) 12%);
   --control-strong: var(--color-neutral-500);
   --negative: var(--color-fill-overflow);
-  --pill-negative-bg: #fdecea;
-  --pill-negative-ink: #8a1c16;
-  --notice-bg: #fffbeb;
-  --notice-edge: #fde68a;
-  --notice-ink: #92400e;
+  /* semánticos derivados de los tokens: rojo = lleno o error, ámbar = aviso (la ventana de Centro) */
+  --pill-negative-bg: color-mix(in srgb, var(--color-semantic-danger) 10%, var(--color-neutral-0));
+  --pill-negative-edge: color-mix(in srgb, var(--color-semantic-danger) 30%, var(--color-neutral-0));
+  --pill-negative-ink: var(--color-semantic-danger);
+  --notice-bg: color-mix(in srgb, var(--color-semantic-warning) 8%, var(--color-neutral-0));
+  --notice-edge: color-mix(in srgb, var(--color-semantic-warning) 40%, var(--color-neutral-0));
+  --notice-ink: color-mix(in srgb, var(--color-semantic-warning) 60%, var(--color-neutral-900));
+  --shadow: rgb(22 20 18 / 0.08);
+  --veil: rgb(255 255 255 / 0.84);
 
   --sidebar: 228px;
   --topbar: 48px;
@@ -480,7 +485,7 @@ h1 {
 }
 
 .notice.error {
-  border-color: #f5c2bd;
+  border-color: var(--pill-negative-edge);
   background: var(--pill-negative-bg);
   color: var(--pill-negative-ink);
 }
@@ -556,7 +561,7 @@ h1 {
 .leaflet-tooltip {
   border-radius: 6px;
   border: 1px solid var(--border);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+  box-shadow: 0 4px 12px var(--shadow);
   color: var(--text);
 }
 
@@ -566,7 +571,7 @@ h1 {
   margin: 0 auto;
   padding: 0 8px;
   border-radius: 4px;
-  background: rgb(255 255 255 / 0.85);
+  background: var(--veil);
   color: var(--primary-strong);
   font: 600 var(--fs-xs) / var(--lh-head) var(--font);
   white-space: nowrap;
@@ -586,8 +591,8 @@ h1 {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid #fff;
-  color: #fff;
+  border: 1.5px solid var(--surface);
+  color: var(--surface);
   font: 600 var(--fs-xs) / 1 var(--font);
   font-variant-numeric: tabular-nums;
 }
@@ -671,7 +676,7 @@ h1 {
 }
 
 .tl-window {
-  background: rgb(0 70 60 / 0.06);
+  background: var(--notice-bg);
 }
 
 .tl-free {
@@ -1380,7 +1385,7 @@ h1 {
 
 @media print {
   body {
-    background: #fff;
+    background: var(--surface);
   }
 
   .sidebar,
@@ -1402,7 +1407,7 @@ h1 {
 
   .card {
     break-inside: avoid;
-    border-color: #999;
+    border-color: var(--control-strong);
   }
 }
 

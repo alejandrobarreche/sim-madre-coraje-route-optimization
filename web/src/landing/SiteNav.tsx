@@ -13,7 +13,7 @@ const APP = "./app.html#/plan?s=S1&w=TEX";
 
 /**
  * Barra fija de cristal que acompaña toda la página: marca, secciones (con la actual resaltada) y la app.
- * Sobre la portada y los tramos en azul noche el cristal es oscuro y el texto blanco.
+ * Sobre la portada y los tramos en negro de noche el cristal es oscuro y el texto blanco.
  * En pantallas estrechas las secciones se abren en un panel desde el botón «Secciones».
  */
 export function SiteNav() {
@@ -32,7 +32,7 @@ export function SiteNav() {
         if (el && el.getBoundingClientRect().top <= line) current = id;
       }
       setActive(current);
-      // oscura cuando lo que queda detrás de la barra es la portada o un tramo en azul noche
+      // oscura cuando lo que queda detrás de la barra es la portada o un tramo en negro de noche
       setOnDark(
         [...document.querySelectorAll(".hero, .tone-night")].some((el) => {
           const r = el.getBoundingClientRect();

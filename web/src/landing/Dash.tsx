@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 /**
  * Piezas de un dashboard incrustado en la portada, con el mismo lenguaje que la app: una hoja blanca con
  * barra de título, indicadores separados por líneas finas y tarjetas con su cabecera. Lleva su propia
- * paleta clara, así que se ve igual sobre una sección clara que sobre una en azul noche.
+ * paleta clara, así que se ve igual sobre una sección clara que sobre una en negro de noche.
  */
 export function Dash(props: {
   title: string;
   meta?: string;
   controls?: ReactNode;
-  /** oscuro: cristal sobre el azul noche de la sección; si no, cristal claro */
+  /** oscuro: cristal sobre el negro de noche de la sección; si no, cristal claro */
   dark?: boolean;
   children: ReactNode;
 }) {

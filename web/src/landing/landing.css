@@ -18,9 +18,21 @@
   --paper-ink: #f2f2f0;
   --paper-muted: #a9a398;
   --table-line: #cdccc6;
-  /* el azul noche de la portada, que también lleva el diagnóstico antes de pasar al fondo claro */
-  --night: #16131e;
-  --focus: #161412;
+  /* la noche: el negro cálido de la rejería (tokens night), que lleva la portada, el diagnóstico y el pie */
+  --night: var(--color-night-900);
+  --night-muted: color-mix(in srgb, var(--color-night-ink) 64%, var(--color-night-900));
+  --night-glass: rgb(27 24 21 / 0.72);
+  /* el velo de la foto de portada, en el mismo negro cálido */
+  --shade-rgb: 18 15 12;
+  /* opacidades: cuatro velos blancos y tres de tinta, nada suelto */
+  --veil-1: rgb(255 255 255 / 0.08);
+  --veil-2: rgb(255 255 255 / 0.16);
+  --veil-3: rgb(255 255 255 / 0.5);
+  --veil-4: rgb(255 255 255 / 0.84);
+  --shade-1: rgb(22 20 18 / 0.08);
+  --shade-2: rgb(22 20 18 / 0.16);
+  --shade-3: rgb(22 20 18 / 0.5);
+  --focus: var(--color-neutral-900);
 
   /* dos tipografías: Jost (geométrica, de rótulo) para títulos, interfaz y cifras; Source Serif 4 para el texto corrido */
   --font: "Jost Variable", "Jost", "Futura", "Century Gothic", sans-serif;
@@ -142,38 +154,34 @@ main > section {
   padding-inline: var(--page-pad);
 }
 
-/* ---------- ritmo de la página: hojas que se apilan, en claro o en el azul noche de la portada ---------- */
+/* ---------- ritmo de la página: hojas que se apilan, en claro o en el negro de noche de la portada ---------- */
 :root {
   --sheet-r: clamp(24px, 3vw, 40px);
-  /* cristal líquido claro, el de la barra: blanco translúcido, borde de luz arriba y reflejo en diagonal */
-  --glass-light:
-    linear-gradient(135deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.1) 50%), rgb(255 255 255 / 0.3);
-  --glass-light-edge: rgb(255 255 255 / 0.78);
+  /* cristal líquido claro, el de la barra: blanco translúcido plano con un borde de luz arriba */
+  --glass-light: var(--veil-3);
+  --glass-light-edge: var(--veil-4);
   /* más opaco, para paneles con mucho texto sobre fotos o el globo */
-  --glass-light-strong:
-    linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.2) 50%), rgb(248 248 246 / 0.62);
+  --glass-light-strong: var(--veil-4);
   /* cristal oscuro, para piezas sobre el globo de la ruta */
-  --glass-dark:
-    linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 45%), rgb(22 19 30 / 0.68);
+  --glass-dark: var(--night-glass);
   --glass-light-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(22 20 18 / 0.05),
-    0 18px 40px -28px rgb(22 20 18 / 0.35);
+    inset 0 1px 0 var(--veil-4), inset 0 -1px 0 var(--shade-1), 0 18px 40px -28px var(--shade-3);
 }
 /* sobre lo oscuro, el anillo de foco pasa a blanco cálido */
 .tone-night,
 main > section.hero,
 .site-nav.is-on-dark {
-  --focus: #f2f2f0;
+  --focus: var(--color-night-ink);
 }
 /* el tono noche redefine la paleta dentro de la sección: las reglas de siempre se pintan en claro */
 .tone-night {
   --ground: var(--night);
-  --surface: #1f1b29;
-  --surface-2: #2a2536;
-  --surface-3: #363044;
-  --ink: #f4f1ec;
-  --muted: rgb(244 241 236 / 0.62);
-  --table-line: rgb(255 255 255 / 0.12);
+  --surface: var(--color-night-800);
+  --surface-2: var(--color-night-700);
+  --surface-3: var(--color-night-600);
+  --ink: var(--color-night-ink);
+  --muted: var(--night-muted);
+  --table-line: var(--veil-2);
   background: var(--ground);
   color: var(--ink);
 }
@@ -182,7 +190,7 @@ main > section.hero,
   position: relative;
   z-index: 1;
   border-radius: var(--sheet-r) var(--sheet-r) 0 0;
-  box-shadow: 0 -18px 40px -26px rgb(0 0 0 / 0.5);
+  box-shadow: 0 -18px 40px -26px var(--shade-3);
 }
 /* tras una sección oscura o una foto, la hoja se monta sobre su final para que se vean las esquinas */
 .sheet-over {
@@ -374,7 +382,7 @@ main > section.hero {
   align-items: center;
   overflow: hidden;
   background: var(--night);
-  color: #fff;
+  color: var(--color-night-ink);
 }
 .hero-media {
   position: absolute;
@@ -382,7 +390,7 @@ main > section.hero {
   z-index: 0;
   transform-origin: 72% 40%;
 }
-/* el suelo mojado de la plaza se oscurece hacia el azul noche con el que empieza el diagnóstico: no hay
+/* el suelo mojado de la plaza se oscurece hacia el negro de noche con el que empieza el diagnóstico: no hay
    borde entre las dos. Va en su propia capa, fija a la portada, para que la foto se mueva por detrás */
 .hero-fade {
   position: absolute;
@@ -412,12 +420,12 @@ main > section.hero {
   background:
     radial-gradient(
       ellipse 52% 46% at 24% 56%,
-      rgb(14 13 28 / 0.72) 0%,
-      rgb(14 13 28 / 0.48) 50%,
-      rgb(14 13 28 / 0) 100%
+      rgb(var(--shade-rgb) / 0.72) 0%,
+      rgb(var(--shade-rgb) / 0.48) 50%,
+      rgb(var(--shade-rgb) / 0) 100%
     ),
-    linear-gradient(90deg, rgb(14 13 28 / 0.38) 0%, rgb(14 13 28 / 0) 58%),
-    linear-gradient(to bottom, rgb(14 13 28 / 0.42) 0%, rgb(14 13 28 / 0) 14%);
+    linear-gradient(90deg, rgb(var(--shade-rgb) / 0.38) 0%, rgb(var(--shade-rgb) / 0) 58%),
+    linear-gradient(to bottom, rgb(var(--shade-rgb) / 0.42) 0%, rgb(var(--shade-rgb) / 0) 14%);
 }
 .hero-copy {
   position: relative;
@@ -430,7 +438,7 @@ main > section.hero {
   max-width: 10.5ch;
   font-weight: 600;
   letter-spacing: -0.035em;
-  text-shadow: 0 2px 30px rgb(10 8 20 / 0.35);
+  text-shadow: 0 2px 30px var(--shade-3);
 }
 .hero-accent {
   color: var(--accent-hover);
@@ -438,7 +446,7 @@ main > section.hero {
 .hero .lead {
   margin-top: 32px;
   max-width: 36ch;
-  color: rgb(255 255 255 / 0.84);
+  color: var(--veil-4);
 }
 .actions {
   display: flex;
@@ -448,7 +456,7 @@ main > section.hero {
   margin-top: 44px;
 }
 .hero .text-link {
-  color: #fff;
+  color: var(--color-night-ink);
 }
 .hero .text-link:hover {
   color: var(--accent-hover);
@@ -491,14 +499,13 @@ main > section.hero {
 /* cristal líquido: fondo translúcido con desenfoque, borde de luz arriba y un reflejo en diagonal */
 .glass {
   position: relative;
-  border: 1px solid rgb(255 255 255 / 0.6);
+  border: 1px solid var(--veil-3);
   border-radius: var(--round);
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 45%), rgb(242 242 240 / 0.52);
+  background: var(--veil-3);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.75),
-    inset 0 -1px 0 rgb(22 20 18 / 0.06),
-    0 10px 28px -14px rgb(22 20 18 / 0.35);
+    inset 0 1px 0 var(--veil-4),
+    inset 0 -1px 0 var(--shade-1),
+    0 10px 28px -14px var(--shade-3);
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   backdrop-filter: blur(18px) saturate(180%);
 }
@@ -542,7 +549,7 @@ main > section.hero {
 }
 .nav-links a:hover,
 .nav-sheet a:hover {
-  background: rgb(22 20 18 / 0.08);
+  background: var(--shade-1);
 }
 .nav-links a.is-active,
 .nav-sheet a.is-active {
@@ -608,25 +615,24 @@ main > section.hero {
 }
 /* sobre la portada la barra pasa a cristal oscuro con el texto en blanco */
 .site-nav.is-on-dark .glass {
-  border-color: rgb(255 255 255 / 0.16);
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 45%), rgb(18 16 30 / 0.32);
+  border-color: var(--veil-2);
+  background: var(--night-glass);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    0 10px 28px -14px rgb(0 0 0 / 0.5);
+    inset 0 1px 0 var(--veil-2),
+    0 10px 28px -14px var(--shade-3);
 }
 .site-nav.is-on-dark .nav-brand,
 .site-nav.is-on-dark .nav-links a,
 .site-nav.is-on-dark .nav-menu,
 .site-nav.is-on-dark .nav-app,
 .site-nav.is-on-dark .nav-sheet a {
-  color: #fff;
+  color: var(--color-night-ink);
 }
 .site-nav.is-on-dark .nav-links a:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: var(--veil-2);
 }
 .site-nav.is-on-dark .nav-links a.is-active {
-  background: #fff;
+  background: var(--color-night-ink);
   color: var(--ink);
 }
 
@@ -636,7 +642,7 @@ main > section.hero {
 }
 
 /* ---------- diagnóstico: una barra por residuo y las cifras debajo ---------- */
-/* el diagnóstico sigue en el azul noche de la portada (tone-night); la sección siguiente sube como hoja */
+/* el diagnóstico sigue en el negro de noche de la portada (tone-night); la sección siguiente sube como hoja */
 .diagnosis {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -662,13 +668,13 @@ main > section.hero {
 }
 /* el panel lleva la paleta clara de la app: se ve igual sobre una sección clara que sobre una oscura */
 .db {
-  --ink: #161412;
-  --muted: #5c5850;
-  --faint: #6b675f;
-  --border: #e3e3de;
-  --rule: #eeeeea;
-  --raised: #f7f7f5;
-  --panel: #fff;
+  --ink: var(--color-neutral-900);
+  --muted: var(--color-neutral-600);
+  --faint: var(--color-neutral-600);
+  --border: var(--color-neutral-100);
+  --rule: var(--color-neutral-50);
+  --raised: var(--color-neutral-25);
+  --panel: var(--color-neutral-0);
   grid-column: 1 / -1;
   margin-top: clamp(32px, 4vw, 56px);
   overflow: hidden;
@@ -676,7 +682,7 @@ main > section.hero {
   border-radius: 16px;
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 30px 70px -36px rgb(10 8 20 / 0.55);
+  box-shadow: 0 30px 70px -36px var(--shade-3);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -708,7 +714,7 @@ main > section.hero {
 .db .toggle {
   padding: 4px;
   border-radius: 10px;
-  background: #ebebe6;
+  background: var(--color-neutral-100);
 }
 .db .toggle label {
   padding: 8px 12px;
@@ -722,15 +728,15 @@ main > section.hero {
   color: var(--ink);
   box-shadow: 0 0 0 1px var(--border);
 }
-/* versión oscura: del azul noche de la sección, sin losa blanca después de la portada */
+/* versión oscura: del negro de noche de la sección, sin losa blanca después de la portada */
 .db-dark {
-  --ink: #f4f1ec;
-  --muted: rgb(244 241 236 / 0.62);
-  --faint: rgb(244 241 236 / 0.5);
-  --border: rgb(255 255 255 / 0.1);
-  --rule: rgb(255 255 255 / 0.08);
-  --raised: rgb(255 255 255 / 0.03);
-  --panel: #1d1928;
+  --ink: var(--color-night-ink);
+  --muted: var(--night-muted);
+  --faint: var(--night-muted);
+  --border: var(--veil-2);
+  --rule: var(--veil-1);
+  --raised: var(--veil-1);
+  --panel: var(--color-night-800);
   box-shadow: none;
 }
 .db-dark .toggle label.is-on {
@@ -891,29 +897,29 @@ main > section.hero {
 }
 .db-accent {
   background: var(--accent);
-  color: #161412;
+  color: var(--color-neutral-900);
 }
 .db-ice {
   background: var(--ice);
-  color: #161412;
+  color: var(--color-neutral-900);
 }
 .db-mid {
-  background: #e4e4df;
+  background: var(--color-neutral-100);
 }
 .db-dark .db-mid {
-  background: rgb(255 255 255 / 0.12);
+  background: var(--veil-2);
 }
 .db-dark .db-ink {
-  background: #d8d3ca;
-  color: #161412;
+  background: var(--color-neutral-200);
+  color: var(--color-neutral-900);
 }
 .db-ink {
-  background: #2c2926;
-  color: #fff;
+  background: var(--color-neutral-700);
+  color: var(--color-neutral-0);
 }
 .db-faint {
-  background: #b9b6ae;
-  color: #161412;
+  background: var(--color-neutral-300);
+  color: var(--color-neutral-900);
 }
 .db-legend {
   display: flex;
@@ -934,28 +940,19 @@ main > section.hero {
 }
 
 /* ---------- el panel oscuro en cristal líquido, como los botones ---------- */
-/* luz cálida y fría muy suave detrás del panel, de los colores de la portada: el cristal necesita algo que
-   desenfocar para notarse; arriba no hay nada, para que la unión con la portada siga siendo azul noche */
-.diagnosis {
-  background:
-    radial-gradient(40% 44% at 14% 78%, rgb(227 162 26 / 0.3), transparent 70%),
-    radial-gradient(36% 42% at 88% 52%, rgb(61 130 214 / 0.32), transparent 70%),
-    radial-gradient(32% 32% at 56% 104%, rgb(199 74 42 / 0.24), transparent 70%), var(--ground);
-}
 .db-dark {
   --panel: transparent;
-  border-color: rgb(255 255 255 / 0.14);
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 40%), rgb(30 26 42 / 0.42);
+  border-color: var(--veil-2);
+  background: var(--color-night-800);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    inset 0 -1px 0 rgb(0 0 0 / 0.2),
-    0 30px 70px -40px rgb(0 0 0 / 0.8);
+    inset 0 1px 0 var(--veil-2),
+    inset 0 -1px 0 var(--shade-2),
+    0 30px 70px -40px var(--shade-3);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
 }
 .db-dark .db-bar {
-  border-bottom-color: rgb(255 255 255 / 0.08);
+  border-bottom-color: var(--veil-1);
   background: transparent;
 }
 /* dentro del panel de cristal no hay más cajas: indicadores y gráficos se separan con espacio y un filete */
@@ -970,7 +967,7 @@ main > section.hero {
   --sep: var(--border);
 }
 .db-glass {
-  --sep: rgb(22 20 18 / 0.12);
+  --sep: var(--shade-2);
 }
 :is(.db-dark, .db-glass) .db-kpi,
 :is(.db-dark, .db-glass) .db-card {
@@ -993,9 +990,9 @@ main > section.hero {
   border-top: 2px solid var(--ice);
 }
 .db-dark .toggle {
-  border: 1px solid rgb(255 255 255 / 0.14);
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  border: 1px solid var(--veil-2);
+  background: var(--veil-1);
+  box-shadow: inset 0 1px 0 var(--veil-2);
 }
 
 /* ---------- por qué ---------- */
@@ -1046,11 +1043,11 @@ main > section.hero {
 }
 .zone-fast {
   fill: var(--accent);
-  opacity: 0.28;
+  opacity: 0.25;
 }
 .zone-slow {
   fill: var(--ice);
-  opacity: 0.22;
+  opacity: 0.25;
 }
 .range {
   fill: var(--ink);
@@ -1279,22 +1276,16 @@ main > section.equations {
 }
 
 /* el objetivo en cristal oscuro sobre luz suave; las piezas, en lista */
-main > section.equations {
-  background:
-    radial-gradient(32% 36% at 90% 22%, rgb(61 130 214 / 0.16), transparent 70%),
-    radial-gradient(36% 40% at 6% 88%, rgb(227 162 26 / 0.22), transparent 70%), var(--ground);
-}
 .equations .piece-body .tex-block {
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.5);
+  background: var(--veil-3);
 }
 .equations .objective {
-  border: 1px solid rgb(255 255 255 / 0.12);
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 45%), rgb(22 19 30 / 0.86);
+  border: 1px solid var(--veil-2);
+  background: var(--color-night-900);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 24px 50px -30px rgb(22 20 18 / 0.6);
+    inset 0 1px 0 var(--veil-2),
+    0 24px 50px -30px var(--shade-3);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
 }
@@ -1478,13 +1469,13 @@ main > section.route-scene {
   gap: 8px;
   max-width: 400px;
   padding: 24px 28px;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: 1px solid var(--veil-2);
   border-radius: var(--radius);
   background: var(--glass-dark);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 24px 50px -28px rgb(0 0 0 / 0.6);
-  color: #f4f1ec;
+    inset 0 1px 0 var(--veil-2),
+    0 24px 50px -28px var(--shade-3);
+  color: var(--color-night-ink);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
   pointer-events: auto;
@@ -1779,25 +1770,19 @@ main > section.route-scene {
   font-weight: 600;
 }
 
-/* la comparación en cristal claro, con luz suave detrás para que el cristal se note */
-.compare {
-  background:
-    radial-gradient(34% 38% at 10% 46%, rgb(227 162 26 / 0.22), transparent 70%),
-    radial-gradient(34% 40% at 92% 82%, rgb(61 130 214 / 0.18), transparent 70%), var(--ground);
-}
+/* la comparación en cristal claro */
 .db-glass {
   --panel: transparent;
   border-color: var(--glass-light-edge);
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 42%), rgb(255 255 255 / 0.26);
+  background: var(--veil-3);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 30px 70px -40px rgb(22 20 18 / 0.45);
+    inset 0 1px 0 var(--veil-4),
+    0 30px 70px -40px var(--shade-3);
   -webkit-backdrop-filter: blur(22px) saturate(170%);
   backdrop-filter: blur(22px) saturate(170%);
 }
 .db-glass .db-bar {
-  border-bottom-color: rgb(22 20 18 / 0.06);
+  border-bottom-color: var(--shade-1);
   background: transparent;
 }
 .db-glass .db-kpis {
@@ -1809,8 +1794,8 @@ main > section.route-scene {
 }
 .db-glass .toggle {
   border: 1px solid var(--glass-light-edge);
-  background: rgb(255 255 255 / 0.4);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  background: var(--veil-3);
+  box-shadow: inset 0 1px 0 var(--veil-4);
 }
 
 /* ---------- la app: carpetas apiladas ---------- */
@@ -2262,9 +2247,9 @@ main > section.route-scene {
   .hero-shade {
     background: linear-gradient(
       to bottom,
-      rgb(14 13 28 / 0.82) 0%,
-      rgb(14 13 28 / 0.6) 45%,
-      rgb(14 13 28 / 0) 70%
+      rgb(var(--shade-rgb) / 0.82) 0%,
+      rgb(var(--shade-rgb) / 0.6) 45%,
+      rgb(var(--shade-rgb) / 0) 70%
     );
   }
   .hero .lead {

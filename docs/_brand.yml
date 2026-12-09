@@ -9,6 +9,7 @@ color:
     primary-strong: '#000000'
     primary-soft: '#E6E6E2'
     accent: '#E3A21A'
+    accent-hover: '#EFB43C'
     accent-soft: '#F6E7C1'
     ok: '#2E7D4F'
     warning: '#B7791F'

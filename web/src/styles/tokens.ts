@@ -11,16 +11,27 @@ export const tokens = {
       "primary-strong": "#000000",
       "primary-soft": "#E6E6E2",
       "accent": "#E3A21A",
+      "accent-hover": "#EFB43C",
       "accent-soft": "#F6E7C1"
     },
     "neutral": {
       "0": "#FFFFFF",
+      "25": "#F7F7F5",
       "50": "#F2F2F0",
       "100": "#E6E6E2",
+      "200": "#DADAD5",
       "300": "#CDCCC6",
       "500": "#8A8780",
+      "600": "#5C5850",
       "700": "#4A4741",
       "900": "#161412"
+    },
+    "night": {
+      "900": "#1B1815",
+      "800": "#25211D",
+      "700": "#2F2A25",
+      "600": "#3A342E",
+      "ink": "#F4F1EC"
     },
     "waste": {
       "TEX": "#3B5BA9",
