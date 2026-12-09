@@ -78,6 +78,27 @@ export function tripColor(index: number): string {
   return palette[(index - 1) % palette.length] ?? tokens.color.brand.primary;
 }
 
+function luminance(hex: string): number {
+  const channel = (i: number) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** Tinta de las cifras sobre el color de un viaje: blanco o negro, la que más contraste da (WCAG AA). */
+export function tripInk(index: number): string {
+  const bg = tripColor(index);
+  const [light, dark] = [tokens.color.neutral["0"], tokens.color.neutral["900"]];
+  return contrastRatio(light, bg) >= contrastRatio(dark, bg) ? light : dark;
+}
+
 export const WASTE_LABEL = { TEX: "Textil", ACE: "Aceite" } as const;
 export const SCENARIO_LABEL = { S1: "Con sensores", S2: "Sin sensores" } as const;
 

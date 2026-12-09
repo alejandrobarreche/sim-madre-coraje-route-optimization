@@ -26,12 +26,12 @@ color:
   info: '#3D82D6'
 typography:
   fonts:
-  - family: Inter Tight
+  - family: Jost
     source: google
-  - family: Inter
+  - family: Source Serif 4
     source: google
   - family: JetBrains Mono
     source: google
-  base: Inter
-  headings: Inter Tight
+  base: Source Serif 4
+  headings: Jost
   monospace: JetBrains Mono

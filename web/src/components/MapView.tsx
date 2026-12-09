@@ -12,7 +12,7 @@ import {
   useMap,
 } from "react-leaflet";
 import type { ContainerState, DailyPlan, Depot, Stop } from "../contracts/types";
-import { fillColor, fmtClock, fmtKg, fmtPct, tripColor } from "../lib/format";
+import { fillColor, fmtClock, fmtKg, fmtPct, tripColor, tripInk } from "../lib/format";
 import type { LatLng } from "../lib/journey";
 import { tokens } from "../styles/tokens";
 
@@ -69,9 +69,9 @@ const truckIcon = L.divIcon({
 function stopIcon(order: number, trip: number) {
   return L.divIcon({
     className: "stop-badge",
-    html: `<span style="background:${tripColor(trip)}">${order}</span>`,
-    iconSize: [18, 18],
-    iconAnchor: [-4, 22],
+    html: `<span style="background:${tripColor(trip)};color:${tripInk(trip)}">${order}</span>`,
+    iconSize: [20, 20],
+    iconAnchor: [-4, 24],
   });
 }
 

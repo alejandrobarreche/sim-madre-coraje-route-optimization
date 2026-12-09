@@ -1,10 +1,15 @@
 /*-- scss:defaults --*/
-$presentation-heading-font-weight: 700;
+$presentation-heading-font-weight: 600;
+$presentation-heading-line-height: 1.1;
+$presentation-heading-letter-spacing: -0.02em;
+$presentation-line-height: 1.5;
 $presentation-font-size-root: 34px;
 
 /*-- scss:rules --*/
+.reveal h1, .reveal h2, .reveal h3 { text-wrap: balance; }
 .reveal .slide-number { font-size: .5em; }
-.reveal .kpi { font-size: 2.2em; font-weight: 700; color: $primary; line-height: 1; }
-.reveal .kpi-label { font-size: .6em; color: #8A867B; }
-.reveal .timing { position: absolute; top: 0; right: 0; font-size: .45em; color: #8A867B; }
-.reveal .pending { color: $danger; font-weight: 700; }
+.reveal .kpi { font-size: 2.2em; font-weight: 600; color: $primary; line-height: 1; letter-spacing: -0.02em; }
+// #5C5850 da 6,3:1 sobre el fondo; el gris anterior (#8A867B) no llegaba a 4,5:1
+.reveal .kpi-label { font-size: .6em; color: #5C5850; }
+.reveal .timing { position: absolute; top: 0; right: 0; font-size: .45em; color: #5C5850; }
+.reveal .pending { color: $danger; font-weight: 600; }

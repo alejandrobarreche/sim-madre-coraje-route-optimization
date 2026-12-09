@@ -51,8 +51,8 @@ export const tokens = {
   },
   "font": {
     "family": {
-      "heading": "Inter Tight",
-      "body": "Inter",
+      "heading": "Jost",
+      "body": "Source Serif 4",
       "mono": "JetBrains Mono"
     },
     "size": {

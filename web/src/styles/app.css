@@ -38,10 +38,21 @@
   --radius-card: 12px;
   --radius-control: 8px;
   --control-height: 34px;
-  --font: "Jost Variable", var(--font-family-body), system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* una sola tipografía (Jost, la de la portada) para todo, también identificadores y cifras */
+  /* Jost, la de la portada, para toda la interfaz, también identificadores y cifras (con tabular-nums);
+     la serifa de texto corrido (Source Serif 4) se queda en la portada y el informe */
+  --font: "Jost Variable", var(--font-family-heading), "Futura", sans-serif;
   --font-head: var(--font);
   --font-mono: var(--font);
+
+  /* escala de tamaños, ≈ 1,25 por paso: pie · cuerpo · título de tarjeta · cifra · título de página */
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 18px;
+  --fs-lg: 22px;
+  --fs-xl: 28px;
+  --lh-head: 1.2;
+  --lh-body: 1.5;
+  --measure: 65ch;
 }
 
 *,
@@ -58,7 +69,7 @@ body,
 
 body {
   margin: 0;
-  font: 14px / 20px var(--font);
+  font: var(--fs-sm) / var(--lh-body) var(--font);
   color: var(--text);
   background: var(--ground);
   -webkit-font-smoothing: antialiased;
@@ -68,6 +79,18 @@ h1,
 h2,
 p {
   margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
 }
 
 a {
@@ -120,7 +143,7 @@ a {
   height: 36px;
   padding: 0 8px;
   text-decoration: none;
-  font: 700 18px / 1 var(--font-head);
+  font: 600 var(--fs-md) / 1 var(--font-head);
   letter-spacing: -0.01em;
   color: var(--primary-strong);
 }
@@ -137,8 +160,8 @@ a {
 
 .scope-meta,
 .sidebar-foot p {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   color: var(--muted);
 }
 
@@ -213,7 +236,7 @@ nav {
 
 .topbar-source {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .sheet {
@@ -250,15 +273,15 @@ nav {
 }
 
 h1 {
-  font: 600 24px / 30px var(--font-head);
-  letter-spacing: -0.015em;
+  font: 600 var(--fs-xl) / var(--lh-head) var(--font-head);
+  letter-spacing: -0.02em;
 }
 
 .finding {
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
   color: var(--muted);
-  max-width: 78ch;
+  max-width: var(--measure);
 }
 
 .title-actions {
@@ -295,7 +318,7 @@ h1 {
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font: 500 13px / 1 var(--font);
+  font: 500 var(--fs-sm) / 1 var(--font);
   cursor: pointer;
   transition:
     background-color 120ms ease,
@@ -321,7 +344,7 @@ h1 {
   padding: 0 14px;
   border-radius: var(--radius-control);
   border: 1px solid transparent;
-  font: 500 14px / 1 var(--font);
+  font: 500 var(--fs-sm) / 1 var(--font);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -358,7 +381,7 @@ h1 {
   border: 0;
   background: none;
   color: var(--primary);
-  font: 500 13px / 20px var(--font);
+  font: 500 var(--fs-sm) / var(--lh-body) var(--font);
   cursor: pointer;
 }
 
@@ -386,11 +409,11 @@ h1 {
 }
 
 .card-head h2 {
-  font: 600 16px / 22px var(--font);
+  font: 600 var(--fs-md) / var(--lh-head) var(--font);
 }
 
 .card-head .faint {
-  font-size: 13px;
+  font-size: var(--fs-xs);
 }
 
 .grid-plan {
@@ -429,7 +452,7 @@ h1 {
   border-radius: 8px;
   background: var(--notice-bg);
   color: var(--notice-ink);
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 
 .notice.error {
@@ -460,7 +483,7 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 16px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -503,7 +526,7 @@ h1 {
 }
 
 .leaflet-container {
-  font: 13px / 18px var(--font);
+  font: var(--fs-sm) / var(--lh-body) var(--font);
 }
 
 .leaflet-tooltip {
@@ -521,7 +544,7 @@ h1 {
   border-radius: 4px;
   background: rgb(255 255 255 / 0.85);
   color: var(--primary-strong);
-  font: 600 11px / 16px var(--font);
+  font: 600 var(--fs-xs) / var(--lh-head) var(--font);
   white-space: nowrap;
 }
 
@@ -536,12 +559,12 @@ h1 {
 .stop-badge span {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 1.5px solid #fff;
   color: #fff;
-  font: 700 11px / 1 var(--font);
+  font: 600 var(--fs-xs) / 1 var(--font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -575,8 +598,8 @@ h1 {
 }
 
 .kpi dt {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   color: var(--muted);
 }
 
@@ -585,20 +608,20 @@ h1 {
 }
 
 .kpi-value {
-  font-size: 22px;
-  line-height: 28px;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-head);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 
 .unit {
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
 .kpi-sub {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   color: var(--faint);
 }
 
@@ -635,8 +658,8 @@ h1 {
 .tl-free span {
   position: absolute;
   top: 4px;
-  font-size: 11px;
-  line-height: 14px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-head);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -705,8 +728,8 @@ h1 {
   position: absolute;
   white-space: nowrap;
   transform: translateX(-50%);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-head);
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
@@ -771,7 +794,7 @@ h1 {
 
 .tl-trip .faint {
   font-weight: 400;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .tl-loads .bar {
@@ -810,7 +833,7 @@ h1 {
 
 .stops thead th {
   height: 32px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--muted);
 }
@@ -844,7 +867,7 @@ h1 {
 }
 
 .id {
-  font: 500 13px / 18px var(--font-mono);
+  font: 500 var(--fs-sm) / var(--lh-head) var(--font-mono);
 }
 
 .sub {
@@ -852,8 +875,8 @@ h1 {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
   color: var(--muted);
 }
 
@@ -872,7 +895,7 @@ h1 {
   border-radius: 999px;
   background: var(--ground);
   color: var(--text);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 500;
 }
 
@@ -907,7 +930,7 @@ h1 {
 
 .urgency li.urgency-head {
   height: 32px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -958,7 +981,7 @@ h1 {
 .urgency .state {
   display: flex;
   justify-content: flex-end;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 /* ── Conductor ─────────────────────────────────────────────────────────── */
@@ -990,7 +1013,7 @@ h1 {
 .trip-head h2 {
   display: flex;
   align-items: center;
-  font: 600 18px / 24px var(--font);
+  font: 600 var(--fs-md) / var(--lh-head) var(--font);
 }
 
 .trip-head .dot {
@@ -1031,7 +1054,7 @@ h1 {
 }
 
 .what .id {
-  font-size: 15px;
+  font-size: var(--fs-md);
 }
 
 .tags {
@@ -1050,8 +1073,8 @@ h1 {
 }
 
 .eta {
-  font-size: 20px;
-  line-height: 26px;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-head);
   font-weight: 600;
 }
 
@@ -1063,7 +1086,7 @@ h1 {
   border: 1px solid var(--control);
   border-radius: var(--radius-control);
   text-decoration: none;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -1094,7 +1117,7 @@ h1 {
 .compare thead th {
   vertical-align: bottom;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--fs-sm);
 }
 
 .compare thead th .sub {
@@ -1114,7 +1137,7 @@ h1 {
 }
 
 .compare td {
-  font-size: 16px;
+  font-size: var(--fs-md);
   font-weight: 500;
 }
 
@@ -1144,7 +1167,7 @@ h1 {
 }
 
 .facts dt {
-  font-size: 13px;
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 
@@ -1153,8 +1176,8 @@ h1 {
 }
 
 .facts dd.num {
-  font-size: 24px;
-  line-height: 30px;
+  font-size: var(--fs-lg);
+  line-height: var(--lh-head);
   font-weight: 500;
 }
 
@@ -1201,7 +1224,7 @@ h1 {
   }
 
   .topbar-mark .mark {
-    font-size: 16px;
+    font-size: var(--fs-md);
     padding: 0;
   }
 
@@ -1252,7 +1275,7 @@ h1 {
 
   .segmented button {
     padding: 0 9px;
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
   }
 
   .title-actions {
@@ -1260,8 +1283,8 @@ h1 {
   }
 
   h1 {
-    font-size: 21px;
-    line-height: 27px;
+    font-size: var(--fs-lg);
+    line-height: var(--lh-head);
   }
 
   .grid-two {
@@ -1370,6 +1393,6 @@ h1 {
 }
 
 .leaflet-control-zoom a {
-  font: 500 18px / 30px var(--font);
+  font: 500 var(--fs-md) / 30px var(--font);
   color: var(--text);
 }

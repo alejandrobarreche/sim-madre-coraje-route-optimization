@@ -45,9 +45,18 @@ def group(*prefix: str) -> dict[str, Any]:
     return {k[n]: v for k, v in tokens().items() if k[:n] == prefix and len(k) == n + 1}
 
 
+def _quote(path: tuple[str, ...], value: Any) -> Any:
+    return f'"{value}"' if path[:2] == ("font", "family") else value
+
+
 def css() -> str:
     lines = [f"/* {GENERATED} */", ":root {"]
-    lines += [f"  --{'-'.join(path)}: {value};" for path, value in tokens().items() if path[0] != "brand"]
+    # las familias van entre comillas: «Source Serif 4» sin ellas no es un valor CSS válido
+    lines += [
+        f"  --{'-'.join(path)}: {_quote(path, value)};"
+        for path, value in tokens().items()
+        if path[0] != "brand"
+    ]
     lines.append("}")
     return "\n".join(lines) + "\n"
 
@@ -126,6 +135,6 @@ def apply_matplotlib() -> None:
             "ytick.color": neutral["700"],
             "figure.facecolor": neutral["0"],
             "font.family": ["sans-serif"],
-            "font.sans-serif": [token("font", "family", "body"), "DejaVu Sans"],
+            "font.sans-serif": [token("font", "family", "heading"), "DejaVu Sans"],
         }
     )

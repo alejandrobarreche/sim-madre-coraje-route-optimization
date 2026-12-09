@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/jost/wght.css";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import "katex/dist/katex.min.css";
 import "./landing.css";
 import { Landing } from "./Landing";

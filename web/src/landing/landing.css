@@ -21,13 +21,23 @@
   /* el azul noche de la portada, que también lleva el diagnóstico antes de pasar al fondo claro */
   --night: #16131e;
 
-  /* una sola tipografía para títulos, texto y cifras */
-  --font: "Jost Variable", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  /* dos tipografías: Jost (geométrica, de rótulo) para títulos, interfaz y cifras; Source Serif 4 para el texto corrido */
+  --font: "Jost Variable", "Jost", "Futura", "Century Gothic", sans-serif;
+  --font-text: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+
+  /* interlineado: cerrado en títulos, abierto en texto corrido */
+  --lh-display: 1;
+  --lh-head: 1.05;
+  --lh-sub: 1.2;
+  --lh-lead: 1.4;
+  --lh-body: 1.6;
+  /* medida del texto corrido: 60-75 caracteres por línea */
+  --measure: 65ch;
 
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --step-head: clamp(2.5rem, 1.4rem + 3.6vw, 4.75rem);
+  --step-head: clamp(2rem, 1.1rem + 3.9vw, 4.75rem);
   --step-display: clamp(2.75rem, 0.9rem + 6.6vw, 7.75rem);
 
   --margin: clamp(20px, 3.2vw, 48px);
@@ -57,7 +67,7 @@ body {
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--step-body);
-  line-height: 1.5;
+  line-height: var(--lh-body);
   font-kerning: normal;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -71,7 +81,14 @@ img {
 
 p {
   margin: 0;
+  max-width: var(--measure);
   text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 a {
@@ -182,7 +199,7 @@ main > section {
 .heading-small,
 .footer-word {
   font-family: var(--font);
-  font-weight: 500;
+  font-weight: 600;
   font-optical-sizing: auto;
   margin: 0;
   text-wrap: balance;
@@ -190,33 +207,42 @@ main > section {
 }
 .display {
   font-size: var(--step-display);
-  line-height: 0.94;
+  line-height: var(--lh-display);
   letter-spacing: -0.032em;
   max-width: 11.5ch;
   margin-left: -0.04em;
 }
 .heading {
   font-size: var(--step-head);
-  line-height: 1;
+  line-height: var(--lh-head);
   letter-spacing: -0.025em;
   max-width: 16ch;
 }
 .heading-small {
   font-size: var(--step-lead);
-  line-height: 1.15;
+  line-height: var(--lh-sub);
   letter-spacing: -0.01em;
   font-weight: 600;
 }
 .lead {
   font-size: var(--step-lead);
-  line-height: 1.35;
+  line-height: var(--lh-lead);
   max-width: 40ch;
 }
 .caption,
 figcaption {
   font-size: var(--step-small);
   color: var(--muted);
-  line-height: 1.45;
+  line-height: var(--lh-body);
+}
+
+/* el texto corrido va en serifa; los paneles de datos son interfaz y siguen en Jost */
+:where(main p:not([class]), .lead, .menu-text, .piece-today, .validation-title, .shift-head p) {
+  font-family: var(--font-text);
+  font-optical-sizing: auto;
+}
+.db p {
+  font-family: var(--font);
 }
 
 /* ---------- controles ---------- */
@@ -468,8 +494,8 @@ main > section.hero {
   gap: 9px;
   padding: 7px 16px 7px 8px;
   color: var(--ink);
-  font-size: 1.12rem;
-  font-weight: 650;
+  font-size: var(--step-body);
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-decoration: none;
 }
@@ -491,7 +517,7 @@ main > section.hero {
   border-radius: var(--round);
   color: var(--ink);
   font-size: var(--step-small);
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -577,15 +603,7 @@ main > section.hero {
   color: var(--ink);
 }
 
-/* ---------- cabecera de sección: antetítulo en versalitas espaciadas, título y entradilla ---------- */
-.eyebrow {
-  margin-bottom: 18px;
-  font-size: var(--step-small);
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+/* ---------- cabecera de sección: título y entradilla ---------- */
 .section-head .lead {
   margin-top: 26px;
 }
@@ -632,8 +650,8 @@ main > section.hero {
   background: var(--panel);
   color: var(--ink);
   box-shadow: 0 30px 70px -36px rgb(10 8 20 / 0.55);
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .db-bar {
   display: flex;
@@ -652,11 +670,12 @@ main > section.hero {
   gap: 4px 14px;
 }
 .db-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
+  line-height: var(--lh-sub);
 }
 .db-meta {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
 }
 .db .toggle {
@@ -668,7 +687,7 @@ main > section.hero {
   padding: 7px 13px;
   border-radius: 7px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 .db .toggle label.is-on {
@@ -722,28 +741,28 @@ main > section.hero {
   box-shadow: inset 0 3px 0 var(--ice);
 }
 .db-kpi dt {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
 }
 .db-kpi dd {
   margin: 0;
 }
 .db-kpi-value {
-  font-size: 26px;
-  line-height: 32px;
+  font-size: 22px;
+  line-height: 28px;
   font-weight: 500;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .db-unit {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--muted);
 }
 .db-kpi-sub {
-  font-size: 12.5px;
-  line-height: 17px;
+  font-size: 12px;
+  line-height: 18px;
   color: var(--faint);
 }
 /* en el ordenador: indicadores en rejilla a la izquierda y los gráficos apilados a la derecha */
@@ -760,8 +779,8 @@ main > section.hero {
   padding: 18px 20px;
 }
 .db-split .db-kpi-value {
-  font-size: 34px;
-  line-height: 40px;
+  font-size: 28px;
+  line-height: 34px;
 }
 .db-stackcards {
   display: grid;
@@ -790,11 +809,12 @@ main > section.hero {
 }
 .db-card-head h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 600;
+  line-height: var(--lh-sub);
 }
 .db-card-head p {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
 }
 .db-rows {
@@ -829,7 +849,7 @@ main > section.hero {
   padding: 0 8px;
   overflow: hidden;
   border-radius: 4px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -848,7 +868,7 @@ main > section.hero {
 }
 .db-ice {
   background: var(--ice);
-  color: #fff;
+  color: #161412;
 }
 .db-mid {
   background: #e4e4df;
@@ -875,7 +895,7 @@ main > section.hero {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .db-dot {
@@ -986,7 +1006,7 @@ main > section.hero {
 .chart-label {
   font-family: var(--font);
   font-size: 20px;
-  font-weight: 650;
+  font-weight: 600;
   fill: var(--ink);
 }
 .zone-fast {
@@ -1105,7 +1125,7 @@ main > section.equations {
   min-width: 0;
 }
 .objective-label {
-  font-weight: 650;
+  font-weight: 600;
   color: var(--accent);
 }
 .objective-note {
@@ -1148,7 +1168,7 @@ main > section.equations {
 }
 .piece-title {
   font-size: var(--step-lead);
-  font-weight: 620;
+  font-weight: 600;
   line-height: 1.2;
 }
 .piece-gist {
@@ -1191,7 +1211,7 @@ main > section.equations {
 }
 .piece-today strong {
   color: var(--ink);
-  font-weight: 620;
+  font-weight: 600;
 }
 .symbols {
   display: grid;
@@ -1336,7 +1356,7 @@ main > section.route-scene {
 }
 .clock-time {
   font-size: var(--step-head);
-  font-weight: 620;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -1377,7 +1397,7 @@ main > section.route-scene {
 .kpis dd {
   margin: 2px 0 0;
   font-size: var(--step-lead);
-  font-weight: 620;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .scrub {
@@ -1444,7 +1464,7 @@ main > section.route-scene {
 }
 .route-step-time {
   font-size: var(--step-lead);
-  font-weight: 620;
+  font-weight: 600;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
@@ -1453,7 +1473,7 @@ main > section.route-scene {
   font-family: var(--font);
   font-size: var(--step-lead);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: var(--lh-sub);
 }
 
 /* ---------- la jornada en una línea de tiempo ---------- */
@@ -1510,7 +1530,7 @@ main > section.route-scene {
   position: relative;
   height: 24px;
   margin-top: 8px;
-  font-size: 0.75rem;
+  font-size: var(--step-small);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1579,8 +1599,8 @@ main > section.route-scene {
   margin: 0;
   font-family: var(--font);
   font-size: var(--step-head);
-  font-weight: 500;
-  line-height: 1;
+  font-weight: 600;
+  line-height: var(--lh-head);
   letter-spacing: -0.02em;
 }
 .menu-items {
@@ -1673,7 +1693,7 @@ main > section.route-scene {
 .validation dd {
   margin: 4px 0 0;
   font-size: var(--step-lead);
-  font-weight: 620;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -1697,7 +1717,7 @@ main > section.route-scene {
 .db-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 .db-table th,
@@ -1714,7 +1734,7 @@ main > section.route-scene {
 .db-table thead th {
   padding-top: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
 }
 .db-table .num {
@@ -1837,7 +1857,7 @@ main > section.route-scene {
 .folder-tab h3 {
   margin: 0;
   font-size: var(--step-lead);
-  font-weight: 620;
+  font-weight: 600;
 }
 .folder-who {
   position: absolute;
@@ -1937,7 +1957,7 @@ main > section.route-scene {
 }
 .footer-word {
   font-size: clamp(4.5rem, 1rem + 15vw, 15rem);
-  line-height: 0.9;
+  line-height: var(--lh-display);
   letter-spacing: -0.035em;
 }
 .footer-cols {

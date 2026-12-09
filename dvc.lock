@@ -155,17 +155,17 @@ stages:
       size: 308
     - path: design/tokens.json
       hash: md5
-      md5: 0b65c007976ca1612e81701758785258
-      size: 5019
+      md5: 016119c01bb6070d8bd49c9d36e619b4
+      size: 5265
     - path: src/madre_coraje/theme.py
       hash: md5
-      md5: cef68d72c9e3a044eabcd2d9631fbd52
-      size: 4498
+      md5: 2847472b7b17e72e2778b32adcb7a8a3
+      size: 4749
     outs:
     - path: docs/_brand.yml
       hash: md5
-      md5: 48548622a79c1f8d3a420d3694d000f1
-      size: 778
+      md5: 3f6771dd9e32e381f1e2d9caa5bc0687
+      size: 782
     - path: docs/assets/logo.svg
       hash: md5
       md5: 276eeb799806c7b73d354bae606263d5
@@ -176,12 +176,12 @@ stages:
       size: 308
     - path: web/src/styles/tokens.css
       hash: md5
-      md5: 9615cafd55d91c09c8f23c10311aafeb
-      size: 1464
+      md5: 2278a66b29a507c7c5cf5a74def91f08
+      size: 1472
     - path: web/src/styles/tokens.ts
       hash: md5
-      md5: 596edc7d761bd1ff809977c8e179cd3c
-      size: 1655
+      md5: fe5693ae9007421c37f1a553016498af
+      size: 1657
   diagnosis:
     cmd: uv run mc diagnosis
     deps:
@@ -252,7 +252,7 @@ stages:
       size: 4925
     - path: src/madre_coraje/routing
       hash: md5
-      md5: f7d15e1ae46fee60173071a7d87bcd7e.dir
+      md5: 6839ee126c25c6acc142ec8895cbcb8c.dir
       size: 114050
       nfiles: 18
     - path: src/madre_coraje/selection
@@ -479,7 +479,7 @@ stages:
       nfiles: 13
     - path: src/madre_coraje/routing
       hash: md5
-      md5: f7d15e1ae46fee60173071a7d87bcd7e.dir
+      md5: 6839ee126c25c6acc142ec8895cbcb8c.dir
       size: 114050
       nfiles: 18
     params:
@@ -784,7 +784,7 @@ stages:
       size: 4925
     - path: src/madre_coraje/routing
       hash: md5
-      md5: f7d15e1ae46fee60173071a7d87bcd7e.dir
+      md5: 6839ee126c25c6acc142ec8895cbcb8c.dir
       size: 114050
       nfiles: 18
     params:
@@ -1085,7 +1085,7 @@ stages:
       size: 4925
     - path: src/madre_coraje/routing
       hash: md5
-      md5: f7d15e1ae46fee60173071a7d87bcd7e.dir
+      md5: 6839ee126c25c6acc142ec8895cbcb8c.dir
       size: 114050
       nfiles: 18
     params:
@@ -1337,7 +1337,7 @@ stages:
       size: 4925
     - path: src/madre_coraje/routing
       hash: md5
-      md5: f7d15e1ae46fee60173071a7d87bcd7e.dir
+      md5: 6839ee126c25c6acc142ec8895cbcb8c.dir
       size: 114050
       nfiles: 18
     - path: src/madre_coraje/selection

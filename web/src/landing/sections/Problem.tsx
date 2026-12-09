@@ -68,9 +68,6 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
     >
       <div className="dash-head">
         <div>
-          <p className="eyebrow" data-reveal>
-            El problema
-          </p>
           <h2 id="diagnosis-title" className="heading" data-reveal>
             El diagnóstico de {year}
           </h2>

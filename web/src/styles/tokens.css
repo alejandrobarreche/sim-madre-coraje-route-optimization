@@ -30,9 +30,9 @@
   --color-semantic-warning: #B7791F;
   --color-semantic-danger: #B3261E;
   --color-semantic-info: #3D82D6;
-  --font-family-heading: Inter Tight;
-  --font-family-body: Inter;
-  --font-family-mono: JetBrains Mono;
+  --font-family-heading: "Jost";
+  --font-family-body: "Source Serif 4";
+  --font-family-mono: "JetBrains Mono";
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;

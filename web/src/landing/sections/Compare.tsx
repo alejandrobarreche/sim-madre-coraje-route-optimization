@@ -110,9 +110,6 @@ export function Compare(props: {
     >
       <div className="dash-head">
         <div>
-          <p className="eyebrow" data-reveal>
-            Sensores sí o no
-          </p>
           <h2 id="compare-title" className="heading" data-reveal>
             ¿Compensa sensorizar?
           </h2>
