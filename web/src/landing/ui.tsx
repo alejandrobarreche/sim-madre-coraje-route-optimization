@@ -1,4 +1,3 @@
-import katex from "katex";
 import { useId } from "react";
 import type { Waste } from "../contracts/types";
 
@@ -22,6 +21,28 @@ export function Mark({ size = 28 }: { size?: number }) {
   );
 }
 
+/** Camiseta: la ropa en toda la página. */
+export function ShirtIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className ?? "waste-icon"} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8.5 3 3.5 5.8 2 10.6l3.2 1.4V21h13.6v-9l3.2-1.4-1.5-4.8L15.5 3c-.6 1.6-1.9 2.6-3.5 2.6S9.1 4.6 8.5 3z" />
+    </svg>
+  );
+}
+
+/** Botella con una gota: el aceite en toda la página. */
+export function BottleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className ?? "waste-icon"} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 2h4v3.2l2.4 2.6V20a2 2 0 0 1-2 2H9.6a2 2 0 0 1-2-2V7.8L10 5.2z" />
+      <path className="waste-icon-drop" d="M12 10.5c1.3 1.7 2 2.8 2 3.7a2 2 0 0 1-4 0c0-.9.7-2 2-3.7z" />
+    </svg>
+  );
+}
+
+export const WasteIcon = ({ waste, className }: { waste: Waste; className?: string }) =>
+  waste === "TEX" ? <ShirtIcon className={className} /> : <BottleIcon className={className} />;
+
 export function WasteToggle(props: { value: Waste; onChange: (w: Waste) => void; label: string }) {
   const id = useId();
   return (
@@ -38,21 +59,10 @@ export function WasteToggle(props: { value: Waste; onChange: (w: Waste) => void;
             checked={props.value === w}
             onChange={() => props.onChange(w)}
           />
+          <WasteIcon waste={w} />
           {w === "TEX" ? "Ropa" : "Aceite"}
         </label>
       ))}
     </fieldset>
   );
-}
-
-/** Fórmula con KaTeX, renderizada al montar; sin script queda el código TeX legible. */
-export function Tex({ children, block = false }: { children: string; block?: boolean }) {
-  const html = katex.renderToString(children, {
-    displayMode: block,
-    throwOnError: false,
-    output: "htmlAndMathml",
-  });
-  // KaTeX genera el HTML a partir de nuestra propia cadena TeX, no de datos de usuario
-  // biome-ignore lint/security/noDangerouslySetInnerHtml: salida de KaTeX sobre TeX fijo
-  return <span className={block ? "tex tex-block" : "tex"} dangerouslySetInnerHTML={{ __html: html }} />;
 }

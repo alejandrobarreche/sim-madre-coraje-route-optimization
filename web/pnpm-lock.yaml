@@ -17,9 +17,6 @@ importers:
       gsap:
         specifier: ^3.15.1
         version: 3.15.1
-      katex:
-        specifier: ^0.19.1
-        version: 0.19.1
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
@@ -558,10 +555,6 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  commander@15.1.0:
-    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
-    engines: {node: '>=22.12.0'}
-
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
@@ -656,10 +649,6 @@ packages:
   json-schema-to-typescript@16.0.0:
     resolution: {integrity: sha512-Ah6kK4q6SjlMzWBH1eNOQkdRh5Qhr5T/RCFwfjQqWZA7UDW+N47A8wfyoiN0L884s4L4bAEI54IjIuN3/u0B/A==}
     engines: {node: '>=16.0.0'}
-    hasBin: true
-
-  katex@0.19.1:
-    resolution: {integrity: sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA==}
     hasBin: true
 
   leaflet@1.9.4:
@@ -1319,8 +1308,6 @@ snapshots:
 
   chai@6.3.0: {}
 
-  commander@15.1.0: {}
-
   csstype@3.2.4: {}
 
   data-urls@8.0.0:
@@ -1419,10 +1406,6 @@ snapshots:
       minimist: 1.2.8
       prettier: 3.10.2
       tinyglobby: 0.2.17
-
-  katex@0.19.1:
-    dependencies:
-      commander: 15.1.0
 
   leaflet@1.9.4: {}
 

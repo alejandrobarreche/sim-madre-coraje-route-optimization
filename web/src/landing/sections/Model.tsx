@@ -1,15 +1,21 @@
 import { useState } from "react";
 import type { ContainerState, ScenarioResult, Waste } from "../../contracts/types";
-import { fmtPct } from "../../lib/format";
+import { fmtDay, fmtPct } from "../../lib/format";
 import { type LandingMetrics, type RiskClass, riskClass } from "../data";
 import { Flora } from "../Flora";
-import { Tex, WasteToggle } from "../ui";
+import { WasteIcon, WasteToggle } from "../ui";
 
-const CLASS_TEXT: Record<RiskClass, { title: string; rule: string }> = {
-  mandatory: { title: "Obligatorios hoy", rule: "p ≥ τ" },
-  optional: { title: "Opcionales", rule: "1 % ≤ p < τ" },
-  wait: { title: "Pueden esperar", rule: "p < 1 %" },
+const CLASS_TITLE: Record<RiskClass, string> = {
+  mandatory: "Se recogen hoy",
+  optional: "Se recogen si pilla de camino",
+  wait: "Pueden esperar",
 };
+const classRule = (cls: RiskClass, tau: string) =>
+  cls === "mandatory"
+    ? `riesgo de ${tau} o más`
+    : cls === "optional"
+      ? `riesgo entre 1 % y ${tau}`
+      : "riesgo por debajo del 1 %";
 
 function Gauge({ c, cls }: { c: ContainerState; cls: RiskClass }) {
   const fill = Math.min(c.fill_pct ?? 0, 100) / 100;
@@ -55,54 +61,80 @@ export function Rule({
     items: containers.filter((c) => riskClass(c, tau) === cls),
   }));
   const next = s1[waste]?.plan?.context?.next_opportunity;
+  const example = groups[0]?.items[0];
+  const tauText = fmtPct(tau);
 
   return (
-    <section className="rule" id="sensores" aria-labelledby="rule-title" data-reveal-group>
-      <div className="rule-text">
-        <h2 id="rule-title" className="heading" data-reveal>
-          Con sensores
+    <section className="rule sheet sheet-over" id="sensores" aria-labelledby="rule-title">
+      <header className="section-head" data-reveal-group>
+        <p className="eyebrow" data-reveal>
+          Escenario 1 · con sensores
+        </p>
+        <h2 id="rule-title" className="heading heading-wide" data-reveal>
+          Se recoge hoy lo que se desbordaría antes de la próxima ruta
         </h2>
-        <p className="lead" data-reveal>
-          Cada mañana a las 06:00 llega la lectura de los 90 contenedores. Para cada uno calculamos la
-          probabilidad de que se desborde antes de la siguiente ruta.
+        <p className="lead lead-wide" data-reveal>
+          Cada mañana a las 06:00 llega la lectura de los 90 contenedores. Sabemos cuánto tiene cada uno y,
+          por las lecturas de los días anteriores, a qué ritmo se llena. Con eso calculamos qué probabilidad
+          tiene de rebosar antes de que vuelva a pasar el camión (S-12).
         </p>
-        <div data-reveal>
-          <Tex block>
-            {String.raw`\begin{aligned} p_i &= P\big(L_i(H) \ge 100\big) \\ &= 1 - \Phi\!\left(\frac{100 - \ell_i - r_i\, D(t_0, H)}{\sigma_i}\right) \end{aligned}`}
-          </Tex>
-        </div>
-        <p data-reveal>
-          <Tex>{String.raw`\ell_i`}</Tex> es la lectura, <Tex>{"r_i"}</Tex> el ritmo de llenado que dan las
-          lecturas anteriores y <Tex>{"D(t_0,H)"}</Tex> los días que quedan hasta el fin de la siguiente ruta
-          {next ? `, el ${next.split("-").reverse().slice(0, 2).join("/")}` : ""}, con el efecto del día de la
-          semana. Si <Tex>{String.raw`p_i \ge \tau`}</Tex> = {fmtPct(tau)}, se recoge hoy sí o sí (S-12).
-        </p>
-      </div>
+      </header>
+
+      <ol className="rule-steps" data-reveal-group>
+        <li data-reveal>
+          <span className="rule-step-n">1</span>
+          <p className="rule-step-title">Lo que tiene ahora</p>
+          <p>
+            La lectura del sensor a las 06:00
+            {example ? `: ${example.id} está al ${Math.round(example.fill_pct ?? 0)} %.` : "."}
+          </p>
+        </li>
+        <li data-reveal>
+          <span className="rule-step-n">2</span>
+          <p className="rule-step-title">Lo que entrará</p>
+          <p>
+            Su ritmo de llenado por los días que faltan hasta la siguiente ruta
+            {next ? `, el ${fmtDay(next)} a las 15:00` : ""}, con más depósitos el fin de semana.
+          </p>
+        </li>
+        <li data-reveal>
+          <span className="rule-step-n">3</span>
+          <p className="rule-step-title">¿Pasa del 100 %?</p>
+          <p>
+            Si la probabilidad es de {tauText} o más, se recoge hoy sí o sí
+            {example ? `: la de ${example.id} es del ${fmtPct(example.overflow_prob ?? 0)}.` : "."}
+          </p>
+        </li>
+      </ol>
 
       <figure className="rule-figure" data-reveal>
-        <WasteToggle value={waste} onChange={setWaste} label="Residuo de la regla" />
-        {groups.map((g) => (
-          <div key={g.cls} className={`risk-group risk-${g.cls}`}>
-            <p className="risk-head">
-              <strong>{CLASS_TEXT[g.cls].title}</strong>
-              <span className="muted">
-                {" "}
-                {g.items.length} ·{" "}
-                <Tex>
-                  {CLASS_TEXT[g.cls].rule.replace("≥", "\\ge").replace("≤", "\\le").replace("%", "\\%")}
-                </Tex>
-              </span>
-            </p>
-            <div className="gauges">
-              {g.items.map((c) => (
-                <Gauge key={c.id} c={c} cls={g.cls} />
-              ))}
+        <div className="rule-figure-head">
+          <p className="rule-figure-title">
+            <WasteIcon waste={waste} />
+            Los contenedores de {waste === "TEX" ? "ropa" : "aceite"} el lunes 23
+          </p>
+          <WasteToggle value={waste} onChange={setWaste} label="Residuo de la regla" />
+        </div>
+        <div className="risk-groups">
+          {groups.map((g) => (
+            <div key={g.cls} className={`risk-group risk-${g.cls}`}>
+              <p className="risk-head">
+                <strong>
+                  {g.items.length} · {CLASS_TITLE[g.cls]}
+                </strong>
+                <span className="muted">{classRule(g.cls, tauText)}</span>
+              </p>
+              <div className="gauges">
+                {g.items.map((c) => (
+                  <Gauge key={c.id} c={c} cls={g.cls} />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
         <figcaption>
-          Cada círculo es un contenedor visto desde arriba, lleno hasta su lectura de las 06:00 y ordenado por
-          su riesgo. Los opcionales entran solo si su desborde esperado paga el desvío.
+          Cada círculo es un contenedor visto desde arriba, lleno hasta su lectura de las 06:00. Los del medio
+          entran en la ruta solo si su desborde esperado cuesta más que el desvío para recogerlos.
         </figcaption>
       </figure>
     </section>

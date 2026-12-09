@@ -8,7 +8,7 @@ import type { PlanetScene } from "./planet";
 import { SiteNav } from "./SiteNav";
 import { AppShowcase } from "./sections/AppShowcase";
 import { Compare } from "./sections/Compare";
-import { Equations } from "./sections/Equations";
+import { Constraints } from "./sections/Constraints";
 import { Estimation } from "./sections/Estimation";
 import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
@@ -181,7 +181,7 @@ export function Landing() {
       <SiteNav />
       <Petals />
       <main>
-        <Hero />
+        <Hero facts={data?.metrics?.data?.containers} />
         {error && (
           <p className="load-error" role="alert">
             No se pudieron cargar los resultados: {error}. Ejecuta `make all` y recarga.
@@ -192,7 +192,7 @@ export function Landing() {
             <Diagnosis metrics={data.metrics} />
             <Why metrics={data.metrics} network={data.network} />
             <Rule s1={data.s1} metrics={data.metrics} />
-            <Equations s1={data.s1} metrics={data.metrics} />
+            <Constraints s1={data.s1} metrics={data.metrics} />
             <CentroBand restricted={data.metrics?.data?.containers.restricted} />
             <RouteScene
               plan={plan}

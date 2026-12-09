@@ -1,8 +1,12 @@
+import { BottleIcon, ShirtIcon } from "../ui";
+
+type Facts = { total: number; by_waste: { TEX: number; ACE: number }; barrios: number };
+
 /**
- * Portada: una plaza andaluza al atardecer a sangre, con el texto en blanco sobre un degradado oscuro.
- * Los pétalos que caen de la buganvilla van aparte (Petals), por encima de toda la página.
+ * Portada: una plaza andaluza al atardecer a sangre. El texto va sobre un velo oscuro que cubre toda su
+ * columna, para que se lea igual sobre el cielo que sobre la buganvilla. Los pétalos van aparte (Petals).
  */
-export function Hero() {
+export function Hero({ facts }: { facts?: Facts }) {
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-title">
       <div className="hero-media">
@@ -20,13 +24,42 @@ export function Hero() {
 
       <div className="hero-copy">
         <h1 id="hero-title" className="display" data-hero-line>
-          Ni desbordados ni <span className="hero-accent">medio vacíos</span>
+          Rutas diarias para la{" "}
+          <span className="hero-word">
+            ropa
+            <ShirtIcon className="hero-icon" />
+          </span>{" "}
+          y el{" "}
+          <span className="hero-word">
+            aceite
+            <BottleIcon className="hero-icon" />
+          </span>
         </h1>
         <p className="lead" data-hero-line>
-          Madre Coraje vacía sus 90 contenedores de ropa y aceite de Jerez con rutas fijas. Proponemos decidir
-          cada mañana cuáles hay que recoger y en qué orden: con sensores de llenado o estimando el llenado
-          con el histórico de recogidas.
+          Cada mañana elegimos qué contenedores de Madre Coraje en Jerez hay que vaciar y en qué orden pasar
+          por ellos. Primero con sensores de llenado; después, sin sensores, estimando el llenado con el
+          histórico de recogidas.
         </p>
+        {facts && (
+          <dl className="hero-facts" data-hero-line>
+            <div>
+              <dt>Contenedores de ropa</dt>
+              <dd>{facts.by_waste.TEX}</dd>
+            </div>
+            <div>
+              <dt>Contenedores de aceite</dt>
+              <dd>{facts.by_waste.ACE}</dd>
+            </div>
+            <div>
+              <dt>Barrios de Jerez</dt>
+              <dd>{facts.barrios}</dd>
+            </div>
+            <div>
+              <dt>Lunes que planificamos</dt>
+              <dd>23 nov</dd>
+            </div>
+          </dl>
+        )}
       </div>
     </section>
   );
