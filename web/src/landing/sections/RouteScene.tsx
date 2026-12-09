@@ -219,15 +219,18 @@ export function Shift({ plan, waste }: { plan: DailyPlan | null; waste: Waste })
 
   return (
     <section className="shift" aria-labelledby="shift-title" data-reveal-group>
-      <div className="shift-head" data-reveal>
-        <h3 id="shift-title" className="heading-small">
-          La jornada de {waste === "TEX" ? "ropa" : "aceite"}
-        </h3>
-        <p className="muted">
-          Sale de Guadalcacín a las {fmtClock(start)}, descarga entre viaje y viaje y termina a las{" "}
-          {fmtClock(end)}: quedan {fmtDuration(ctx.shift_end_min - end)} de margen.
-        </p>
-      </div>
+      <header className="intro-head" data-reveal>
+        <h2 id="shift-title" className="heading">
+          {waste === "TEX" ? "El camión" : "La furgoneta"} termina a las {fmtClock(end)} y le sobran{" "}
+          {fmtDuration(ctx.shift_end_min - end)} de jornada
+        </h2>
+        <div className="intro-side">
+          <p className="lead">
+            Sale de Guadalcacín a las {fmtClock(start)} y descarga en la base entre viaje y viaje. Ese margen
+            es el que absorbe un atasco, una avería o un día con más contenedores llenos.
+          </p>
+        </div>
+      </header>
       <figure className="timeline" data-reveal>
         <div className="timeline-track">
           {segments.map((s) => (

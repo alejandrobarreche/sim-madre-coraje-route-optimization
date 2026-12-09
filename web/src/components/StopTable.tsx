@@ -1,5 +1,5 @@
 import type { ContainerState, DailyPlan } from "../contracts/types";
-import { fmtClock, fmtKg, stopKg, tripColor, tripKg } from "../lib/format";
+import { fmtClock, fmtKg, stopKg, tripColor } from "../lib/format";
 
 /** Paradas por viaje, en el orden del conductor; resalta la parada que se está vaciando. */
 export function StopTable(props: {
@@ -32,10 +32,6 @@ export function StopTable(props: {
             <th colSpan={4} scope="colgroup">
               <span className="dot" style={{ background: tripColor(trip.index) }} />
               Viaje {trip.index}
-              <span className="faint num">
-                {" "}
-                · sale {fmtClock(trip.start_min)} · vuelve {fmtClock(trip.end_min)} · {fmtKg(tripKg(trip))} kg
-              </span>
             </th>
           </tr>
           {trip.stops.map((stop) => {

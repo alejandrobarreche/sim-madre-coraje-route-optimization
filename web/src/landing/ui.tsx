@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { Waste } from "../contracts/types";
 
 /** El anillo abierto de Vuelta alrededor de la base: el motivo de toda la página. */
@@ -107,4 +107,18 @@ export function SectionHead(props: {
       </div>
     </header>
   );
+}
+
+/** `true` desde que el elemento entra en pantalla: dispara una animación una sola vez. */
+export function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(([e]) => e?.isIntersecting && setSeen(true), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+  return [ref, seen] as const;
 }

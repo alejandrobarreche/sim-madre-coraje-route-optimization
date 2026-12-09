@@ -30,6 +30,7 @@ export type LandingMetrics = {
   };
   fixed_routes?: { year: number } & Record<Waste, FixedRoutes>;
   plan_s1?: { policy_tau: number };
+  plan_s2?: { policy_tau: Record<Waste, number> };
   estimation_s2?: { by_waste: Record<Waste, FillModel> };
   validation_s2?: {
     trained_until: string;

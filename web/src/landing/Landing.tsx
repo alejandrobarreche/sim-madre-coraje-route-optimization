@@ -10,8 +10,8 @@ import { Compare } from "./sections/Compare";
 import { Constraints } from "./sections/Constraints";
 import { Estimation } from "./sections/Estimation";
 import { Hero } from "./sections/Hero";
-import { CentroBand, Rule } from "./sections/Model";
-import { Diagnosis, Why } from "./sections/Problem";
+import { Rule, SensorIntro } from "./sections/Model";
+import { Diagnosis, NetworkIntro, Why } from "./sections/Problem";
 import { RouteScene, Shift } from "./sections/RouteScene";
 
 const SHIFT_START = 480;
@@ -210,15 +210,16 @@ export function Landing() {
           <>
             {tab === "problema" && (
               <>
+                <NetworkIntro network={data.network} waste={waste} />
                 <Diagnosis metrics={data.metrics} />
                 <Why metrics={data.metrics} network={data.network} waste={waste} />
               </>
             )}
             {tab === "escenario-1" && (
               <>
+                <SensorIntro network={data.network} s1={data.s1} metrics={data.metrics} waste={waste} />
                 <Rule s1={data.s1} metrics={data.metrics} waste={waste} />
-                <Constraints s1={data.s1} metrics={data.metrics} />
-                <CentroBand restricted={data.metrics?.data?.containers.restricted} />
+                <Constraints s1={data.s1} metrics={data.metrics} waste={waste} />
                 <RouteScene
                   plan={plan}
                   waste={waste}
@@ -231,7 +232,9 @@ export function Landing() {
                 <Shift plan={plan} waste={waste} />
               </>
             )}
-            {tab === "escenario-2" && <Estimation metrics={data.metrics} waste={waste} />}
+            {tab === "escenario-2" && (
+              <Estimation metrics={data.metrics} waste={waste} network={data.network} s2={data.s2} />
+            )}
             {tab === "comparar" && <Compare metrics={data.metrics} s1={data.s1} s2={data.s2} waste={waste} />}
           </>
         )}

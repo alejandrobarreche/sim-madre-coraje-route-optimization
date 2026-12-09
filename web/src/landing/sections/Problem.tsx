@@ -1,9 +1,129 @@
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
-import { Assumption, SectionHead, WasteIcon } from "../ui";
+import { JerezMap, project } from "../JerezMap";
+import { reducedMotion } from "../motion";
+import { WasteIcon } from "../ui";
 
 const NAME: Record<Waste, string> = { TEX: "Ropa", ACE: "Aceite" };
+
+const DAY: Record<string, string> = { L: "lunes", X: "miércoles", V: "viernes" };
+
+/** Cuándo pasa hoy el vehículo por un sector de la ruta fija. */
+function sectorSchedule(waste: Waste, sector: string) {
+  if (waste === "ACE") return "Un miércoles de cada cuatro: cada 28 días";
+  const week = sector.charAt(1) === "1" ? "impares" : "pares";
+  return `Los ${DAY[sector.charAt(0)] ?? sector.charAt(0)} de las semanas ${week}: cada 14 días`;
+}
+
+/**
+ * Apertura del problema: el mapa de Jerez con la base, los contenedores y las rutas fijas por sector.
+ * Recorre los sectores solo y se detiene en el que se señale.
+ */
+export function NetworkIntro({ network, waste }: { network: Network; waste: Waste }) {
+  const own = network.containers.filter((c) => c.waste === waste);
+  const sectors = [...new Set(own.map((c) => c.current_sector))].sort();
+  const [pick, setPick] = useState<{ waste: Waste; sector: string } | null>(null);
+  const picked = pick?.waste === waste ? pick.sector : null;
+  const setPicked = (sector: string) => setPick({ waste, sector });
+  const [auto, setAuto] = useState(0);
+  const active = picked ?? sectors[auto % sectors.length];
+
+  useEffect(() => {
+    if (picked || reducedMotion()) return;
+    const t = window.setInterval(() => setAuto((a) => a + 1), 2800);
+    return () => window.clearInterval(t);
+  }, [picked]);
+
+  const [bx, by] = project(network.depot.lat, network.depot.lon);
+  const groups = sectors.map((sector) => {
+    const pts = own.filter((c) => c.current_sector === sector);
+    const xy = pts.map((c) => project(c.lat, c.lon));
+    const cx = xy.reduce((a, p) => a + p[0], 0) / xy.length;
+    const cy = xy.reduce((a, p) => a + p[1], 0) / xy.length;
+    const barrios = [...new Set(pts.map((c) => c.barrio))];
+    return { sector, pts, cx, cy, barrios };
+  });
+  const current = groups.find((g) => g.sector === active);
+  const vehicle = waste === "TEX" ? "El camión" : "La furgoneta";
+
+  return (
+    <section className="intro tone-night" id="problema" aria-labelledby="intro-title">
+      <div className="intro-stage">
+        <figure className="intro-map">
+          <JerezMap
+            network={network}
+            label={`Contenedores de ${NAME[waste].toLowerCase()} de Jerez por sector de ruta fija`}
+          >
+            {groups.map((g) => {
+              const on = g.sector === active;
+              const mx = (bx + g.cx) / 2;
+              const my = Math.min(by, g.cy) - 70;
+              return (
+                // biome-ignore lint/a11y/useSemanticElements: dentro de un SVG no cabe un <button>
+                <g
+                  key={g.sector}
+                  className={`intro-sector${on ? " is-on" : ""}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Sector ${g.sector}`}
+                  onMouseEnter={() => setPicked(g.sector)}
+                  onFocus={() => setPicked(g.sector)}
+                  onClick={() => setPicked(g.sector)}
+                  onKeyDown={(e) => e.key === "Enter" && setPicked(g.sector)}
+                >
+                  <path className="intro-arc" d={`M${bx} ${by} Q${mx} ${my} ${g.cx} ${g.cy}`} />
+                  {g.pts.map((c) => {
+                    const [x, y] = project(c.lat, c.lon);
+                    return <circle key={c.id} className="intro-dot" cx={x} cy={y} r={on ? 12 : 8} />;
+                  })}
+                  <text className="intro-label" x={g.cx} y={g.cy - 18}>
+                    {g.sector}
+                  </text>
+                </g>
+              );
+            })}
+          </JerezMap>
+          {current && (
+            <div className="intro-card glass-dark" aria-live="polite">
+              <p className="intro-card-title">
+                <WasteIcon waste={waste} /> Sector {current.sector}
+              </p>
+              <p className="intro-card-sub">
+                {current.pts.length} contenedores de {NAME[waste].toLowerCase()} en{" "}
+                {current.barrios.slice(0, 3).join(", ")}
+                {current.barrios.length > 3 ? " y más" : ""}
+              </p>
+              <p className="intro-card-when">{sectorSchedule(waste, current.sector)}</p>
+            </div>
+          )}
+        </figure>
+        <p className="intro-hint">
+          {own.length} contenedores de {NAME[waste].toLowerCase()} y sus sectores de ruta fija; pasa por un
+          sector
+        </p>
+      </div>
+      <header className="intro-text">
+        <h2 id="intro-title" className="heading">
+          Madre Coraje recoge la ropa y el aceite usados de 90 contenedores de Jerez con un camión y una
+          furgoneta
+        </h2>
+        <div className="intro-side">
+          <p className="lead">
+            Los dos salen de la base de Guadalcacín y vuelven a ella a descargar: la ropa se clasifica allí y
+            el aceite va a la fábrica de jabón.
+          </p>
+          <p className="lead">
+            Hoy cada contenedor pertenece a un sector y se vacía el día que le toca, esté como esté: los seis
+            sectores de ropa cada 14 días y los cuatro de aceite cada 28. {vehicle} no sabe lo que va a
+            encontrar hasta que abre la tapa.
+          </p>
+        </div>
+      </header>
+    </section>
+  );
+}
 
 /** Cien visitas como cien contenedores: primero las que lo encontraron desbordado, al final las casi vacías. */
 function VisitGrid({ over, empty }: { over: number; empty: number }) {
@@ -33,8 +153,7 @@ function VisitGrid({ over, empty }: { over: number; empty: number }) {
  */
 export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
   const year = metrics?.diagnosis?.year ?? 2025;
-  const tex = metrics?.diagnosis?.by_waste.TEX;
-  const oneIn = tex ? Math.round(1 / tex.overflow_rate) : null;
+  const texOver = metrics?.diagnosis?.by_waste.TEX?.overflow_rate;
   const both = (["TEX", "ACE"] as const).map((w) => ({
     w,
     d: metrics?.diagnosis?.by_waste[w],
@@ -43,7 +162,20 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
   const costMax = Math.max(...both.map((b) => (b.f ? b.f.cost_eur + b.f.overflow_cost_eur : 0)), 1);
 
   return (
-    <section className="diagnosis tone-night" id="problema" aria-labelledby="diagnosis-title">
+    <section className="diagnosis tone-night" aria-labelledby="diagnosis-title">
+      <header className="intro-head">
+        <h2 id="diagnosis-title" className="heading">
+          En {year}, las rutas fijas llegaron tarde a unos contenedores y en balde a otros
+        </h2>
+        <div className="intro-side">
+          <p className="lead">
+            {texOver ? `${Math.round(texOver * 100)} de cada 100 paradas de ropa` : "Muchas paradas"}{" "}
+            encontraron el contenedor desbordado: ropa tirada en la acera o aceite que ya no llegó a la
+            fábrica. Y a la vez el camión paraba ante contenedores casi vacíos, pagando kilómetros y horas de
+            conductor para recoger casi nada.
+          </p>
+        </div>
+      </header>
       <div className="visits" data-reveal-group>
         {both.map(({ w, d, f }) => (
           <article key={w} className="visit-card" data-reveal>
@@ -60,11 +192,11 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
               <ul className="visit-rates">
                 <li className="is-over">
                   <strong>{d ? Math.round(d.overflow_rate * 100) : "—"}</strong>
-                  <span>de cada 100 visitas, el contenedor ya estaba desbordado</span>
+                  <span>de cada 100 paradas, el contenedor ya estaba desbordado y lo de fuera se perdió</span>
                 </li>
                 <li className="is-empty">
                   <strong>{d ? Math.round(d.near_empty_rate * 100) : "—"}</strong>
-                  <span>de cada 100, estaba casi vacío y no hacía falta parar</span>
+                  <span>de cada 100, estaba casi vacío: una parada pagada para nada</span>
                 </li>
               </ul>
             </div>
@@ -85,18 +217,6 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
           </article>
         ))}
       </div>
-
-      <SectionHead
-        id="diagnosis-title"
-        eyebrow={`El problema · las rutas fijas en ${year}`}
-        stat={oneIn ? `1 de cada ${oneIn}` : undefined}
-        title={
-          oneIn
-            ? "visitas de ropa encontró el contenedor desbordado"
-            : "Las rutas fijas llegan tarde a unos contenedores y pronto a otros"
-        }
-        lead="Hoy cada contenedor se vacía en una fecha fija: la ropa cada 14 días y el aceite cada 28. Cuando el camión llega, unos ya han rebosado y la ropa está en el suelo; otros siguen casi vacíos y la parada no sirve de nada."
-      />
 
       <div className="year-cost" data-reveal-group>
         <h3 className="heading-small" data-reveal>
@@ -124,11 +244,6 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
             </div>
           );
         })}
-        <p className="caption" data-reveal>
-          Kilos con los pesos que faltan imputados (<Assumption id="S-08" />
-          ); kilómetros de las rutas fijas reconstruidas (<Assumption id="S-13" />
-          ).
-        </p>
       </div>
     </section>
   );
@@ -178,16 +293,82 @@ export function Why({
       ]
     : [];
   const word = waste === "TEX" ? "ropa" : "aceite";
+  const vehicle = waste === "TEX" ? "el camión" : "la furgoneta";
+
+  // Los días desde la última visita: se recorren solos la primera vez que se ve la sección.
+  const [day, setDay] = useState(period);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    setDay(period);
+    const el = ref.current;
+    if (!el || reducedMotion()) return;
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const step = (t: number) => {
+          const k = Math.min((t - t0) / 3600, 1);
+          setDay(k * period);
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [period]);
+  const today = Math.round(day);
 
   return (
-    <section className="why sheet sheet-over" aria-labelledby="why-title">
+    <section ref={ref} className="why sheet sheet-over" aria-labelledby="why-title">
+      <header className="intro-head">
+        <h2 id="why-title" className="heading">
+          {waste === "TEX" ? "El camión" : "La furgoneta"} pasa cada {period} días, pero cada contenedor se
+          llena a su ritmo
+        </h2>
+        <div className="intro-side">
+          <p className="lead">
+            Tres contenedores de {word} desde que se vacían hasta que vuelve {vehicle}. Con la misma fecha
+            para todos, el rápido lleva días rebosando cuando llega y el lento apenas tiene nada.
+          </p>
+        </div>
+      </header>
+      <div className="why-clock">
+        <label htmlFor="why-day">
+          {today >= period ? (
+            <strong>
+              Día {period}: llega {vehicle}
+            </strong>
+          ) : (
+            <>
+              Día <strong>{today}</strong> desde que se vaciaron
+            </>
+          )}
+        </label>
+        <input
+          id="why-day"
+          type="range"
+          min={0}
+          max={period}
+          step={1}
+          value={today}
+          onChange={(e) => setDay(Number(e.target.value))}
+          style={{ "--p": `${(day / period) * 100}%` } as CSSProperties}
+        />
+      </div>
       <div className="why-bins" data-reveal-group>
         {bins.map((b) => {
-          const level = period / b.days;
+          const level = day / b.days;
           const tone = level > 1 ? "over" : level < 0.5 ? "empty" : "mid";
           const status =
             level > 1
-              ? `Lleva ${fmtInt(period - b.days)} días desbordado`
+              ? `Lleva ${fmtInt(Math.max(1, day - b.days))} días desbordado`
               : `Está al ${fmtPct(level)} de su capacidad`;
           return (
             <figure key={b.key} className="why-bin" data-reveal>
@@ -202,23 +383,26 @@ export function Why({
         })}
       </div>
 
-      <SectionHead
-        id="why-title"
-        eyebrow="El problema · por qué falla"
-        title={`El camión pasa cada ${period} días, pero cada contenedor se llena a su ritmo`}
-        lead={`Tres contenedores de ${word} el día que llega el camión: con la misma fecha para todos, el rápido lleva días rebosando y el lento casi no tiene nada.`}
-      >
-        {h && (
-          <p className="why-facts">
-            <strong>{h.fast_containers}</strong> se llenan antes de que vuelva el camión y causan el{" "}
-            <strong>{fmtPct(h.fast_share_of_overflows)}</strong> de los desbordes; otros{" "}
-            <strong>{h.slow_containers}</strong> tardan más del doble y concentran{" "}
-            {h.slow_share_of_near_empty >= 0.995 ? "todas" : fmtPct(h.slow_share_of_near_empty)} las visitas
-            casi vacías (<Assumption id="S-09" />
-            ).
-          </p>
-        )}
-      </SectionHead>
+      {h && (
+        <dl className="why-facts" data-reveal-group>
+          <div data-reveal>
+            <dt>{h.fast_containers}</dt>
+            <dd>
+              contenedores se llenan antes de que vuelva {vehicle} y causan el{" "}
+              {fmtPct(h.fast_share_of_overflows)} de los desbordes
+            </dd>
+          </div>
+          <div className="is-empty" data-reveal>
+            <dt>{h.slow_containers}</dt>
+            <dd>
+              contenedores tardan más del doble en llenarse y reciben{" "}
+              {h.slow_share_of_near_empty >= 0.995
+                ? "todas las visitas casi vacías"
+                : `el ${fmtPct(h.slow_share_of_near_empty)} de las visitas casi vacías`}
+            </dd>
+          </div>
+        </dl>
+      )}
     </section>
   );
 }

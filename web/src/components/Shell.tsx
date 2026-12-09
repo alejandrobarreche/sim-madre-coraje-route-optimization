@@ -1,141 +1,120 @@
-import { type ReactNode, useState } from "react";
-import type { Source } from "../lib/data";
-import { fmtDay } from "../lib/format";
+import type { ReactNode } from "react";
+import type { Scenario, Waste } from "../contracts/types";
 import { type Route, toHash, type View } from "../lib/route";
-import { tokens } from "../styles/tokens";
+import { Toggle } from "./Segmented";
 
-const NAV: { view: View; label: string; icon: ReactNode }[] = [
+// trazos de 24 × 24, los mismos que dibuja la barra de la web
+const NAV: { view: View; label: string; icon: string }[] = [
   {
     view: "plan",
     label: "Plan del día",
-    icon: (
-      <path d="M2.5 4.5 6 3l4 1.5L13.5 3v8.5L10 13l-4-1.5L2.5 13zM6 3v8.5M10 4.5V13" strokeLinejoin="round" />
-    ),
+    icon: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
   },
   {
     view: "conductor",
     label: "Hoja del conductor",
-    icon: (
-      <path d="M5 2.5h6a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM6.5 5.5h3M6.5 8h3M6.5 10.5h2" />
-    ),
+    icon: "M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM9 8.5h6M9 12h6M9 15.5h3.5",
   },
   {
     view: "comparar",
-    label: "Comparar escenarios",
-    icon: <path d="M8 2.5v11M3 13.5h10M4.5 5 2.5 9.5h4zM11.5 5l-2 4.5h4zM4.5 5h7" strokeLinejoin="round" />,
+    label: "Comparar",
+    icon: "M12 4v16M5 20h14M7 7l-3 6.5h6zM17 7l-3 6.5h6zM7 7h10",
   },
 ];
 
-function Icon({ children }: { children: ReactNode }) {
+export function Icon({ d, className }: { d: string; className?: string }) {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      aria-hidden
-    >
-      {children}
+    <svg className={className ?? "nav-icon"} viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path d={d} />
     </svg>
   );
 }
 
-function Nav({ route, onPick }: { route: Route; onPick?: () => void }) {
+export function Mark({ size = 24 }: { size?: number }) {
   return (
-    <nav aria-label="Secciones">
-      {NAV.map((item) => (
-        <a
-          key={item.view}
-          href={toHash({ ...route, view: item.view })}
-          className="nav-item"
-          aria-current={route.view === item.view ? "page" : undefined}
-          onClick={onPick}
-        >
-          <Icon>{item.icon}</Icon>
-          {item.label}
-        </a>
-      ))}
-    </nav>
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
+      <circle
+        cx="32"
+        cy="32"
+        r="27"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="8"
+        strokeDasharray="132 38"
+        strokeLinecap="round"
+        transform="rotate(-60 32 32)"
+      />
+      <circle cx="32" cy="32" r="9" fill="var(--action)" />
+    </svg>
   );
 }
 
-/** Vuelta a la portada del trabajo (index.html), la web desde la que se entra a la app. */
-function BackToSite() {
+function WasteGlyph({ waste }: { waste: Waste }) {
   return (
-    <a className="nav-item back-link" href="./">
-      <Icon>
-        <path d="M9.5 3.5 5 8l4.5 4.5M5.5 8H13" strokeLinecap="round" strokeLinejoin="round" />
-      </Icon>
-      Volver a la web
-    </a>
+    <svg className="waste-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {waste === "TEX" ? (
+        <path d="M8.5 3 3.5 5.8 2 10.6l3.2 1.4V21h13.6v-9l3.2-1.4-1.5-4.8L15.5 3c-.6 1.6-1.9 2.6-3.5 2.6S9.1 4.6 8.5 3z" />
+      ) : (
+        <>
+          <path d="M10 2h4v3.2l2.4 2.6V20a2 2 0 0 1-2 2H9.6a2 2 0 0 1-2-2V7.8L10 5.2z" />
+          <path className="waste-icon-drop" d="M12 10.5c1.3 1.7 2 2.8 2 3.7a2 2 0 0 1-4 0c0-.9.7-2 2-3.7z" />
+        </>
+      )}
+    </svg>
   );
 }
 
-function Mark() {
-  return (
-    <a className="mark" href={toHash({ view: "plan", scenario: "S1", waste: "TEX" })}>
-      <img src="./logo.svg" alt="" width={28} height={28} />
-      <span>{tokens.brand.name}</span>
-    </a>
-  );
-}
-
-export function Shell(props: { route: Route; source: Source | null; date: string; children: ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { route, source, date } = props;
+/**
+ * Barra superior de cristal, como la de la web: la marca vuelve a la portada, las tres vistas en el centro y,
+ * a la derecha, el escenario (en las vistas de un solo plan) y el residuo.
+ */
+export function Shell(props: { route: Route; navigate: (r: Partial<Route>) => void; children: ReactNode }) {
+  const { route, navigate } = props;
   return (
     <div className="frame">
-      <aside className="sidebar">
-        <Mark />
-        <div className="scope">
-          <span className="scope-name">Delegación de Jerez</span>
-          <span className="scope-meta">60 contenedores de textil · 30 de aceite</span>
-        </div>
-        <Nav route={route} />
-        <div className="sidebar-foot">
-          <BackToSite />
-          <p>{tokens.brand.tagline}</p>
-          <p className="faint">Caso Madre Coraje · datos sintéticos con fines docentes</p>
-        </div>
-      </aside>
-      <header className="topbar">
-        <button
-          type="button"
-          className="menu-button"
-          aria-expanded={menuOpen}
-          aria-controls="phone-menu"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <Icon>
-            <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
-          </Icon>
-          <span className="sr-only">Menú</span>
-        </button>
-        <span className="topbar-mark">
+      <header className="app-nav">
+        <a className="nav-brand" href="./" aria-label="Vuelta, volver a la web">
           <Mark />
-        </span>
-        <p className="topbar-date">
-          <span className="status-dot" aria-hidden /> {date ? `${fmtDay(date)} de 2026` : "—"} · lecturas de
-          las 06:00
-        </p>
-        {source && (
-          <span className="topbar-source" title="En vivo: API FastAPI. Estático: results/*.json publicados">
-            {source === "live" ? "Datos en vivo" : "Datos publicados"}
-          </span>
-        )}
-      </header>
-      {menuOpen && (
-        <div className="phone-menu" id="phone-menu">
-          <div className="scope">
-            <span className="scope-name">Delegación de Jerez</span>
-            <span className="scope-meta">60 contenedores de textil · 30 de aceite</span>
-          </div>
-          <Nav route={route} onPick={() => setMenuOpen(false)} />
-          <BackToSite />
+          <span>Vuelta</span>
+        </a>
+        <nav className="nav-links" aria-label="Vistas">
+          <ul>
+            {NAV.map((item) => (
+              <li key={item.view}>
+                <a
+                  href={toHash({ ...route, view: item.view })}
+                  aria-current={route.view === item.view ? "page" : undefined}
+                >
+                  <Icon d={item.icon} />
+                  <span className="nav-label">{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="nav-end">
+          {route.view !== "comparar" && (
+            <Toggle<Scenario>
+              label="Escenario"
+              value={route.scenario}
+              onChange={(scenario) => navigate({ scenario })}
+              options={[
+                { value: "S1", label: "Con sensores" },
+                { value: "S2", label: "Sin sensores" },
+              ]}
+            />
+          )}
+          <Toggle<Waste>
+            label="Residuo"
+            value={route.waste}
+            onChange={(waste) => navigate({ waste })}
+            options={[
+              { value: "TEX", label: "Ropa", icon: <WasteGlyph waste="TEX" /> },
+              { value: "ACE", label: "Aceite", icon: <WasteGlyph waste="ACE" /> },
+            ]}
+          />
         </div>
-      )}
+      </header>
       <main className="sheet">{props.children}</main>
     </div>
   );

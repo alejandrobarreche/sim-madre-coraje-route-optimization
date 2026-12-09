@@ -1,7 +1,9 @@
-import type { Waste } from "../../contracts/types";
+import type { CSSProperties } from "react";
+import type { Network, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtInt, fmtNumber, fmtPct } from "../../lib/format";
 import type { FillModel, LandingMetrics } from "../data";
-import { Assumption, SectionHead, WasteIcon } from "../ui";
+import { useSeen, WasteIcon } from "../ui";
+import { EstimateIntro } from "./Model";
 
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const MONTH_NAMES = [
@@ -71,7 +73,11 @@ function MonthChart({ factors }: { factors: Record<string, number> }) {
         const height = Math.max(Math.abs(v - 1) * scale, 1.5);
         const tone = v >= 1.1 ? "is-high" : v <= 0.9 ? "is-low" : "";
         return (
-          <g key={MONTHS[i]} className={`month ${tone}`}>
+          <g
+            key={MONTHS[i]}
+            className={`month ${tone} ${v >= 1 ? "is-up" : "is-down"}`}
+            style={{ "--i": i } as CSSProperties}
+          >
             <title>{`${MONTH_NAMES[i]}: ${fmtFactor(v)}`}</title>
             <rect x={i * col + col * 0.18} y={top} width={col * 0.64} height={height} rx="3" />
             <text className="month-value" x={i * col + col / 2} y={v >= 1 ? top - 6 : top + height + 14}>
@@ -108,7 +114,13 @@ function PlaceBars({ factors }: { factors: Record<string, number> }) {
   );
 }
 
-export function Estimation({ metrics, waste }: { metrics: LandingMetrics | null; waste: Waste }) {
+export function Estimation(props: {
+  metrics: LandingMetrics | null;
+  waste: Waste;
+  network: Network;
+  s2: Record<Waste, ScenarioResult | null>;
+}) {
+  const { metrics, waste } = props;
   const history = metrics?.data?.history;
   const model: FillModel | undefined = metrics?.estimation_s2?.by_waste[waste];
   const validation = metrics?.validation_s2?.by_waste[waste];
@@ -121,6 +133,8 @@ export function Estimation({ metrics, waste }: { metrics: LandingMetrics | null;
   const low = months.length ? months.indexOf(Math.min(...months)) : -1;
   const places = model ? Object.entries(model.location_factor).sort((a, b) => b[1] - a[1]) : [];
   const top = places[0];
+  const [chartsRef, chartsSeen] = useSeen<HTMLDivElement>();
+  const [obsRef, obsSeen] = useSeen<HTMLDivElement>();
 
   const traps = [
     {
@@ -150,22 +164,29 @@ export function Estimation({ metrics, waste }: { metrics: LandingMetrics | null;
   ];
 
   return (
-    <section className="estimation" id="sin-sensores" aria-labelledby="estimation-title">
-      <SectionHead
-        id="estimation-title"
-        eyebrow="Escenario 2 · sin sensores"
-        title="El llenado se estima con el histórico de recogidas"
-        lead={`Sin lecturas, cuánto lleva cada contenedor se estima con las ${history ? fmtInt(history.visits) : "3.689"} visitas del histórico. El modelo tiene que leer bien unos datos con trampas y descubrir qué mueve el llenado.`}
-      />
+    <>
+      <EstimateIntro network={props.network} s2={props.s2} metrics={metrics} waste={waste} />
 
-      <div className="panel" data-reveal-group>
-        <figure className="panel-g" data-reveal>
-          <p className="lab">
-            <WasteIcon waste={waste} />
-            Cómo entra cada visita de {word} en el modelo
-          </p>
+      <section className="estimation sheet sheet-over" aria-labelledby="traps-title">
+        <header className="intro-head">
+          <h2 id="traps-title" className="heading">
+            {bounded !== null
+              ? `${fmtPct(bounded)} de las visitas de ${word} no dicen cuánto había, solo una cota`
+              : "Muchas visitas no dicen cuánto había, solo una cota"}
+          </h2>
+          <div className="intro-side">
+            <p className="lead">
+              Cuando el contenedor estaba desbordado, lo anotado es su capacidad: lo que cayó fuera no se
+              pesó. Otras veces la báscula falló. Tirar esas visitas haría creer que los contenedores que más
+              se llenan son más lentos de lo que son, así que el modelo las usa como lo que son: un mínimo o
+              un rango.
+            </p>
+          </div>
+        </header>
+
+        <div className={`est-obs${obsSeen ? " is-seen" : ""}`} ref={obsRef} data-reveal-group>
           {obs && (
-            <div className="obs-bar">
+            <div className="obs-bar" data-reveal>
               {(
                 [
                   ["exact", "Peso exacto", obs.exact],
@@ -181,7 +202,7 @@ export function Estimation({ metrics, waste }: { metrics: LandingMetrics | null;
               ))}
             </div>
           )}
-          <ul className="traps">
+          <ul className="traps" data-reveal>
             {traps.map((t) => (
               <li key={t.name}>
                 <svg className="pict" viewBox="0 0 48 48" aria-hidden="true">
@@ -196,86 +217,76 @@ export function Estimation({ metrics, waste }: { metrics: LandingMetrics | null;
               </li>
             ))}
           </ul>
-        </figure>
-        <div className="panel-c" data-reveal>
-          <p className="lab">Trampas del histórico</p>
-          <p className="claim">
-            {bounded !== null
-              ? `${fmtPct(bounded)} de las visitas de ${word} no dan el peso exacto, pero sí una cota.`
-              : "Muchas visitas no dan el peso exacto, pero sí una cota."}
-          </p>
-          <p>
-            Tirarlas sesgaría el ritmo hacia abajo justo en los contenedores que más se llenan. El modelo las
-            usa como lo que son: una visita desbordada dice que se depositó al menos la capacidad (
-            <Assumption id="S-16" />) y una sin peso, que estaba entre las fronteras de su estado (
-            <Assumption id="S-17" />
-            ).
-          </p>
         </div>
-      </div>
+      </section>
 
       {model && (
-        <div className="panel" data-reveal-group>
-          <figure className="panel-g" data-reveal>
-            <p className="lab">
-              <WasteIcon waste={waste} />
-              Cuánto se llena cada mes; la línea es un mes normal (×1)
-            </p>
-            <MonthChart factors={model.monthly_factor} />
-          </figure>
-          <div className="panel-c" data-reveal>
-            <p className="lab">Lo que mueve el llenado · el calendario</p>
-            <p className="claim">
-              En {MONTH_NAMES[peak]} se deposita un {fmtPct((months[peak] ?? 1) - 1)} más de {word} que en un
-              mes normal; en {MONTH_NAMES[low]}, un {fmtPct(1 - (months[low] ?? 1))} menos.
-            </p>
-            <p>
-              {waste === "TEX"
-                ? `La ropa sube con los cambios de armario de primavera y otoño y cae en verano. Los contenedores junto a colegios bajan en julio y agosto a un ${fmtPct(model.school_break_factor)} de su ritmo.`
-                : "El aceite sube después de Navidad, en Semana Santa y con la Feria del Caballo en mayo, sobre todo en las zonas de bares."}{" "}
-              Además, el volumen crece un {fmtPct(model.yearly_growth, 1)} al año.
-            </p>
+        <section className="estimation estimation-drivers" aria-labelledby="drivers-title">
+          <header className="intro-head">
+            <h2 id="drivers-title" className="heading">
+              En {MONTH_NAMES[peak]} entra un {fmtPct((months[peak] ?? 1) - 1)} más de {word} que en un mes
+              normal; en {MONTH_NAMES[low]}, un {fmtPct(1 - (months[low] ?? 1))} menos
+            </h2>
+            <div className="intro-side">
+              <p className="lead">
+                {waste === "TEX"
+                  ? `La ropa sube con los cambios de armario de primavera y otoño y cae en verano; junto a los colegios, en julio y agosto baja a un ${fmtPct(model.school_break_factor)} de su ritmo.`
+                  : "El aceite sube después de Navidad, en Semana Santa y con la Feria del Caballo en mayo, sobre todo en las zonas de bares."}{" "}
+                Cada año se deposita un {fmtPct(model.yearly_growth, 1)} más.
+                {top
+                  ? ` Y el sitio pesa: un contenedor en ${top[0].toLowerCase()} se llena a ${fmtFactor(top[1]).slice(1)} veces el ritmo medio.`
+                  : ""}
+              </p>
+            </div>
+          </header>
+          <div
+            className={`panel est-charts${chartsSeen ? " is-seen" : ""}`}
+            ref={chartsRef}
+            data-reveal-group
+          >
+            <figure className="panel-g" data-reveal>
+              <p className="lab">
+                <WasteIcon waste={waste} />
+                Cuánto se llena cada mes frente a un mes normal
+              </p>
+              <MonthChart factors={model.monthly_factor} />
+            </figure>
+            <figure className="panel-c" data-reveal>
+              <p className="lab">
+                <WasteIcon waste={waste} />
+                Ritmo de cada tipo de ubicación frente a la media
+              </p>
+              <PlaceBars factors={model.location_factor} />
+            </figure>
           </div>
-        </div>
+        </section>
       )}
 
-      {model && top && (
-        <div className="panel" data-reveal-group>
-          <figure className="panel-g" data-reveal>
-            <p className="lab">
-              <WasteIcon waste={waste} />
-              Ritmo de cada tipo de ubicación frente a la media
-            </p>
-            <PlaceBars factors={model.location_factor} />
-          </figure>
-          <div className="panel-c" data-reveal>
-            <p className="lab">Lo que mueve el llenado · el sitio</p>
-            <p className="claim">
-              Un contenedor de {word} en {top[0]} se llena a {fmtFactor(top[1]).slice(1)} veces el ritmo
-              medio.
-            </p>
-            <p>
-              Cada contenedor tiene su propio ritmo, pero se apoya en el de su tipo de ubicación: así los que
-              tienen poca historia no dependen de cuatro visitas (<Assumption id="S-18" />
-              ).
+      <section className="estimation estimation-validation" aria-labelledby="validation-title">
+        <header className="intro-head">
+          <h2 id="validation-title" className="heading">
+            {validation
+              ? `Probado a ciegas, anticipó ${validation.confusion.anticipated} de los ${validation.overflows} desbordes del otoño`
+              : "Probado a ciegas con las recogidas del otoño"}
+          </h2>
+          <div className="intro-side">
+            <p className="lead">
+              Se entrenó solo con las recogidas hasta el 31 de agosto de 2026 y tuvo que predecir las de
+              septiembre a noviembre sin saber lo que se encontró en ellas.
+              {validation
+                ? ` El precio de no dejar pasar desbordes son ${validation.confusion.false_alarms} falsas alarmas: visitas que mandó hacer y que no hacían falta.`
+                : ""}
             </p>
           </div>
-        </div>
-      )}
-
-      <div className="validation" data-reveal-group>
-        <p className="lab" data-reveal>
-          Validación · entrenado hasta el 31 de agosto de 2026 y probado con las recogidas de septiembre a
-          noviembre
-        </p>
+        </header>
         {validation ? (
-          <dl className="figs" data-reveal>
-            <div>
+          <dl className="figs" data-reveal-group>
+            <div data-reveal>
               <dt>Error medio por visita</dt>
               <dd>{fmtNumber(validation.mae_kg)} kg</dd>
               <span>frente a {fmtNumber(validation.mae_naive_kg)} kg con el ritmo medio de cada uno</span>
             </div>
-            <div className="is-win">
+            <div className="is-win" data-reveal>
               <dt>Desbordes anticipados</dt>
               <dd>
                 {validation.confusion.anticipated} de {validation.overflows}
@@ -284,7 +295,7 @@ export function Estimation({ metrics, waste }: { metrics: LandingMetrics | null;
                 {fmtPct(validation.confusion.anticipated / Math.max(validation.overflows, 1))} de los reales
               </span>
             </div>
-            <div>
+            <div data-reveal>
               <dt>Falsas alarmas</dt>
               <dd>{validation.confusion.false_alarms}</dd>
               <span>visitas avisadas que no llegaron a desbordarse</span>
@@ -293,7 +304,7 @@ export function Estimation({ metrics, waste }: { metrics: LandingMetrics | null;
         ) : (
           <p className="validation-pending">La validación aún no está calculada: ejecuta `make all`.</p>
         )}
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

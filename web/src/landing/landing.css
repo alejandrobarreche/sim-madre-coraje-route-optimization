@@ -23,7 +23,7 @@
   /* la noche: el negro cálido de la rejería (tokens night), que lleva la portada, el diagnóstico y el pie */
   --night: var(--color-night-900);
   --night-muted: color-mix(in srgb, var(--color-night-ink) 64%, var(--color-night-900));
-  --night-glass: rgb(27 24 21 / 0.72);
+  --night-glass: rgb(29 30 33 / 0.72);
   /* el velo de la foto de portada, en el mismo negro cálido */
   --shade-rgb: 18 15 12;
   /* opacidades: cuatro velos blancos y tres de tinta, nada suelto */
@@ -1349,7 +1349,7 @@ main > section.hero {
 }
 .rule-card {
   display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   gap: 10px;
   padding: clamp(20px, 2.2vw, 32px);
   border-radius: var(--radius);
@@ -1383,13 +1383,7 @@ main > section.hero {
   color: var(--muted);
 }
 .rule-card-today {
-  margin-top: 8px;
-  padding-top: 14px;
-  border-top: 1px solid var(--shade-2);
-  font-size: var(--step-small);
-}
-.rule-card-today span {
-  margin-right: 6px;
+  margin-top: 4px;
   font-weight: 600;
 }
 /* los dibujos: tinta para los trazos, albero para lo que importa, hielo para lo dudoso */
@@ -1501,10 +1495,7 @@ main > section.hero {
   font-size: var(--step-sub) !important;
   opacity: 0.5 !important;
 }
-.objective-row .caption {
-  color: inherit;
-  opacity: 0.72;
-}
+
 /* ---------- Centro: la foto se abre en círculo ---------- */
 main > section.band {
   min-height: 100svh;
@@ -1707,10 +1698,8 @@ main > section.route-scene {
 /* ---------- la jornada en una línea de tiempo ---------- */
 .shift {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  align-items: start;
-  padding-block: clamp(64px, 7vw, 112px) 0;
+  gap: clamp(28px, 3vw, 44px);
+  padding-block: clamp(64px, 7vw, 112px) var(--gap);
 }
 .shift-head {
   grid-column: 1 / span 4;
@@ -1722,8 +1711,7 @@ main > section.route-scene {
   font-size: var(--step-small);
 }
 .timeline {
-  grid-column: 6 / span 7;
-  margin: 8px 0 0;
+  margin: 0;
 }
 .timeline-track {
   position: relative;
@@ -2501,16 +2489,192 @@ main.is-page > section:first-child {
   transform: translateX(4px);
 }
 
-/* ---------- el problema: la figura arriba, pequeña, y su texto justo debajo ---------- */
-.head-stat {
-  font-size: var(--step-display);
-}
+/* ---------- el problema: primero el planteamiento, luego lo que se vio y lo que costó ---------- */
 .diagnosis .visits {
-  margin-top: 0;
+  margin-top: clamp(32px, 3.4vw, 48px);
 }
-.diagnosis .section-head,
-.why .section-head {
-  margin-top: clamp(28px, 3vw, 40px);
+
+/* cabecera del problema: título a la izquierda y texto a la derecha, los dos ocupando su mitad */
+.intro-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: start;
+}
+.intro-head .heading {
+  max-width: none;
+}
+.intro-side {
+  display: grid;
+  gap: 16px;
+}
+.intro-side .lead {
+  max-width: none;
+  color: var(--muted);
+}
+@media (max-width: 900px) {
+  .intro-head {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* apertura: el mapa de Jerez con la base y las rutas fijas por sector */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(28px, 3.4vw, 56px);
+  align-items: center;
+  padding-block: clamp(80px, 7vw, 104px) var(--gap);
+}
+.intro-text {
+  display: grid;
+  gap: 24px;
+}
+.intro-text .heading {
+  max-width: none;
+  font-size: calc(var(--step-head) * 0.9);
+}
+@media (max-width: 900px) {
+  .intro {
+    grid-template-columns: 1fr;
+  }
+}
+.intro-map {
+  position: relative;
+  margin: 0;
+}
+.intro-map .jerez-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* el plano se funde con el fondo por los bordes, sin marco */
+  -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 62%, transparent 100%);
+}
+.intro-streets {
+  opacity: 0.16;
+}
+.intro-sector {
+  cursor: pointer;
+}
+.intro-arc {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+  opacity: 0.18;
+  transition: opacity 0.4s ease;
+}
+.intro-sector.is-on .intro-arc {
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 0.9;
+  animation: intro-flow 1.2s linear infinite;
+}
+@keyframes intro-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+.intro-dot {
+  fill: var(--ink);
+  opacity: 0.45;
+  transition:
+    opacity 0.4s ease,
+    r 0.4s ease;
+}
+.intro-sector.is-on .intro-dot {
+  fill: var(--accent);
+  opacity: 1;
+}
+.intro-label,
+.intro-base-label {
+  fill: var(--ink);
+  font-family: var(--font);
+  font-size: 32px;
+  font-weight: 600;
+  text-anchor: middle;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.intro-sector.is-on .intro-label {
+  opacity: 1;
+}
+.intro-base-label {
+  text-anchor: start;
+  opacity: 1;
+}
+.intro-base {
+  fill: var(--color-night-ink);
+}
+.intro-base-ring {
+  fill: none;
+  stroke: var(--color-night-ink);
+  stroke-width: 2;
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-pulse 2.4s ease-out infinite;
+}
+@keyframes intro-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+.intro-card {
+  position: absolute;
+  left: 0;
+  top: clamp(8px, 2vw, 24px);
+  display: grid;
+  gap: 6px;
+  max-width: min(360px, 52%);
+  padding: 18px 22px;
+  border: 1px solid var(--veil-2);
+  border-radius: var(--radius);
+  background: var(--glass-dark);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.intro-card p {
+  margin: 0;
+}
+.intro-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--step-lead);
+  font-weight: 600;
+}
+.intro-card-title .waste-icon {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--accent);
+}
+.intro-card-sub {
+  color: var(--muted);
+}
+.intro-card .intro-card-when {
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.intro-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--step-small);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-sector.is-on .intro-arc,
+  .intro-base-ring {
+    animation: none;
+  }
 }
 .visit-card {
   gap: 16px;
@@ -2538,10 +2702,10 @@ main.is-page > section:first-child {
   height: 28px;
 }
 .why {
-  padding-block: clamp(32px, 3vw, 48px) calc(var(--gap) + var(--sheet-r));
+  padding-block: clamp(48px, 5vw, 80px) calc(var(--gap) + var(--sheet-r));
 }
 .why-bins {
-  margin-top: 0;
+  margin-top: clamp(32px, 3.4vw, 48px);
 }
 .why-bin {
   gap: 12px;
@@ -2553,16 +2717,77 @@ main.is-page > section:first-child {
 .why-bin-status {
   margin-top: 2px;
 }
+/* las dos cifras: el número grande con su filete de color, como las visitas del diagnóstico */
 .why-facts {
-  display: block;
-  margin: 0;
-  color: var(--muted);
-  line-height: var(--lh-body);
+  margin-top: clamp(28px, 3vw, 44px);
 }
-.why-facts strong {
-  display: inline;
+.why-facts > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 4px 0 4px 20px;
+  border-top: 0;
+  border-left: 4px solid var(--accent);
+  border-radius: 0;
+  background: none;
+}
+.why-facts > div.is-empty {
+  border-left-color: var(--ice);
+}
+.why-facts dt {
   color: var(--ink);
-  font-size: inherit;
+  font-size: var(--step-head);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.why-facts dd {
+  color: var(--muted);
+  max-width: 36ch;
+}
+
+/* el reloj de días: un deslizador que avanza solo la primera vez */
+.why-clock {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: clamp(28px, 3vw, 44px);
+}
+.why-clock label {
+  min-width: 17ch;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.why-clock strong {
+  color: var(--ink);
+}
+.why-clock input {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  appearance: none;
+  background: linear-gradient(to right, var(--accent) var(--p), var(--surface-3) var(--p));
+  cursor: pointer;
+}
+.why-clock input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--ground);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--accent);
+  box-shadow: 0 2px 6px var(--shade-2);
+}
+.why-clock input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--ground);
+  border-radius: 50%;
+  background: var(--accent);
+}
+.why-bins {
+  margin-top: 20px;
 }
 
 /* comparar: elegir qué políticas se enfrentan */
@@ -2571,4 +2796,247 @@ main.is-page > section:first-child {
 }
 .compare-pick label {
   gap: 0.6em;
+}
+
+/* ---------- escenario 1: apertura con las lecturas de las 06:00 ---------- */
+.sensor-pt {
+  cursor: pointer;
+}
+.sensor-dot {
+  fill: var(--ink);
+  opacity: 0.4;
+  transition:
+    opacity 0.3s ease,
+    r 0.3s ease;
+}
+.sensor-pt.is-optional .sensor-dot {
+  fill: var(--ice);
+  opacity: 1;
+}
+.sensor-pt.is-mandatory .sensor-dot {
+  fill: var(--accent);
+  opacity: 1;
+}
+.sensor-pt.is-on .sensor-dot {
+  stroke: var(--color-night-ink);
+  stroke-width: 4;
+}
+/* cada sensor «emite» su lectura: un anillo que se abre y se apaga, desfasado entre contenedores */
+.sensor-ping {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sensor-ping 4.2s ease-out infinite;
+}
+.sensor-pt.is-mandatory .sensor-ping {
+  stroke: var(--accent);
+}
+.sensor-pt.is-optional .sensor-ping {
+  stroke: var(--ice);
+}
+@keyframes sensor-ping {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  40%,
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.intro-card .intro-card-when.is-optional {
+  color: var(--ice);
+}
+.intro-card .intro-card-when.is-wait {
+  color: var(--muted);
+}
+
+/* ---------- dibujos de las reglas: se rellenan, avanzan y oscilan sin parar ---------- */
+.art-grow-x,
+.art-grow-y {
+  transform-box: fill-box;
+  animation: art-grow-x 5.5s ease-in-out infinite;
+}
+.art-grow-x {
+  transform-origin: left center;
+}
+.art-grow-y {
+  transform-origin: center bottom;
+  animation-name: art-grow-y;
+}
+@keyframes art-grow-x {
+  0% {
+    transform: scaleX(0);
+  }
+  35%,
+  88% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes art-grow-y {
+  0% {
+    transform: scaleY(0);
+  }
+  35%,
+  88% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+.art-flow {
+  animation: intro-flow 1.4s linear infinite;
+}
+.art-vehicle {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+.art-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-pulse 1.8s ease-in-out infinite;
+}
+@keyframes art-pulse {
+  50% {
+    transform: scale(1.5);
+  }
+}
+.art-tilt {
+  transform-origin: 160px 36px;
+  animation: art-tilt 4s ease-in-out infinite;
+}
+@keyframes art-tilt {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(-2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sensor-ping,
+  .art-grow-x,
+  .art-grow-y,
+  .art-flow,
+  .art-pulse,
+  .art-tilt {
+    animation: none;
+  }
+  .art-tilt {
+    transform: rotate(-8deg);
+  }
+}
+
+/* ---------- escenario 2: el halo de cada punto es su incertidumbre y respira ---------- */
+.estimate-halo {
+  fill: var(--ink);
+  opacity: 0.1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: estimate-breathe 3.6s ease-in-out infinite;
+}
+.sensor-pt.is-mandatory .estimate-halo {
+  fill: var(--accent);
+  opacity: 0.22;
+}
+.sensor-pt.is-optional .estimate-halo {
+  fill: var(--ice);
+  opacity: 0.22;
+}
+@keyframes estimate-breathe {
+  0%,
+  100% {
+    transform: scale(0.75);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+.estimation.sheet {
+  padding-block: var(--gap) calc(var(--gap) + var(--sheet-r));
+}
+.est-obs {
+  margin-top: clamp(32px, 3.4vw, 48px);
+}
+.est-obs .traps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 36px;
+}
+.estimation-drivers,
+.estimation-validation {
+  padding-block: var(--gap) 0;
+}
+.estimation-validation {
+  padding-bottom: var(--gap);
+}
+.estimation-validation .figs,
+.est-charts {
+  margin-top: clamp(32px, 3.4vw, 48px);
+}
+@media (max-width: 1100px) {
+  .est-obs .traps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- los gráficos crecen la primera vez que entran en pantalla ---------- */
+.est-charts .month rect,
+.est-charts .place-track > span:first-child,
+.est-obs .obs-fill,
+.cost-rows .cost-track > span {
+  transform-box: fill-box;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.est-charts .month.is-up rect {
+  transform-origin: center bottom;
+}
+.est-charts .month.is-down rect {
+  transform-origin: center top;
+}
+.est-charts .month rect {
+  transform: scaleY(0);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+.est-charts .place-track > span:first-child,
+.est-obs .obs-fill,
+.cost-rows .cost-track > span {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.cost-rows .cost-track > span.cost-over {
+  transition-delay: 0.5s;
+}
+.est-charts.is-seen .month rect {
+  transform: scaleY(1);
+}
+.est-charts.is-seen .place-track > span:first-child,
+.est-obs.is-seen .obs-fill,
+.cost-rows.is-seen .cost-track > span {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .estimate-halo {
+    animation: none;
+  }
+  .est-charts .month rect,
+  .est-charts .place-track > span:first-child,
+  .est-obs .obs-fill,
+  .cost-rows .cost-track > span {
+    transform: none;
+    transition: none;
+  }
 }

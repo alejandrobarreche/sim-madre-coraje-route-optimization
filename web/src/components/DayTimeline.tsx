@@ -136,9 +136,6 @@ export function DayTimeline(props: {
             <span className="tl-trip">
               <span className="dot" style={{ background: tripColor(trip.index) }} />
               Viaje {trip.index}
-              <span className="faint num">
-                {fmtClock(trip.start_min)}–{fmtClock(trip.end_min)}
-              </span>
             </span>
             <span className="bar" aria-hidden>
               <span
@@ -149,8 +146,7 @@ export function DayTimeline(props: {
               />
             </span>
             <span className="num tl-kg">
-              {fmtKg(tripKg(trip))}
-              <span className="faint"> / {fmtKg(capacity)} kg</span>
+              {fmtKg(tripKg(trip))} de {fmtKg(capacity)} kg
             </span>
           </li>
         ))}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtDay, fmtDec2, fmtEuro2, fmtInt, fmtKm, fmtNumber } from "../../lib/format";
 import { type DayCost, fixedDayCost, type LandingMetrics, planDayCost } from "../data";
-import { SectionHead, WasteIcon } from "../ui";
+import { useSeen, WasteIcon } from "../ui";
 
 type Column = {
   key: string;
@@ -41,7 +41,6 @@ export function Compare(props: {
   const routes = metrics?.fixed_routes?.[waste];
   const days = routes?.route_days;
   const date = fmtDay(plan1?.date ?? "2026-11-23");
-  const saving = (c: DayCost | null) => (fixed && c ? fixed.total - c.total : null);
 
   const [shown, setShown] = useState<string[]>(["fixed", "s2", "s1"]);
   const toggle = (key: string) =>
@@ -64,7 +63,8 @@ export function Compare(props: {
   ];
   const columns = all.filter((c) => shown.includes(c.key));
   const max = Math.max(...columns.map((c) => c.cost?.total ?? 0), 1);
-  const s1Saving = saving(s1);
+  const word = waste === "TEX" ? "ropa" : "aceite";
+  const [barsRef, barsSeen] = useSeen<HTMLDivElement>();
 
   const figs = [
     {
@@ -96,23 +96,29 @@ export function Compare(props: {
 
   return (
     <section className="compare" id="comparar" aria-labelledby="compare-title">
-      <SectionHead
-        id="compare-title"
-        eyebrow="Los dos escenarios · el mismo día"
-        title="¿Compensa sensorizar?"
-        lead={
-          s1Saving !== null && plan1 && routes
-            ? `Con sensores, el vehículo hace ${fmtKm(plan1.kpis.km)} km frente a ${fmtKm(routes.km_per_day)} de media${plan1.kpis.km > routes.km_per_day ? ", pero" : " y"} evita casi todos los desbordes: el día cuesta ${fmtEuro2(s1Saving)} menos.`
-            : "El mismo día con sensores, sin sensores y con las rutas fijas que se quieren sustituir."
-        }
-      />
+      <header className="intro-head">
+        <h2 id="compare-title" className="heading">
+          {s1 && fixed
+            ? `Con sensores, el día de ${word} cuesta ${fmtEuro2(s1.total)}; con las rutas fijas, ${fmtEuro2(fixed.total)}`
+            : "¿Compensa sensorizar?"}
+        </h2>
+        <div className="intro-side">
+          <p className="lead">
+            {plan1 && routes
+              ? `El mismo lunes 23 con las tres formas de recoger. Con sensores se hacen ${fmtKm(plan1.kpis.km)} km frente a ${fmtKm(routes.km_per_day)} de un día medio de rutas fijas${plan1.kpis.km > routes.km_per_day ? ", más ruta," : ","} pero casi no se desborda nada, y los desbordes son lo que más cuesta.`
+              : "El mismo día con sensores, sin sensores y con las rutas fijas que se quieren sustituir."}
+            {s2 && s1
+              ? ` Sin sensores el día sale ${fmtEuro2(s2.total - s1.total)} más caro que con ellos: es lo que cuesta no saber cómo está cada contenedor.`
+              : ""}
+          </p>
+        </div>
+      </header>
 
       <div className="panel" data-reveal-group>
         <figure className="panel-g" data-reveal>
           <p className="lab">
             <WasteIcon waste={waste} />
-            Coste de un día de recogida de {waste === "TEX" ? "ropa" : "aceite"}, en euros y con la misma
-            escala
+            Coste de un día de recogida de {word}; elige qué comparar
           </p>
           <fieldset className="toggle compare-pick">
             <legend className="visually-hidden">Políticas que se comparan (al menos dos)</legend>
@@ -126,7 +132,7 @@ export function Compare(props: {
               );
             })}
           </fieldset>
-          <div className="cost-rows">
+          <div className={`cost-rows${barsSeen ? " is-seen" : ""}`} ref={barsRef}>
             {columns.map((c) => (
               <div key={c.key} className={c.key === "s1" ? "cost-row is-ours" : "cost-row"}>
                 <p className="cost-label">
