@@ -182,6 +182,11 @@ export function Landing() {
       <Petals />
       <main>
         <Hero facts={data?.metrics?.data?.containers} />
+        {!data && !error && (
+          <p className="load-status" role="status">
+            Cargando los datos del lunes 23…
+          </p>
+        )}
         {error && (
           <p className="load-error" role="alert">
             No se pudieron cargar los resultados: {error}. Ejecuta `make all` y recarga.

@@ -21,6 +21,15 @@ export function Mark({ size = 28 }: { size?: number }) {
   );
 }
 
+/** Cita a un supuesto del registro: un enlace a su tabla en el informe, no un código suelto. */
+export function Assumption({ id }: { id: string }) {
+  return (
+    <a className="assumption" href="./docs/report/#supuestos" title="Ver el supuesto en el informe">
+      supuesto {id}
+    </a>
+  );
+}
+
 /** Camiseta: la ropa en toda la página. */
 export function ShirtIcon({ className }: { className?: string }) {
   return (

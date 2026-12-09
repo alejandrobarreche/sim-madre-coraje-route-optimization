@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtClock, fmtEuro, fmtEuro2, fmtInt, fmtKm } from "../../lib/format";
 import { type LandingMetrics, riskClass } from "../data";
+import { Assumption } from "../ui";
 
 const T0 = 480;
 const T1 = 900;
@@ -292,7 +293,7 @@ export function Constraints(props: {
         <Card
           n={5}
           title="Centro, solo por la mañana"
-          real="Los contenedores de Centro están en calles peatonales: el vaciado tiene que empezar antes de que cierre la carga y descarga (S-07)."
+          real="Los contenedores de Centro están en calles peatonales: el vaciado tiene que empezar antes de que cierre la carga y descarga."
           today={
             centroArrivals.length
               ? `${centroArrivals.length} ${centroArrivals.length === 1 ? "parada" : "paradas"} en Centro, a las ${fmtClock(Math.max(...centroArrivals))}${centroArrivals.length === 1 ? "" : " la última"}.`
@@ -335,9 +336,9 @@ export function Constraints(props: {
             </div>
           </div>
           <p className="caption" data-reveal>
-            Lo calcula OR-Tools, que para en un número fijo de soluciones para dar siempre la misma ruta
-            (S-04), y lo comprobamos con un modelo exacto en HiGHS. Las ecuaciones completas están en el
-            informe.
+            Lo calcula OR-Tools, que para en un número fijo de soluciones para dar siempre la misma ruta (
+            <Assumption id="S-04" />
+            ), y lo comprobamos con un modelo exacto en HiGHS. Las ecuaciones completas están en el informe.
           </p>
         </div>
       )}

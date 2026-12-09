@@ -123,16 +123,8 @@ export function RouteScene(props: {
               <dd>{k ? fmtInt(k.n_containers) : "—"}</dd>
             </div>
             <div>
-              <dt>Viajes</dt>
-              <dd>{plan ? plan.trips.length : "—"}</dd>
-            </div>
-            <div>
               <dt>Recorrido</dt>
               <dd>{k ? `${fmtKm(k.km)} km` : "—"}</dd>
-            </div>
-            <div>
-              <dt>Vuelta a la base</dt>
-              <dd>{end !== null ? fmtClock(end) : "—"}</dd>
             </div>
             <div>
               <dt>Coste del día</dt>
@@ -144,7 +136,7 @@ export function RouteScene(props: {
             </div>
           </dl>
           <label className="scrub">
-            <span>Hora</span>
+            <span>Mueve la hora o baja por la página</span>
             <input
               type="range"
               min={480}
@@ -155,7 +147,6 @@ export function RouteScene(props: {
               aria-valuetext={fmtClock(minute)}
             />
           </label>
-          <p className="route-hint">El reloj avanza al bajar por la página; también puedes moverlo a mano.</p>
           <ul className="route-legend">
             <li>
               <span className="line" style={{ background: palette.trip1 }} /> Viaje 1

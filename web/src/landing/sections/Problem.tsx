@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
-import { WasteIcon, WasteToggle } from "../ui";
+import { Assumption, WasteIcon, WasteToggle } from "../ui";
 
 const ONE_IN: Record<number, string> = { 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis" };
 const NAME: Record<Waste, string> = { TEX: "Ropa", ACE: "Aceite" };
@@ -131,7 +131,9 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
           );
         })}
         <p className="caption" data-reveal>
-          Kilos con los pesos que faltan imputados (S-08); kilómetros de las rutas fijas reconstruidas (S-13).
+          Kilos con los pesos que faltan imputados (<Assumption id="S-08" />
+          ); kilómetros de las rutas fijas reconstruidas (<Assumption id="S-13" />
+          ).
         </p>
       </div>
     </section>
@@ -236,7 +238,8 @@ export function Why({ metrics, network }: { metrics: LandingMetrics | null; netw
       )}
       <p className="caption why-note">
         Días que tarda cada contenedor en llenarse, estimados con el histórico de{" "}
-        {metrics?.diagnosis?.year ?? 2025} (S-09). El típico es el de la mediana.
+        {metrics?.diagnosis?.year ?? 2025} (<Assumption id="S-09" />
+        ). El típico es el de la mediana.
       </p>
     </section>
   );

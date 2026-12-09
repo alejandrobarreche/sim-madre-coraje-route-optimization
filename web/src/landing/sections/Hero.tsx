@@ -1,5 +1,3 @@
-import { BottleIcon, ShirtIcon } from "../ui";
-
 type Facts = { total: number; by_waste: { TEX: number; ACE: number }; barrios: number };
 
 /**
@@ -24,16 +22,7 @@ export function Hero({ facts }: { facts?: Facts }) {
 
       <div className="hero-copy">
         <h1 id="hero-title" className="display" data-hero-line>
-          Rutas diarias para la{" "}
-          <span className="hero-word">
-            ropa
-            <ShirtIcon className="hero-icon" />
-          </span>{" "}
-          y el{" "}
-          <span className="hero-word">
-            aceite
-            <BottleIcon className="hero-icon" />
-          </span>
+          Rutas diarias para la ropa y el aceite
         </h1>
         <p className="lead" data-hero-line>
           Cada mañana elegimos qué contenedores de Madre Coraje en Jerez hay que vaciar y en qué orden pasar

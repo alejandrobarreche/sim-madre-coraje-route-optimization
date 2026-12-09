@@ -47,18 +47,20 @@
   /* medida del texto corrido: 60-75 caracteres por línea */
   --measure: 65ch;
 
-  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --step-sub: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
-  --step-head: clamp(2rem, 1.1rem + 3.9vw, 4.75rem);
-  --step-display: clamp(2.75rem, 0.9rem + 6.6vw, 7.75rem);
+  /* siete tamaños y ninguno más: pie de gráfico, pequeño, texto, entradilla, cifra, título y portada */
+  --step-xs: 0.8125rem;
+  --step-small: 0.875rem;
+  --step-body: 1.0625rem;
+  --step-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  --step-sub: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  --step-head: clamp(1.875rem, 1.4rem + 1.6vw, 2.875rem);
+  --step-display: clamp(2.5rem, 1.6rem + 3vw, 4.25rem);
 
   --margin: clamp(20px, 3.2vw, 48px);
   /* en pantallas anchas el contenido no pasa de 1440 px; los fondos siguen a sangre */
   --page-pad: max(var(--margin), calc((100vw - 1440px) / 2));
   --col-gap: clamp(12px, 1.6vw, 24px);
-  --gap: clamp(120px, 13vw, 200px);
+  --gap: clamp(80px, 8vw, 128px);
   --round: 999px;
   /* un solo radio para paneles y fotos: nada de esquinas gigantes asimétricas */
   --radius: 18px;
@@ -67,7 +69,7 @@
   --radius-inner: 7px;
   /* barra de navegación */
   --nav-h: 68px;
-  --nav-fs: 1rem;
+  --nav-fs: 1.0625rem;
 }
 
 *,
@@ -429,29 +431,9 @@ main > section.hero {
 }
 .hero .display {
   max-width: 12ch;
-  font-size: min(var(--step-display), 6.25rem, 13svh);
+  font-size: var(--step-display);
   font-weight: 600;
   letter-spacing: -0.035em;
-}
-/* cada residuo con su dibujo detrás de la palabra, a la altura de las minúsculas altas */
-.hero-word {
-  white-space: nowrap;
-}
-.hero-icon {
-  display: inline-block;
-  width: 0.82em;
-  height: 0.82em;
-  margin-left: 0.12em;
-  vertical-align: -0.04em;
-  fill: none;
-  stroke: var(--accent-hover);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.hero-icon .waste-icon-drop {
-  fill: var(--accent-hover);
-  stroke: none;
 }
 /* sobre la foto la entradilla va en Jost, como el título: la serifa fina perdía contraste */
 .hero .lead {
@@ -537,9 +519,10 @@ main > section.hero {
   gap: 16px;
   height: var(--nav-h);
   padding-inline: var(--page-pad);
-  border-bottom: 1px solid var(--shade-2);
-  background: var(--ground);
+  /* la barra no tiene fondo: cada pieza (marca, carril de secciones y botón) lleva el suyo */
+  background: transparent;
   color: var(--ink);
+  pointer-events: none;
   /* todo el texto de la barra con el mismo cuerpo; solo cambia el peso */
   font-size: var(--nav-fs);
   line-height: 1;
@@ -549,11 +532,18 @@ main > section.hero {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 0.55em 1em 0.55em 0.6em;
+  border: 1px solid var(--shade-2);
+  border-radius: var(--radius-control);
+  background: var(--surface);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
-/* las secciones van juntas en un carril con borde; la actual se levanta con un fondo más claro */
+.site-nav > * {
+  pointer-events: auto;
+}
+/* las secciones van juntas en un carril con borde; la actual se levanta con el fondo de la página */
 .nav-links ul {
   display: flex;
   gap: 2px;
@@ -605,7 +595,6 @@ main > section.hero {
 .nav-sheet a:hover {
   color: var(--ink);
 }
-/* la sección actual se levanta del carril: fondo de la página, borde fino y tinta */
 .nav-links a.is-active,
 .nav-sheet a.is-active {
   background: var(--ground);
@@ -628,7 +617,7 @@ main > section.hero {
   padding: 0.8em 1.15em;
   border: 1px solid var(--shade-3);
   border-radius: var(--radius-control);
-  background: transparent;
+  background: var(--ground);
   color: var(--ink);
   font: inherit;
   font-weight: 600;
@@ -645,7 +634,7 @@ main > section.hero {
 .nav-menu:hover,
 .nav-app:hover {
   border-color: var(--ink);
-  background: var(--shade-1);
+  background: var(--surface);
 }
 .nav-menu[aria-expanded="true"] {
   background: var(--surface);
@@ -744,7 +733,7 @@ main > section.hero {
   background: var(--panel);
   color: var(--ink);
   box-shadow: 0 30px 70px -36px var(--shade-3);
-  font-size: 14px;
+  font-size: var(--step-xs);
   line-height: 1.5;
 }
 .db-bar {
@@ -764,12 +753,12 @@ main > section.hero {
   gap: 4px 16px;
 }
 .db-title {
-  font-size: 18px;
+  font-size: var(--step-body);
   font-weight: 600;
   line-height: var(--lh-sub);
 }
 .db-meta {
-  font-size: 12px;
+  font-size: var(--step-xs);
   color: var(--muted);
 }
 .db .toggle {
@@ -781,7 +770,7 @@ main > section.hero {
   padding: 8px 12px;
   border-radius: 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--step-xs);
   font-weight: 500;
 }
 .db .toggle label.is-on {
@@ -835,14 +824,14 @@ main > section.hero {
   box-shadow: inset 0 3px 0 var(--ice);
 }
 .db-kpi dt {
-  font-size: 12px;
+  font-size: var(--step-xs);
   color: var(--muted);
 }
 .db-kpi dd {
   margin: 0;
 }
 .db-kpi-value {
-  font-size: 22px;
+  font-size: var(--step-sub);
   line-height: 28px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -850,12 +839,12 @@ main > section.hero {
   white-space: nowrap;
 }
 .db-unit {
-  font-size: 12px;
+  font-size: var(--step-xs);
   font-weight: 400;
   color: var(--muted);
 }
 .db-kpi-sub {
-  font-size: 12px;
+  font-size: var(--step-xs);
   line-height: 18px;
   color: var(--faint);
 }
@@ -873,7 +862,7 @@ main > section.hero {
   padding: 16px 20px;
 }
 .db-split .db-kpi-value {
-  font-size: 28px;
+  font-size: var(--step-sub);
   line-height: 34px;
 }
 .db-stackcards {
@@ -903,12 +892,12 @@ main > section.hero {
 }
 .db-card-head h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--step-body);
   font-weight: 600;
   line-height: var(--lh-sub);
 }
 .db-card-head p {
-  font-size: 12px;
+  font-size: var(--step-xs);
   color: var(--muted);
 }
 .db-rows {
@@ -922,7 +911,7 @@ main > section.hero {
   gap: 12px;
 }
 .db-row-label {
-  font-size: 14px;
+  font-size: var(--step-xs);
   font-weight: 500;
 }
 .db-stack {
@@ -943,14 +932,14 @@ main > section.hero {
   padding: 0 8px;
   overflow: hidden;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--step-xs);
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .db-stack-total {
   min-width: 5.5em;
-  font-size: 14px;
+  font-size: var(--step-xs);
   font-weight: 600;
   text-align: right;
   white-space: nowrap;
@@ -989,7 +978,7 @@ main > section.hero {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: var(--step-xs);
   color: var(--muted);
 }
 .db-dot {
@@ -1088,13 +1077,13 @@ main > section.hero {
 
 /* ---------- diagnóstico: cien visitas dibujadas por residuo y lo que costó el año ---------- */
 .diagnosis {
-  padding-block: clamp(80px, 9vw, 140px) calc(clamp(96px, 9vw, 144px) + var(--sheet-r));
+  padding-block: var(--gap) calc(var(--gap) + var(--sheet-r));
 }
 .visits {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--col-gap);
-  margin-top: clamp(48px, 5vw, 80px);
+  margin-top: clamp(40px, 4vw, 56px);
 }
 .visit-card {
   display: grid;
@@ -1196,7 +1185,7 @@ main > section.hero {
 .year-cost {
   display: grid;
   gap: 28px;
-  margin-top: clamp(56px, 6vw, 96px);
+  margin-top: clamp(40px, 4vw, 64px);
 }
 .year-cost-row {
   display: grid;
@@ -1254,13 +1243,13 @@ main > section.hero {
 
 /* ---------- por qué falla: tres contenedores el día que llega el camión ---------- */
 .why {
-  padding-block: clamp(96px, 9vw, 144px) calc(clamp(96px, 9vw, 144px) + var(--sheet-r));
+  padding-block: var(--gap) calc(var(--gap) + var(--sheet-r));
 }
 .why-bins {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--col-gap);
-  margin-top: clamp(48px, 5vw, 80px);
+  margin-top: clamp(40px, 4vw, 56px);
 }
 .why-bin {
   display: grid;
@@ -1365,16 +1354,16 @@ main > section.hero {
   background: var(--surface);
 }
 .rule {
-  padding-block: clamp(96px, 9vw, 144px) 0;
+  padding-block: var(--gap) 0;
 }
 .constraints {
-  padding-block: clamp(96px, 9vw, 144px) calc(clamp(96px, 9vw, 144px) + var(--sheet-r));
+  padding-block: var(--gap) calc(var(--gap) + var(--sheet-r));
 }
 .rule-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--col-gap);
-  margin: clamp(48px, 5vw, 72px) 0 0;
+  margin: clamp(40px, 4vw, 56px) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1439,11 +1428,75 @@ main > section.hero {
 .gauges {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px;
+  margin-left: -5px;
+}
+/* cada contenedor es un botón de 44 px (Fitts); el dibujo va dentro */
+.gauge-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.gauge-btn:hover {
+  background: var(--surface);
+}
+.gauge-btn[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--shade-2);
 }
 .gauge {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+}
+.risk-rest {
+  color: var(--muted);
+}
+.risk-picked {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* los tres pasos de la regla, unidos por una flecha: se leen en orden */
+.rule-steps li {
+  position: relative;
+}
+.rule-steps li + li::before {
+  content: "→";
+  position: absolute;
+  top: calc(clamp(24px, 2.4vw, 36px) + 8px);
+  left: calc(-0.5 * var(--col-gap) - 0.5em);
+  color: var(--muted);
+  font-size: var(--step-lead);
+  line-height: 1;
+}
+/* los pétalos no caen sobre la columna de texto: solo por la mitad derecha */
+.petals {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0 42%, #000 62%);
+  mask-image: linear-gradient(90deg, transparent 0 42%, #000 62%);
+}
+.load-status {
+  padding: var(--gap) var(--page-pad);
+  color: var(--muted);
+  text-align: center;
+}
+.assumption {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.07em;
+}
+.assumption:hover {
+  text-decoration-thickness: 0.14em;
 }
 .gauge-ring {
   fill: none;
@@ -1475,7 +1528,7 @@ main > section.hero {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--col-gap);
-  margin-top: clamp(48px, 5vw, 72px);
+  margin-top: clamp(40px, 4vw, 56px);
 }
 .rule-card {
   display: grid;
@@ -1577,25 +1630,25 @@ main > section.hero {
 .art-hours text {
   fill: var(--muted);
   font-family: var(--font);
-  font-size: 14px;
+  font-size: var(--step-xs);
   font-weight: 500;
 }
 .art-value {
   fill: var(--accent-ink);
   font-family: var(--font);
-  font-size: 13px;
+  font-size: var(--step-xs);
   font-weight: 600;
 }
 .art-value-dark {
   fill: var(--ink);
   font-family: var(--font);
-  font-size: 14px;
+  font-size: var(--step-xs);
   font-weight: 600;
 }
 .objective-row {
   display: grid;
   gap: 20px;
-  margin-top: clamp(48px, 5vw, 72px);
+  margin-top: clamp(40px, 4vw, 56px);
   padding: clamp(24px, 2.6vw, 40px);
   border-radius: var(--radius);
   background: var(--ink);
@@ -1683,7 +1736,8 @@ main > section.route-scene {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
   align-items: center;
-  padding: 0 var(--page-pad);
+  /* la barra fija tapa los primeros píxeles: el panel se centra en lo que queda */
+  padding: var(--nav-h) var(--page-pad) 0;
 }
 .route-poster {
   position: absolute;
@@ -1698,24 +1752,21 @@ main > section.route-scene {
   position: relative;
   z-index: 2;
   grid-column: 1 / span 4;
-  max-height: calc(100svh - 48px);
-  overflow-y: auto;
-  padding: 32px;
-  border: 1px solid var(--glass-light-edge);
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid var(--shade-2);
   border-radius: var(--radius);
-  background: var(--glass-light-strong);
-  box-shadow: var(--glass-light-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
+  background: var(--ground);
+  box-shadow: 0 18px 40px -28px var(--shade-3);
 }
 .route-panel .heading {
-  font-size: min(var(--step-head), 4.2vw);
-  margin-bottom: 24px;
+  font-size: var(--step-sub);
 }
 .clock {
   display: grid;
   gap: 4px;
-  margin: 24px 0 16px;
+  margin: 0;
 }
 .clock-time {
   font-size: var(--step-head);
@@ -1742,7 +1793,7 @@ main > section.route-scene {
   transition: width 0.25s ease;
 }
 .route-progress-label {
-  margin-top: 8px;
+  margin-top: -12px;
   font-size: var(--step-small);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -1750,8 +1801,10 @@ main > section.route-scene {
 .kpis {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px 24px;
-  margin: 24px 0;
+  gap: 14px 24px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--shade-2);
 }
 .kpis dt {
   font-size: var(--step-small);
@@ -1773,16 +1826,11 @@ main > section.route-scene {
   width: 100%;
   accent-color: var(--accent);
 }
-.route-hint {
-  margin-top: 8px;
-  font-size: var(--step-small);
-  color: var(--muted);
-}
 .route-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--step-small);
@@ -2070,14 +2118,14 @@ main > section.route-scene {
 }
 .db-row-label span {
   display: block;
-  font-size: 12px;
+  font-size: var(--step-xs);
   font-weight: 400;
   color: var(--muted);
 }
 .db-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--step-xs);
   font-variant-numeric: tabular-nums;
 }
 .db-table th,
@@ -2094,7 +2142,7 @@ main > section.route-scene {
 .db-table thead th {
   padding-top: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--step-xs);
   font-weight: 500;
 }
 .db-table .num {
@@ -2306,11 +2354,11 @@ main > section.route-scene {
   color: var(--ink);
 }
 .footer-mark svg {
-  width: clamp(110px, 16vw, 240px);
+  width: clamp(56px, 7vw, 112px);
   height: auto;
 }
 .footer-word {
-  font-size: clamp(4.5rem, 1rem + 15vw, 15rem);
+  font-size: clamp(3rem, 1rem + 7vw, 7rem);
   line-height: var(--lh-display);
   letter-spacing: -0.035em;
 }
@@ -2475,10 +2523,7 @@ main > section.route-scene {
   .rule-figure {
     padding: 20px;
   }
-  .gauge {
-    width: 26px;
-    height: 26px;
-  }
+
   .band-copy {
     margin: 0 12px 12px;
     padding: 24px;
@@ -2509,39 +2554,23 @@ main > section.route-scene {
   }
   .chart-tick,
   .chart-note {
-    font-size: 26px;
+    font-size: var(--step-sub);
   }
   .chart-label {
-    font-size: 30px;
+    font-size: var(--step-sub);
   }
   .route-stage {
     align-items: start;
-    padding: 12px;
+    padding: calc(var(--nav-h) + 12px) 12px 0;
   }
   .route-panel {
     grid-column: 1 / -1;
+    gap: 14px;
     padding: 16px;
-    border-radius: var(--radius);
-  }
-  .route-panel .heading {
-    font-size: 2rem;
-    margin-bottom: 12px;
-  }
-  .clock {
-    margin: 16px 0 8px;
-  }
-  .clock-time {
-    font-size: 2.5rem;
-  }
-  .kpis {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 16px 0;
   }
   .kpis dd {
     font-size: var(--step-body);
   }
-  .route-hint,
   .route-legend {
     display: none;
   }
@@ -2617,7 +2646,7 @@ main > section.route-scene {
   }
   .db-kpi-value,
   .db-split .db-kpi-value {
-    font-size: 22px;
+    font-size: var(--step-sub);
     line-height: 28px;
   }
   .db-row,
@@ -2636,7 +2665,7 @@ main > section.route-scene {
     min-width: 0;
   }
   .db-table {
-    font-size: 12px;
+    font-size: var(--step-xs);
   }
   .db-table th,
   .db-table td {

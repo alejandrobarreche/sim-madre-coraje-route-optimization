@@ -17,30 +17,37 @@ const classRule = (cls: RiskClass, tau: string) =>
       ? `riesgo entre 1 % y ${tau}`
       : "riesgo por debajo del 1 %";
 
-function Gauge({ c, cls }: { c: ContainerState; cls: RiskClass }) {
+const describeContainer = (c: ContainerState) =>
+  `${c.id} · ${c.barrio} · lleno al ${Math.round(c.fill_pct ?? 0)} % · ${fmtPct(c.overflow_prob ?? 0)} de riesgo`;
+
+/** Un contenedor visto desde arriba; es un botón: al pulsarlo (o con el teclado) su detalle sale debajo. */
+function Gauge(props: { c: ContainerState; cls: RiskClass; picked: boolean; onPick: () => void }) {
+  const { c, cls } = props;
   const fill = Math.min(c.fill_pct ?? 0, 100) / 100;
   const id = `g-${c.id}`;
   return (
-    <svg
-      viewBox="0 0 32 32"
-      className={`gauge gauge-${cls}`}
-      role="img"
-      aria-label={`${c.id}: ${fmtPct(c.overflow_prob ?? 0)} de riesgo`}
+    <button
+      type="button"
+      className="gauge-btn"
+      aria-pressed={props.picked}
+      aria-label={describeContainer(c)}
+      onClick={props.onPick}
     >
-      <title>{`${c.id} · ${c.barrio} · lleno al ${Math.round(c.fill_pct ?? 0)} % · riesgo ${fmtPct(c.overflow_prob ?? 0)}`}</title>
-      <clipPath id={id}>
-        <circle cx="16" cy="16" r="11.5" />
-      </clipPath>
-      <rect
-        x="0"
-        y={4.5 + 23 * (1 - fill)}
-        width="32"
-        height="32"
-        clipPath={`url(#${id})`}
-        className="gauge-fill"
-      />
-      <circle cx="16" cy="16" r="13.5" className="gauge-ring" />
-    </svg>
+      <svg viewBox="0 0 32 32" className={`gauge gauge-${cls}`} aria-hidden="true">
+        <clipPath id={id}>
+          <circle cx="16" cy="16" r="11.5" />
+        </clipPath>
+        <rect
+          x="0"
+          y={4.5 + 23 * (1 - fill)}
+          width="32"
+          height="32"
+          clipPath={`url(#${id})`}
+          className="gauge-fill"
+        />
+        <circle cx="16" cy="16" r="13.5" className="gauge-ring" />
+      </svg>
+    </button>
   );
 }
 
@@ -62,6 +69,8 @@ export function Rule({
   }));
   const next = s1[waste]?.plan?.context?.next_opportunity;
   const example = groups[0]?.items[0];
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const picked = containers.find((c) => c.id === pickedId) ?? example;
   const tauText = fmtPct(tau);
 
   return (
@@ -76,7 +85,7 @@ export function Rule({
         <p className="lead lead-wide" data-reveal>
           Cada mañana a las 06:00 llega la lectura de los 90 contenedores. Sabemos cuánto tiene cada uno y,
           por las lecturas de los días anteriores, a qué ritmo se llena. Con eso calculamos qué probabilidad
-          tiene de rebosar antes de que vuelva a pasar el camión (S-12).
+          tiene de rebosar antes de que vuelva a pasar el camión.
         </p>
       </header>
 
@@ -124,17 +133,32 @@ export function Rule({
                 </strong>
                 <span className="muted">{classRule(g.cls, tauText)}</span>
               </p>
-              <div className="gauges">
-                {g.items.map((c) => (
-                  <Gauge key={c.id} c={c} cls={g.cls} />
-                ))}
-              </div>
+              {/* los que pueden esperar no se dibujan uno a uno: no deciden nada hoy */}
+              {g.cls === "wait" ? (
+                <p className="risk-rest">El resto de la red: ni se acercan al umbral.</p>
+              ) : (
+                <div className="gauges">
+                  {g.items.map((c) => (
+                    <Gauge
+                      key={c.id}
+                      c={c}
+                      cls={g.cls}
+                      picked={c.id === picked?.id}
+                      onPick={() => setPickedId(c.id)}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>
+        <p className="risk-picked" aria-live="polite">
+          {picked ? describeContainer(picked) : "Pulsa un contenedor para ver su detalle."}
+        </p>
         <figcaption>
-          Cada círculo es un contenedor visto desde arriba, lleno hasta su lectura de las 06:00. Los del medio
-          entran en la ruta solo si su desborde esperado cuesta más que el desvío para recogerlos.
+          Cada círculo es un contenedor visto desde arriba, lleno hasta su lectura de las 06:00; púlsalo para
+          ver su barrio y su riesgo. Los del medio entran en la ruta solo si su desborde esperado cuesta más
+          que el desvío para recogerlos.
         </figcaption>
       </figure>
     </section>
