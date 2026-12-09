@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtDay, fmtDec2, fmtEuro2, fmtInt, fmtKm, fmtNumber } from "../../lib/format";
 import { type DayCost, fixedDayCost, type LandingMetrics, planDayCost } from "../data";
@@ -42,7 +43,13 @@ export function Compare(props: {
   const date = fmtDay(plan1?.date ?? "2026-11-23");
   const saving = (c: DayCost | null) => (fixed && c ? fixed.total - c.total : null);
 
-  const columns: Column[] = [
+  const [shown, setShown] = useState<string[]>(["fixed", "s2", "s1"]);
+  const toggle = (key: string) =>
+    setShown((cur) =>
+      cur.includes(key) ? (cur.length > 2 ? cur.filter((k) => k !== key) : cur) : [...cur, key],
+    );
+
+  const all: Column[] = [
     {
       key: "fixed",
       label: "Rutas fijas",
@@ -55,6 +62,7 @@ export function Compare(props: {
     { key: "s2", label: "Sin sensores", when: date, cost: s2, ...fromPlan(plan2) },
     { key: "s1", label: "Con sensores", when: date, cost: s1, ...fromPlan(plan1) },
   ];
+  const columns = all.filter((c) => shown.includes(c.key));
   const max = Math.max(...columns.map((c) => c.cost?.total ?? 0), 1);
   const s1Saving = saving(s1);
 
@@ -87,7 +95,7 @@ export function Compare(props: {
   ];
 
   return (
-    <section className="compare" id="comparar" aria-labelledby="compare-title" data-reveal-group>
+    <section className="compare" id="comparar" aria-labelledby="compare-title">
       <SectionHead
         id="compare-title"
         eyebrow="Los dos escenarios · el mismo día"
@@ -106,6 +114,18 @@ export function Compare(props: {
             Coste de un día de recogida de {waste === "TEX" ? "ropa" : "aceite"}, en euros y con la misma
             escala
           </p>
+          <fieldset className="toggle compare-pick">
+            <legend className="visually-hidden">Políticas que se comparan (al menos dos)</legend>
+            {all.map((c) => {
+              const on = shown.includes(c.key);
+              return (
+                <label key={c.key} className={on ? "is-on" : undefined}>
+                  <input type="checkbox" checked={on} onChange={() => toggle(c.key)} />
+                  {c.label}
+                </label>
+              );
+            })}
+          </fieldset>
           <div className="cost-rows">
             {columns.map((c) => (
               <div key={c.key} className={c.key === "s1" ? "cost-row is-ours" : "cost-row"}>
@@ -173,9 +193,9 @@ export function Compare(props: {
         </div>
       </div>
 
-      <dl className="figs compare-figs" data-reveal>
+      <dl className="figs compare-figs" data-reveal-group>
         {figs.map((f) => (
-          <div key={f.label} className={f.win ? "is-win" : undefined}>
+          <div key={f.label} className={f.win ? "is-win" : undefined} data-reveal>
             <dt>{f.label}</dt>
             <dd>{f.value}</dd>
             <span>{f.sub}</span>

@@ -3,13 +3,12 @@ import type { Waste } from "../contracts/types";
 import { reducedMotion } from "./motion";
 import { Mark, WasteToggle } from "./ui";
 
-// trazos de 24 × 24 para cada sección: un contenedor que rebosa, una señal, una ruta, una curva estimada y la app
+// trazos de 24 × 24 para cada sección: un contenedor que rebosa, una señal, una ruta, una curva estimada y una comparación
 const ICONS = {
   problema: "M5 9h14l-1.2 11H6.2zM4 9h16M9 5.5c0-1 1-1.5 2-1.5s1.5.8 2.5.8S15 4 15 4",
   sensores: "M12 20v-6M8.5 10.5a5 5 0 0 1 7 0M5.6 7.6a9 9 0 0 1 12.8 0M12 14h.01",
   ruta: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
   "sin-sensores": "M4 20h16M4 16c3 0 4-8 8-8s5 5 8 5M4 16v4",
-  app: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4 9h16M9 9v11",
 } as const;
 
 export const NAV = [
@@ -17,7 +16,6 @@ export const NAV = [
   { id: "escenario-1", label: "Escenario 1", icon: ICONS.sensores },
   { id: "escenario-2", label: "Escenario 2", icon: ICONS["sin-sensores"] },
   { id: "comparar", label: "Comparar", icon: ICONS.ruta },
-  { id: "app", label: "La app", icon: ICONS.app },
 ] as const;
 
 export type TabId = "inicio" | (typeof NAV)[number]["id"];

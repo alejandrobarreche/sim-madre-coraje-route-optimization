@@ -44,19 +44,6 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
 
   return (
     <section className="diagnosis tone-night" id="problema" aria-labelledby="diagnosis-title">
-      <SectionHead
-        id="diagnosis-title"
-        variant="stat"
-        eyebrow={`El problema · las rutas fijas en ${year}`}
-        stat={oneIn ? `1 de cada ${oneIn}` : undefined}
-        title={
-          oneIn
-            ? "visitas de ropa encontró el contenedor desbordado"
-            : "Las rutas fijas llegan tarde a unos contenedores y pronto a otros"
-        }
-        lead="Hoy cada contenedor se vacía en una fecha fija: la ropa cada 14 días y el aceite cada 28. Cuando el camión llega, unos ya han rebosado y la ropa está en el suelo; otros siguen casi vacíos y la parada no sirve de nada."
-      />
-
       <div className="visits" data-reveal-group>
         {both.map(({ w, d, f }) => (
           <article key={w} className="visit-card" data-reveal>
@@ -98,6 +85,18 @@ export function Diagnosis({ metrics }: { metrics: LandingMetrics | null }) {
           </article>
         ))}
       </div>
+
+      <SectionHead
+        id="diagnosis-title"
+        eyebrow={`El problema · las rutas fijas en ${year}`}
+        stat={oneIn ? `1 de cada ${oneIn}` : undefined}
+        title={
+          oneIn
+            ? "visitas de ropa encontró el contenedor desbordado"
+            : "Las rutas fijas llegan tarde a unos contenedores y pronto a otros"
+        }
+        lead="Hoy cada contenedor se vacía en una fecha fija: la ropa cada 14 días y el aceite cada 28. Cuando el camión llega, unos ya han rebosado y la ropa está en el suelo; otros siguen casi vacíos y la parada no sirve de nada."
+      />
 
       <div className="year-cost" data-reveal-group>
         <h3 className="heading-small" data-reveal>
@@ -182,13 +181,6 @@ export function Why({
 
   return (
     <section className="why sheet sheet-over" aria-labelledby="why-title">
-      <SectionHead
-        id="why-title"
-        eyebrow="El problema · por qué falla"
-        title={`El camión pasa cada ${period} días, pero cada contenedor se llena a su ritmo`}
-        lead={`Así están tres contenedores de ${word} el día que llega el camión. Con la misma fecha para todos, el rápido lleva días rebosando y el lento apenas tiene nada.`}
-      />
-
       <div className="why-bins" data-reveal-group>
         {bins.map((b) => {
           const level = period / b.days;
@@ -210,30 +202,23 @@ export function Why({
         })}
       </div>
 
-      {h && (
-        <dl className="why-facts" data-reveal-group>
-          <div className="is-over" data-reveal>
-            <dt>{h.fast_containers} contenedores se llenan antes de que vuelva el camión</dt>
-            <dd>
-              <strong>{fmtPct(h.fast_share_of_overflows)}</strong> de todos los desbordes
-            </dd>
-          </div>
-          <div className="is-empty" data-reveal>
-            <dt>{h.slow_containers} tardan más del doble en llenarse</dt>
-            <dd>
-              <strong>
-                {h.slow_share_of_near_empty >= 0.995 ? "Todas" : fmtPct(h.slow_share_of_near_empty)}
-              </strong>{" "}
-              las visitas a contenedores casi vacíos
-            </dd>
-          </div>
-        </dl>
-      )}
-      <p className="caption why-note">
-        Días que tarda cada contenedor en llenarse, estimados con el histórico de{" "}
-        {metrics?.diagnosis?.year ?? 2025} (<Assumption id="S-09" />
-        ). El típico es el de la mediana.
-      </p>
+      <SectionHead
+        id="why-title"
+        eyebrow="El problema · por qué falla"
+        title={`El camión pasa cada ${period} días, pero cada contenedor se llena a su ritmo`}
+        lead={`Tres contenedores de ${word} el día que llega el camión: con la misma fecha para todos, el rápido lleva días rebosando y el lento casi no tiene nada.`}
+      >
+        {h && (
+          <p className="why-facts">
+            <strong>{h.fast_containers}</strong> se llenan antes de que vuelva el camión y causan el{" "}
+            <strong>{fmtPct(h.fast_share_of_overflows)}</strong> de los desbordes; otros{" "}
+            <strong>{h.slow_containers}</strong> tardan más del doble y concentran{" "}
+            {h.slow_share_of_near_empty >= 0.995 ? "todas" : fmtPct(h.slow_share_of_near_empty)} las visitas
+            casi vacías (<Assumption id="S-09" />
+            ).
+          </p>
+        )}
+      </SectionHead>
     </section>
   );
 }

@@ -6,16 +6,13 @@ import { gsap, reducedMotion, ScrollTrigger, setupMotion } from "./motion";
 import { Petals } from "./Petals";
 import type { PlanetScene } from "./planet";
 import { SiteNav, type TabId, tabFromHash } from "./SiteNav";
-import { AppShowcase } from "./sections/AppShowcase";
 import { Compare } from "./sections/Compare";
 import { Constraints } from "./sections/Constraints";
 import { Estimation } from "./sections/Estimation";
-import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
 import { CentroBand, Rule } from "./sections/Model";
 import { Diagnosis, Why } from "./sections/Problem";
 import { RouteScene, Shift } from "./sections/RouteScene";
-import { Scenarios } from "./sections/Scenarios";
 
 const SHIFT_START = 480;
 const clamp01 = (t: number) => Math.min(Math.max(t, 0), 1);
@@ -211,7 +208,6 @@ export function Landing() {
         )}
         {data && (
           <>
-            {tab === "inicio" && <Scenarios />}
             {tab === "problema" && (
               <>
                 <Diagnosis metrics={data.metrics} />
@@ -237,11 +233,9 @@ export function Landing() {
             )}
             {tab === "escenario-2" && <Estimation metrics={data.metrics} waste={waste} />}
             {tab === "comparar" && <Compare metrics={data.metrics} s1={data.s1} s2={data.s2} waste={waste} />}
-            {tab === "app" && <AppShowcase />}
           </>
         )}
       </main>
-      {data && <Footer />}
     </div>
   );
 }

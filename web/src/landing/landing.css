@@ -449,7 +449,7 @@ main > section.hero {
 .hero-facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 44px 0 0;
+  margin: clamp(36px, 7svh, 72px) 0 0;
   border-top: 1px solid var(--veil-2);
 }
 .hero-facts > div {
@@ -470,9 +470,10 @@ main > section.hero {
   order: 1;
   white-space: nowrap;
   margin: 0 0 4px;
-  font-size: var(--step-sub);
+  color: #ffd977;
+  font-size: var(--step-head);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 /* los iconos de residuo junto a la palabra en selectores y leyendas */
@@ -2483,29 +2484,91 @@ main.is-page > section:first-child {
   margin-top: 0;
   padding-top: calc(var(--nav-h) + clamp(32px, 3vw, 48px));
 }
-.scenarios {
-  padding-block: var(--gap);
+
+/* botón de la portada: la flecha se adelanta al pasar por encima */
+.hero-cta {
+  margin-top: 28px;
 }
-.scenario-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--col-gap);
-  margin-top: clamp(28px, 3vw, 44px);
+.hero-cta-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
 }
-.scenario-card {
-  display: grid;
-  align-content: start;
+.hero-cta:hover .hero-cta-arrow {
+  transform: translateX(4px);
+}
+
+/* ---------- el problema: la figura arriba, pequeña, y su texto justo debajo ---------- */
+.head-stat {
+  font-size: var(--step-display);
+}
+.diagnosis .visits {
+  margin-top: 0;
+}
+.diagnosis .section-head,
+.why .section-head {
+  margin-top: clamp(28px, 3vw, 40px);
+}
+.visit-card {
+  gap: 16px;
+  padding: clamp(16px, 1.8vw, 24px);
+}
+.visit-body {
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr);
+}
+.visit-grid {
+  max-width: 150px;
+}
+.visit-rates {
   gap: 14px;
-  padding: clamp(22px, 2.4vw, 34px);
-  border-radius: var(--radius);
-  background: var(--surface);
 }
-.scenario-card .button {
+.visit-rates strong {
+  font-size: var(--step-lead);
+}
+.visit-facts {
+  padding-top: 14px;
+}
+.year-cost {
+  gap: 20px;
+}
+.year-cost-bar {
+  height: 28px;
+}
+.why {
+  padding-block: clamp(32px, 3vw, 48px) calc(var(--gap) + var(--sheet-r));
+}
+.why-bins {
+  margin-top: 0;
+}
+.why-bin {
+  gap: 12px;
+  padding: clamp(14px, 1.6vw, 22px);
+}
+.bin {
+  width: min(110px, 45%);
+}
+.why-bin-status {
+  margin-top: 2px;
+}
+.why-facts {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  line-height: var(--lh-body);
+}
+.why-facts strong {
+  display: inline;
+  color: var(--ink);
+  font-size: inherit;
+}
+
+/* comparar: elegir qué políticas se enfrentan */
+.compare-pick {
   justify-self: start;
-  margin-top: 6px;
 }
-@media (max-width: 760px) {
-  .scenario-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.compare-pick label {
+  gap: 0.6em;
 }
