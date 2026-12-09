@@ -1,22 +1,10 @@
-import { Segmented } from "../components/Segmented";
 import type { ScenarioResult, Waste } from "../contracts/types";
 import type { Metrics } from "../lib/data";
-import {
-  fmtDay,
-  fmtDec2,
-  fmtEuro2,
-  fmtEuroPerKg,
-  fmtInt,
-  fmtKm,
-  fmtNumber,
-  fmtPct,
-  WASTE_LABEL,
-} from "../lib/format";
+import { fmtDay, fmtDec2, fmtEuro2, fmtEuroPerKg, fmtKm, fmtNumber, fmtPct } from "../lib/format";
 import type { Route } from "../lib/route";
 
 type Column = {
   title: string;
-  note: string;
   containers?: number;
   km?: number;
   routeCost?: number;
@@ -29,13 +17,12 @@ const value = (v: number | undefined, f: (n: number) => string) => (v === undefi
 /** El mismo día con sensores y sin ellos, frente al día medio de las rutas fijas que se quieren sustituir. */
 export function CompareView(props: {
   route: Route;
-  navigate: (r: Partial<Route>) => void;
   metrics: Metrics | null;
   s1: ScenarioResult | null;
   s2: ScenarioResult | null;
   date: string;
 }) {
-  const { route, navigate, metrics } = props;
+  const { route, metrics } = props;
   const waste: Waste = route.waste;
   const diag = metrics?.diagnosis?.by_waste[waste];
   const fixed = metrics?.fixed_routes?.[waste];
@@ -43,11 +30,10 @@ export function CompareView(props: {
   const unitOverflow =
     diag && fixed && diag.overflow_visits ? fixed.overflow_cost_eur / diag.overflow_visits : undefined;
 
-  const fromPlan = (r: ScenarioResult | null, title: string, note: string): Column => {
+  const fromPlan = (r: ScenarioResult | null, title: string): Column => {
     const k = r?.plan?.kpis;
     return {
       title,
-      note,
       containers: k?.n_containers,
       km: k?.km,
       routeCost: k ? Math.round((k.route_cost_eur + k.driver_cost_eur) * 100) / 100 : undefined,
@@ -59,23 +45,14 @@ export function CompareView(props: {
   const columns: Column[] = [
     {
       title: `Rutas fijas · día medio de ${metrics?.fixed_routes?.year ?? "2025"}`,
-      note: "Desbordes observados al llegar",
       containers: diag && days ? diag.visits / days : undefined,
       km: fixed?.km_per_day,
       routeCost: fixed && days ? fixed.cost_eur / days : undefined,
       overflows: diag && days ? diag.overflow_visits / days : undefined,
       overflowCost: fixed && days ? fixed.overflow_cost_eur / days : undefined,
     },
-    fromPlan(
-      props.s1,
-      `Con sensores · ${fmtDay(props.date)}`,
-      "Desbordes esperados antes de la siguiente ruta",
-    ),
-    fromPlan(
-      props.s2,
-      `Sin sensores · ${fmtDay(props.date)}`,
-      "Pendiente del modelo de estimación (#14–#17)",
-    ),
+    fromPlan(props.s1, `Con sensores · ${fmtDay(props.date)}`),
+    fromPlan(props.s2, `Sin sensores · ${fmtDay(props.date)}`),
   ];
   const cents = (v: number) => Math.round(v * 100) / 100;
   // el total suma las dos cifras tal como se muestran, al céntimo
@@ -96,33 +73,12 @@ export function CompareView(props: {
   return (
     <>
       <section className="title-row">
-        <div className="title-text">
-          <h1>Comparar escenarios · {WASTE_LABEL[waste]}</h1>
-          <p className="finding">
-            {diag && fixed
-              ? `En ${metrics?.fixed_routes?.year} se desbordó el ${fmtPct(diag.overflow_rate, 1)} de las visitas: ${fmtEuro2(fixed.overflow_cost_eur)} en desbordes frente a ${fmtEuro2(fixed.cost_eur)} de rutas`
-              : "Mismo día, mismo vehículo: con sensores, sin sensores y el sistema actual"}
-          </p>
-        </div>
-        <div className="title-actions">
-          <Segmented
-            label="Residuo"
-            value={waste}
-            onChange={(w) => navigate({ waste: w })}
-            options={[
-              { value: "TEX", label: WASTE_LABEL.TEX },
-              { value: "ACE", label: WASTE_LABEL.ACE },
-            ]}
-          />
-        </div>
+        <h1>Comparar escenarios</h1>
       </section>
 
       <section className="card" aria-labelledby="compare-title">
         <header className="card-head">
           <h2 id="compare-title">Un día de recogida</h2>
-          <span className="faint">
-            Un día concreto frente a la media de un año: la proyección anual llega con #18
-          </span>
         </header>
         <table className="compare">
           <thead>
@@ -131,7 +87,6 @@ export function CompareView(props: {
               {columns.map((c) => (
                 <th key={c.title} scope="col" className="num">
                   {c.title}
-                  <span className="sub">{c.note}</span>
                 </th>
               ))}
             </tr>
@@ -154,28 +109,20 @@ export function CompareView(props: {
       {diag && fixed && (
         <section className="card" aria-labelledby="why-title">
           <header className="card-head">
-            <h2 id="why-title">Por qué cambiar las rutas fijas</h2>
-            <span className="faint">Histórico de {metrics?.diagnosis?.year}</span>
+            <h2 id="why-title">Las rutas fijas en {metrics?.diagnosis?.year}</h2>
           </header>
           <dl className="facts">
             <div>
               <dt>Visitas con el contenedor desbordado</dt>
               <dd className="num">{fmtPct(diag.overflow_rate, 1)}</dd>
-              <dd className="kpi-sub">
-                {fmtInt(diag.overflow_visits)} de {fmtInt(diag.visits)} visitas
-              </dd>
             </div>
             <div>
               <dt>Visitas a contenedores casi vacíos</dt>
               <dd className="num">{fmtPct(diag.near_empty_rate, 1)}</dd>
-              <dd className="kpi-sub">{fmtInt(diag.near_empty_visits)} visitas que no hacían falta</dd>
             </div>
             <div>
               <dt>Coste por kg recogido</dt>
               <dd className="num">{fmtEuroPerKg(fixed.cost_per_kg_eur)}</dd>
-              <dd className="kpi-sub">
-                {fmtEuroPerKg(fixed.cost_per_kg_with_overflows_eur)} contando los desbordes
-              </dd>
             </div>
           </dl>
         </section>

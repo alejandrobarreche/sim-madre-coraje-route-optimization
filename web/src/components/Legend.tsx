@@ -15,7 +15,6 @@ export function Legend({ plan }: { plan: DailyPlan | null }) {
             <span key={s} style={{ background: tokens.color.fill[s] }} title={`${s} %`} />
           ))}
         </span>
-        <span className="faint">0–100 %</span>
       </span>
       <span className="legend-group">
         <span className="ring" />

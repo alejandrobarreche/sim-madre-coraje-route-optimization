@@ -17,7 +17,7 @@ export function UrgencyList(props: { containers: ContainerState[]; plan: DailyPl
       <ul className="urgency">
         <li className="urgency-head" aria-hidden>
           <span>Contenedor</span>
-          <span>Llenado 06:00</span>
+          <span>Llenado</span>
           <span>Riesgo</span>
           <span className="state">Hoy</span>
         </li>
@@ -28,9 +28,7 @@ export function UrgencyList(props: { containers: ContainerState[]; plan: DailyPl
             <li key={c.id}>
               <span className="who">
                 <span className="id">{c.id}</span>
-                <span className="sub">
-                  {c.barrio} · {c.location_type}
-                </span>
+                <span className="sub">{c.barrio}</span>
               </span>
               <span className="fill">
                 <span className="num">{fill == null ? "—" : `${Math.round(fill)} %`}</span>
@@ -48,7 +46,7 @@ export function UrgencyList(props: { containers: ContainerState[]; plan: DailyPl
                 ) : c.postponed ? (
                   <span className="pill negative">Aplazado</span>
                 ) : (
-                  <span className="faint">Puede esperar</span>
+                  <span className="muted">Puede esperar</span>
                 )}
               </span>
             </li>
@@ -56,7 +54,7 @@ export function UrgencyList(props: { containers: ContainerState[]; plan: DailyPl
         })}
       </ul>
       {ranked.length > props.rows && (
-        <button type="button" className="link-button" onClick={() => setAll((v) => !v)}>
+        <button type="button" className="button ghost small urgency-more" onClick={() => setAll((v) => !v)}>
           {all ? "Ver solo los más urgentes" : `Ver los ${ranked.length}`}
         </button>
       )}

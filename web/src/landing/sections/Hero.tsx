@@ -1,8 +1,10 @@
+type Facts = { total: number; by_waste: { TEX: number; ACE: number }; barrios: number };
+
 /**
- * Portada: una plaza andaluza al atardecer a sangre, con el texto en blanco sobre un degradado oscuro.
- * Los pétalos que caen de la buganvilla van aparte (Petals), por encima de toda la página.
+ * Portada: una plaza andaluza al atardecer a sangre. El texto va sobre un velo oscuro que cubre toda su
+ * columna, para que se lea igual sobre el cielo que sobre la buganvilla. Los pétalos van aparte (Petals).
  */
-export function Hero() {
+export function Hero({ facts }: { facts?: Facts }) {
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-title">
       <div className="hero-media">
@@ -20,20 +22,39 @@ export function Hero() {
 
       <div className="hero-copy">
         <h1 id="hero-title" className="display" data-hero-line>
-          Recoger solo lo que está <span className="hero-accent">lleno</span>
+          <span className="gold">Rutas diarias</span> para la ropa y el aceite
         </h1>
         <p className="lead" data-hero-line>
-          Vuelta decide cada mañana qué contenedores de ropa y aceite de Madre Coraje hay que vaciar en Jerez,
-          y en qué orden. Con sensores y sin ellos.
+          Cada mañana elegimos qué contenedores de Madre Coraje en Jerez hay que vaciar y en qué orden pasar
+          por ellos. Primero con sensores de llenado; después, sin sensores, estimando el llenado con el
+          histórico de recogidas.
         </p>
-        <div className="actions" data-hero-line>
-          <a className="button" href="#ruta">
-            Ver la ruta del lunes 23 <span aria-hidden="true">→</span>
-          </a>
-          <a className="text-link" href="./app.html#/plan?s=S1&w=TEX">
-            Abrir la app
-          </a>
-        </div>
+        <a className="button hero-cta" href="#/problema" data-hero-line>
+          Empezar por el problema
+          <svg className="hero-cta-arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        {facts && (
+          <dl className="hero-facts" data-hero-line>
+            <div>
+              <dt>Contenedores de ropa</dt>
+              <dd>{facts.by_waste.TEX}</dd>
+            </div>
+            <div>
+              <dt>Contenedores de aceite</dt>
+              <dd>{facts.by_waste.ACE}</dd>
+            </div>
+            <div>
+              <dt>Barrios de Jerez</dt>
+              <dd>{facts.barrios}</dd>
+            </div>
+            <div>
+              <dt>Lunes que planificamos</dt>
+              <dd>23 nov</dd>
+            </div>
+          </dl>
+        )}
       </div>
     </section>
   );

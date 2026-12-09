@@ -1,17 +1,5 @@
-import { Segmented } from "../components/Segmented";
 import type { ContainerState, ScenarioResult } from "../contracts/types";
-import {
-  fmtClock,
-  fmtDay,
-  fmtDuration,
-  fmtInt,
-  fmtKg,
-  fmtKm,
-  stopKg,
-  tripColor,
-  tripKg,
-  WASTE_LABEL,
-} from "../lib/format";
+import { fmtClock, fmtDay, fmtDuration, fmtKg, stopKg, tripColor, tripKg } from "../lib/format";
 import type { Route } from "../lib/route";
 import { routeSheetCsv } from "../lib/routeSheet";
 import { PendingScenario } from "./PlanView";
@@ -33,13 +21,8 @@ const directions = (c: ContainerState) =>
   `https://www.google.com/maps/dir/?api=1&destination=${c.lat.toFixed(5)},${c.lon.toFixed(5)}`;
 
 /** Lo que ve el conductor por la mañana: la hoja de ruta, en el orden del día, legible en el móvil. */
-export function DriverView(props: {
-  route: Route;
-  navigate: (r: Partial<Route>) => void;
-  result: ScenarioResult | null;
-  date: string;
-}) {
-  const { route, navigate, result } = props;
+export function DriverView(props: { route: Route; result: ScenarioResult | null; date: string }) {
+  const { result } = props;
   const plan = result?.plan ?? null;
   const byId = new Map((result?.containers ?? []).map((c) => [c.id, c]));
   const ctx = plan?.context;
@@ -52,30 +35,9 @@ export function DriverView(props: {
   return (
     <div className="driver">
       <section className="title-row">
-        <div className="title-text">
-          <h1>
-            Hoja de ruta ·{" "}
-            {ctx?.vehicle ?? (route.waste === "TEX" ? "Camión de textil" : "Furgoneta de aceite")}
-          </h1>
-          <p className="finding">
-            {plan
-              ? `${fmtDay(props.date)} · ${plan.trips.length} viajes · ${fmtInt(plan.kpis.n_containers)} contenedores · ${fmtKm(plan.kpis.km)} km · vuelta a las ${fmtClock(plan.kpis.end_min ?? 0)}`
-              : fmtDay(props.date)}
-          </p>
-        </div>
-        <div className="title-actions no-print">
-          <Segmented
-            label="Vehículo"
-            value={route.waste}
-            onChange={(waste) => navigate({ waste })}
-            options={[
-              { value: "TEX", label: WASTE_LABEL.TEX },
-              { value: "ACE", label: WASTE_LABEL.ACE },
-            ]}
-          />
-        </div>
+        <h1>Hoja de ruta del {fmtDay(props.date)}</h1>
       </section>
-      {!plan && <PendingScenario route={route} />}
+      {!plan && <PendingScenario />}
 
       {plan && (
         <>
@@ -87,7 +49,7 @@ export function DriverView(props: {
               Descargar Excel
             </a>
             <button type="button" className="button secondary" onClick={() => result && downloadCsv(result)}>
-              CSV
+              Descargar CSV
             </button>
             <button type="button" className="button secondary" onClick={() => window.print()}>
               Imprimir
@@ -106,9 +68,8 @@ export function DriverView(props: {
                   <span className="dot" style={{ background: tripColor(trip.index) }} />
                   Viaje {trip.index}
                 </h2>
-                <span className="faint num">
-                  Sale {fmtClock(trip.start_min)} · {fmtKg(tripKg(trip))} kg de{" "}
-                  {fmtKg(ctx?.vehicle_capacity_kg ?? 0)}
+                <span className="muted num">
+                  Sale a las {fmtClock(trip.start_min)} · {fmtKg(tripKg(trip))} kg
                 </span>
               </header>
               <ol className="trip-stops">
@@ -121,10 +82,7 @@ export function DriverView(props: {
                       </span>
                       <span className="what">
                         <span className="id">{stop.container_id}</span>
-                        <span className="sub">
-                          {stop.barrio}
-                          {c ? ` · ${c.location_type}` : ""}
-                        </span>
+                        <span className="sub">{stop.barrio}</span>
                         <span className="tags">
                           {c?.restricted && (
                             <span className="tag">Centro antes de las {fmtClock(restrictedEnd)}</span>
@@ -139,8 +97,14 @@ export function DriverView(props: {
                         <span className="num sub">{fmtKg(stopKg(stop))} kg</span>
                       </span>
                       {c && (
-                        <a className="go no-print" href={directions(c)} target="_blank" rel="noreferrer">
-                          Cómo llegar
+                        <a
+                          className="button secondary directions no-print"
+                          href={directions(c)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Cómo llegar <span aria-hidden="true">↗</span>
+                          <span className="sr-only"> (abre el mapa en otra pestaña)</span>
                         </a>
                       )}
                     </li>
@@ -153,11 +117,9 @@ export function DriverView(props: {
               </p>
             </section>
           ))}
-          <p className={plan.postponed.length ? "postponed" : "faint"}>
-            {plan.postponed.length
-              ? `Aplazados para la siguiente ruta: ${plan.postponed.join(", ")}`
-              : "Ningún contenedor aplazado: cabe todo lo urgente."}
-          </p>
+          {plan.postponed.length > 0 && (
+            <p className="postponed">Aplazados para la siguiente ruta: {plan.postponed.join(", ")}</p>
+          )}
         </>
       )}
     </div>

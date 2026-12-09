@@ -1,19 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Waste } from "../contracts/types";
 import { buildLegs, collectedBy, type LatLng, momentAt } from "../lib/journey";
 import { type LandingData, loadLanding } from "./data";
 import { gsap, reducedMotion, ScrollTrigger, setupMotion } from "./motion";
 import { Petals } from "./Petals";
 import type { PlanetScene } from "./planet";
-import { SiteNav } from "./SiteNav";
-import { AppShowcase } from "./sections/AppShowcase";
+import { SiteNav, type TabId, tabFromHash } from "./SiteNav";
 import { Compare } from "./sections/Compare";
-import { Equations } from "./sections/Equations";
+import { Constraints } from "./sections/Constraints";
 import { Estimation } from "./sections/Estimation";
-import { Footer } from "./sections/Footer";
 import { Hero } from "./sections/Hero";
-import { CentroBand, Rule } from "./sections/Model";
-import { Diagnosis, Why } from "./sections/Problem";
+import { Rule, SensorIntro } from "./sections/Model";
+import { Diagnosis, NetworkIntro, Why } from "./sections/Problem";
 import { RouteScene, Shift } from "./sections/RouteScene";
 
 const SHIFT_START = 480;
@@ -24,9 +22,22 @@ export function Landing() {
   const [error, setError] = useState<string | null>(null);
   const [waste, setWaste] = useState<Waste>("TEX");
   const [minute, setMinute] = useState(SHIFT_START);
+  const [tab, setTab] = useState<TabId>(() => tabFromHash(window.location.hash));
   const rootRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<PlanetScene | null>(null);
   const wasteRef = useRef<Waste>("TEX");
+
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash(window.location.hash));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  // cada pestaña empieza arriba
+  // biome-ignore lint/correctness/useExhaustiveDependencies: se ejecuta al cambiar de pestaña
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
 
   useEffect(() => {
     loadLanding()
@@ -62,6 +73,7 @@ export function Landing() {
   const collected = useMemo(() => collectedBy(legs, minute), [legs, minute]);
 
   // el planeta: solo en la escena de la ruta, y solo se dibuja mientras se ve
+  // biome-ignore lint/correctness/useExhaustiveDependencies: la escena de la ruta existe solo en su pestaña
   useEffect(() => {
     const stage = document.querySelector<HTMLElement>(".route-stage");
     const route = document.querySelector<HTMLElement>("[data-route-scene]");
@@ -103,7 +115,7 @@ export function Landing() {
       canvas.remove();
       sceneRef.current = null;
     };
-  }, [data, containers, depot]);
+  }, [data, containers, depot, tab]);
 
   const minuteFor = useCallback(
     (p: number) => SHIFT_START + clamp01((p - 0.04) / 0.88) * (Math.ceil(endMinute) + 4 - SHIFT_START),
@@ -121,7 +133,7 @@ export function Landing() {
     routeScene?.classList.add("is-live");
     const reduced = reducedMotion();
     const ctx = gsap.context(() => {
-      if (!reduced) {
+      if (!reduced && tab === "inicio") {
         gsap.from("[data-hero-line]", {
           y: 34,
           autoAlpha: 0,
@@ -132,9 +144,10 @@ export function Landing() {
         });
         gsap.from(".hero-photo", { scale: 1.06, duration: 2.4, ease: "power2.out" });
         // al bajar la portada se desvanece en el sitio: la foto baja más despacio que la página y se
-        // apaga, y el texto sube y se va; el diagnóstico aparece debajo sin taparla
+        // oscurece sin desaparecer (si se apaga del todo queda una franja negra vacía antes del
+        // diagnóstico), y el texto sube y se va
         const leave = { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.4 };
-        gsap.to(".hero-media", { yPercent: 22, autoAlpha: 0, ease: "none", scrollTrigger: leave });
+        gsap.to(".hero-media", { yPercent: 22, autoAlpha: 0.35, ease: "none", scrollTrigger: leave });
         gsap.to(".hero-copy", {
           yPercent: -14,
           autoAlpha: 0,
@@ -142,6 +155,7 @@ export function Landing() {
           scrollTrigger: { ...leave, end: "75% top" },
         });
       }
+      if (!routeScene) return;
       ScrollTrigger.create({
         trigger: "[data-route-scene]",
         start: "top bottom",
@@ -164,7 +178,7 @@ export function Landing() {
       ctx.revert();
       cleanupMotion();
     };
-  }, [data]);
+  }, [data, tab]);
 
   const changeWaste = (w: Waste) => {
     wasteRef.current = w;
@@ -178,10 +192,15 @@ export function Landing() {
 
   return (
     <div className="landing" ref={rootRef}>
-      <SiteNav />
-      <Petals />
-      <main>
-        <Hero />
+      <SiteNav tab={tab} waste={waste} onWaste={changeWaste} />
+      {tab === "inicio" && <Petals />}
+      <main className={tab === "inicio" ? undefined : "is-page"}>
+        {tab === "inicio" && <Hero facts={data?.metrics?.data?.containers} />}
+        {!data && !error && (
+          <p className="load-status" role="status">
+            Cargando los datos del lunes 23…
+          </p>
+        )}
         {error && (
           <p className="load-error" role="alert">
             No se pudieron cargar los resultados: {error}. Ejecuta `make all` y recarga.
@@ -189,29 +208,37 @@ export function Landing() {
         )}
         {data && (
           <>
-            <Diagnosis metrics={data.metrics} />
-            <Why metrics={data.metrics} network={data.network} />
-            <Rule s1={data.s1} metrics={data.metrics} />
-            <Equations s1={data.s1} metrics={data.metrics} />
-            <CentroBand restricted={data.metrics?.data?.containers.restricted} />
-            <RouteScene
-              plan={plan}
-              waste={waste}
-              onWaste={changeWaste}
-              minute={minute}
-              onMinute={changeMinute}
-              leg={moment.leg}
-              collected={collected}
-              containers={containers}
-            />
-            <Shift plan={plan} waste={waste} />
-            <Estimation metrics={data.metrics} />
-            <Compare metrics={data.metrics} s1={data.s1} s2={data.s2} />
-            <AppShowcase />
+            {tab === "problema" && (
+              <>
+                <NetworkIntro network={data.network} waste={waste} />
+                <Diagnosis metrics={data.metrics} />
+                <Why metrics={data.metrics} network={data.network} waste={waste} />
+              </>
+            )}
+            {tab === "escenario-1" && (
+              <>
+                <SensorIntro network={data.network} s1={data.s1} metrics={data.metrics} waste={waste} />
+                <Rule s1={data.s1} metrics={data.metrics} waste={waste} />
+                <Constraints s1={data.s1} metrics={data.metrics} waste={waste} />
+                <RouteScene
+                  plan={plan}
+                  waste={waste}
+                  minute={minute}
+                  onMinute={changeMinute}
+                  leg={moment.leg}
+                  collected={collected}
+                  containers={containers}
+                />
+                <Shift plan={plan} waste={waste} />
+              </>
+            )}
+            {tab === "escenario-2" && (
+              <Estimation metrics={data.metrics} waste={waste} network={data.network} s2={data.s2} />
+            )}
+            {tab === "comparar" && <Compare metrics={data.metrics} s1={data.s1} s2={data.s2} waste={waste} />}
           </>
         )}
       </main>
-      {data && <Footer />}
     </div>
   );
 }

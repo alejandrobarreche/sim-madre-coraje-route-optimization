@@ -14,7 +14,6 @@ import {
 } from "../../lib/format";
 import type { Leg } from "../../lib/journey";
 import { palette } from "../palette";
-import { WasteToggle } from "../ui";
 
 type Step = { time: string; title: string; text: string };
 
@@ -69,7 +68,6 @@ function describe(leg: Leg | null, minute: number, end: number | null): string {
 export function RouteScene(props: {
   plan: DailyPlan | null;
   waste: Waste;
-  onWaste: (w: Waste) => void;
   minute: number;
   onMinute: (m: number) => void;
   leg: Leg | null;
@@ -103,10 +101,9 @@ export function RouteScene(props: {
           height="1200"
         />
         <div className="route-panel">
-          <h2 id="route-title" className="heading">
+          <h3 id="route-title" className="heading">
             La ruta del lunes 23
-          </h2>
-          <WasteToggle value={waste} onChange={props.onWaste} label="Residuo de la ruta" />
+          </h3>
           <p className="clock">
             <span className="clock-time">{fmtClock(minute)}</span>
             <span className="clock-status">{describe(leg, minute, end)}</span>
@@ -123,16 +120,8 @@ export function RouteScene(props: {
               <dd>{k ? fmtInt(k.n_containers) : "—"}</dd>
             </div>
             <div>
-              <dt>Viajes</dt>
-              <dd>{plan ? plan.trips.length : "—"}</dd>
-            </div>
-            <div>
               <dt>Recorrido</dt>
               <dd>{k ? `${fmtKm(k.km)} km` : "—"}</dd>
-            </div>
-            <div>
-              <dt>Vuelta a la base</dt>
-              <dd>{end !== null ? fmtClock(end) : "—"}</dd>
             </div>
             <div>
               <dt>Coste del día</dt>
@@ -144,7 +133,7 @@ export function RouteScene(props: {
             </div>
           </dl>
           <label className="scrub">
-            <span>Hora</span>
+            <span>Mueve la hora o baja por la página</span>
             <input
               type="range"
               min={480}
@@ -155,7 +144,6 @@ export function RouteScene(props: {
               aria-valuetext={fmtClock(minute)}
             />
           </label>
-          <p className="route-hint">El reloj avanza al bajar por la página; también puedes moverlo a mano.</p>
           <ul className="route-legend">
             <li>
               <span className="line" style={{ background: palette.trip1 }} /> Viaje 1
@@ -231,15 +219,18 @@ export function Shift({ plan, waste }: { plan: DailyPlan | null; waste: Waste })
 
   return (
     <section className="shift" aria-labelledby="shift-title" data-reveal-group>
-      <div className="shift-head" data-reveal>
-        <h2 id="shift-title" className="heading-small">
-          La jornada de {waste === "TEX" ? "ropa" : "aceite"}
+      <header className="intro-head" data-reveal>
+        <h2 id="shift-title" className="heading">
+          {waste === "TEX" ? "El camión" : "La furgoneta"} termina a las {fmtClock(end)} y le sobran{" "}
+          {fmtDuration(ctx.shift_end_min - end)} de jornada
         </h2>
-        <p className="muted">
-          Sale de Guadalcacín a las {fmtClock(start)}, descarga entre viaje y viaje y termina a las{" "}
-          {fmtClock(end)}: quedan {fmtDuration(ctx.shift_end_min - end)} de margen.
-        </p>
-      </div>
+        <div className="intro-side">
+          <p className="lead">
+            Sale de Guadalcacín a las {fmtClock(start)} y descarga en la base entre viaje y viaje. Ese margen
+            es el que absorbe un atasco, una avería o un día con más contenedores llenos.
+          </p>
+        </div>
+      </header>
       <figure className="timeline" data-reveal>
         <div className="timeline-track">
           {segments.map((s) => (

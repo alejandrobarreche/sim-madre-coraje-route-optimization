@@ -24,11 +24,13 @@ export function setupMotion(root: HTMLElement): () => void {
     const onAnchor = (event: MouseEvent) => {
       const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       const hash = link?.getAttribute("href");
-      if (!hash || hash.length < 2) return;
+      if (!hash || hash.length < 2 || hash.startsWith("#/")) return;
       const target = document.querySelector(hash);
       if (!target) return;
       event.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { offset: 0 });
+      // la barra es opaca: la sección empieza debajo de ella, no tapada
+      const bar = document.querySelector(".site-nav")?.getBoundingClientRect().height ?? 0;
+      lenis.scrollTo(target as HTMLElement, { offset: -bar });
       history.replaceState(null, "", hash);
     };
     root.addEventListener("click", onAnchor);

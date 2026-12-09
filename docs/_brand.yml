@@ -9,6 +9,7 @@ color:
     primary-strong: '#000000'
     primary-soft: '#E6E6E2'
     accent: '#E3A21A'
+    accent-hover: '#EFB43C'
     accent-soft: '#F6E7C1'
     ok: '#2E7D4F'
     warning: '#B7791F'
@@ -26,12 +27,12 @@ color:
   info: '#3D82D6'
 typography:
   fonts:
-  - family: Inter Tight
+  - family: Jost
     source: google
-  - family: Inter
+  - family: Source Serif 4
     source: google
   - family: JetBrains Mono
     source: google
-  base: Inter
-  headings: Inter Tight
+  base: Source Serif 4
+  headings: Jost
   monospace: JetBrains Mono

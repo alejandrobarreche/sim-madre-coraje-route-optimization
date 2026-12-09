@@ -1,23 +1,32 @@
-type Option<T extends string> = { value: T; label: string };
+import { type ReactNode, useId } from "react";
 
-export function Segmented<T extends string>(props: {
+type Option<T extends string> = { value: T; label: string; icon?: ReactNode };
+
+/** El selector de la web: un carril con las opciones y la elegida levantada. Uno para todo, en todas partes. */
+export function Toggle<T extends string>(props: {
   label: string;
   value: T;
   options: Option<T>[];
   onChange: (value: T) => void;
 }) {
+  const id = useId();
   return (
-    <fieldset className="segmented">
-      <legend>{props.label}</legend>
+    <fieldset className="toggle" aria-labelledby={id}>
+      <legend id={id} className="sr-only">
+        {props.label}
+      </legend>
       {props.options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === props.value}
-          onClick={() => props.onChange(option.value)}
-        >
-          {option.label}
-        </button>
+        <label key={option.value} className={option.value === props.value ? "is-on" : undefined}>
+          <input
+            type="radio"
+            name={id}
+            value={option.value}
+            checked={option.value === props.value}
+            onChange={() => props.onChange(option.value)}
+          />
+          {option.icon}
+          <span className="toggle-text">{option.label}</span>
+        </label>
       ))}
     </fieldset>
   );

@@ -2,7 +2,17 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { DailyPlan } from "../contracts/types";
-import { fmtClock, fmtKg, planCost, planKg, stopKg, tripKg } from "./format";
+import {
+  contrastRatio,
+  fmtClock,
+  fmtKg,
+  planCost,
+  planKg,
+  stopKg,
+  tripColor,
+  tripInk,
+  tripKg,
+} from "./format";
 
 const plan = (name: string): DailyPlan =>
   JSON.parse(readFileSync(resolve(__dirname, `../../../results/plans/${name}.json`), "utf-8")) as DailyPlan;
@@ -23,4 +33,12 @@ describe("las cifras que se muestran suman", () => {
     expect(fmtKg(1400)).toBe("1.400");
     expect(fmtClock(664.9)).toBe("11:05");
   });
+});
+
+describe("las cifras de las paradas se leen sobre el color del viaje", () => {
+  for (const index of [1, 2, 3, 4, 5, 6]) {
+    it(`viaje ${index}: contraste ≥ 4,5:1 (WCAG AA)`, () => {
+      expect(contrastRatio(tripInk(index), tripColor(index))).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });

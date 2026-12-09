@@ -1,5 +1,14 @@
+/*-- scss:defaults --*/
+// títulos en Jost y texto en Source Serif 4 (design/tokens.json); interlineado cerrado arriba, abierto en el texto
+$headings-font-weight: 600;
+$headings-line-height: 1.15;
+$line-height-base: 1.6;
+
 /*-- scss:rules --*/
+h1, h2, h3, h4, .title { letter-spacing: -0.015em; text-wrap: balance; }
+h1, .title { letter-spacing: -0.025em; }
+main.content p, main.content li { max-width: 65ch; text-wrap: pretty; }
 .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 1rem 0 2rem; }
 .swatch-card { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; }
 .swatch-chip { height: 56px; border-radius: 8px; border: 1px solid rgba(0,0,0,.08); }
-.verify { border-left: 4px solid $warning; padding: .5rem 1rem; background: rgba(183,121,31,.08); }
+.verify { border-left: 4px solid $warning; padding: .5rem 1rem; background: rgba($warning, .08); }
