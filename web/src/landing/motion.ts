@@ -28,7 +28,9 @@ export function setupMotion(root: HTMLElement): () => void {
       const target = document.querySelector(hash);
       if (!target) return;
       event.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { offset: 0 });
+      // la barra es opaca: la sección empieza debajo de ella, no tapada
+      const bar = document.querySelector(".site-nav")?.getBoundingClientRect().height ?? 0;
+      lenis.scrollTo(target as HTMLElement, { offset: -bar });
       history.replaceState(null, "", hash);
     };
     root.addEventListener("click", onAnchor);

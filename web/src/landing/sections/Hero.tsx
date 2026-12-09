@@ -20,20 +20,13 @@ export function Hero() {
 
       <div className="hero-copy">
         <h1 id="hero-title" className="display" data-hero-line>
-          Recoger solo lo que está <span className="hero-accent">lleno</span>
+          Ni desbordados ni <span className="hero-accent">medio vacíos</span>
         </h1>
         <p className="lead" data-hero-line>
-          Vuelta decide cada mañana qué contenedores de ropa y aceite de Madre Coraje hay que vaciar en Jerez,
-          y en qué orden. Con sensores y sin ellos.
+          Madre Coraje vacía sus 90 contenedores de ropa y aceite de Jerez con rutas fijas. Proponemos decidir
+          cada mañana cuáles hay que recoger y en qué orden: con sensores de llenado o estimando el llenado
+          con el histórico de recogidas.
         </p>
-        <div className="actions" data-hero-line>
-          <a className="button" href="#ruta">
-            Ver la ruta del lunes 23
-          </a>
-          <a className="text-link" href="./app.html#/plan?s=S1&w=TEX">
-            Abrir la app
-          </a>
-        </div>
       </div>
     </section>
   );
