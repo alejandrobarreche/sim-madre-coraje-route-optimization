@@ -155,8 +155,8 @@ stages:
       size: 308
     - path: design/tokens.json
       hash: md5
-      md5: d43fc5cad33620ccaaec81e0ea81214b
-      size: 6676
+      md5: fa464ebb91bb31c1ebed84409b91dc01
+      size: 6681
     - path: src/madre_coraje/theme.py
       hash: md5
       md5: bfcb1a37f5d16a62cffce23527e2fe73
@@ -176,11 +176,11 @@ stages:
       size: 308
     - path: web/src/styles/tokens.css
       hash: md5
-      md5: 480e63d42ea4cf2c21e75d1dac0b4103
+      md5: f05b602b08bbce7269af9fa5edbee194
       size: 1756
     - path: web/src/styles/tokens.ts
       hash: md5
-      md5: 7995b6aac92ce1a2478511ad32b255e3
+      md5: 6c510af53e40e12dbb769b68df007c97
       size: 1902
   diagnosis:
     cmd: uv run mc diagnosis
