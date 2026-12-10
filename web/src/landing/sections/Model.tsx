@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { ContainerState, Network, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtDay, fmtPct } from "../../lib/format";
 import { type LandingMetrics, type RiskClass, riskClass } from "../data";
-import { JerezMap, project } from "../JerezMap";
+import { JerezMap, MapCard, project } from "../JerezMap";
 import { reducedMotion } from "../motion";
 import { WasteIcon } from "../ui";
 
@@ -144,7 +144,7 @@ function DayIntro(props: {
             })}
           </JerezMap>
           {active && (
-            <div className="intro-card" aria-live="polite">
+            <MapCard at={project(active.lat, active.lon)}>
               <p className="intro-card-title">
                 <WasteIcon waste={waste} /> {active.id}
               </p>
@@ -160,7 +160,7 @@ function DayIntro(props: {
               <p className={`intro-card-when is-${riskClass(active, tau)}`}>
                 {DECISION[riskClass(active, tau)]}
               </p>
-            </div>
+            </MapCard>
           )}
         </figure>
         <p className="intro-hint">

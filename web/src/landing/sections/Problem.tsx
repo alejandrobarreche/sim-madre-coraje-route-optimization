@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
-import { JerezMap, project } from "../JerezMap";
+import { JerezMap, MapCard, project } from "../JerezMap";
 import { reducedMotion } from "../motion";
 import { WasteIcon } from "../ui";
 
@@ -86,7 +86,7 @@ export function NetworkIntro({ network, waste }: { network: Network; waste: Wast
             })}
           </JerezMap>
           {current && (
-            <div className="intro-card glass-dark" aria-live="polite">
+            <MapCard at={[current.cx, current.cy]} className="glass-dark">
               <p className="intro-card-title">
                 <WasteIcon waste={waste} /> Sector {current.sector}
               </p>
@@ -96,7 +96,7 @@ export function NetworkIntro({ network, waste }: { network: Network; waste: Wast
                 {current.barrios.length > 3 ? " y más" : ""}
               </p>
               <p className="intro-card-when">{sectorSchedule(waste, current.sector)}</p>
-            </div>
+            </MapCard>
           )}
         </figure>
         <p className="intro-hint">
