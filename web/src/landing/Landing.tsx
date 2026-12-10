@@ -235,7 +235,15 @@ export function Landing() {
             {tab === "escenario-2" && (
               <Estimation metrics={data.metrics} waste={waste} network={data.network} s2={data.s2} />
             )}
-            {tab === "comparar" && <Compare metrics={data.metrics} s1={data.s1} s2={data.s2} waste={waste} />}
+            {tab === "comparar" && (
+              <Compare
+                metrics={data.metrics}
+                s1={data.s1}
+                s2={data.s2}
+                waste={waste}
+                network={data.network}
+              />
+            )}
           </>
         )}
       </main>

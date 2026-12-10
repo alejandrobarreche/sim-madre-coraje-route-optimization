@@ -2121,6 +2121,93 @@ main > section.route-scene {
   padding-top: clamp(40px, 4.5vw, 64px);
   border-top: 1px solid var(--table-line);
 }
+/* la propuesta dibujada: el mapa de ropa en una tarjeta de noche, como los de los escenarios */
+.proposal-map {
+  padding: clamp(8px, 1.2vw, 16px);
+  border-radius: var(--radius);
+  background: var(--ground);
+}
+.proposal-trip {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.proposal-trip.is-trip-1,
+.cost-dot.is-trip-1 {
+  stroke: var(--color-trip-1);
+  background: var(--color-trip-1);
+}
+.proposal-trip.is-trip-2,
+.cost-dot.is-trip-2 {
+  stroke: var(--color-trip-2);
+  background: var(--color-trip-2);
+}
+.proposal-pt {
+  cursor: pointer;
+}
+.proposal-dot {
+  fill: var(--ink);
+  opacity: 0.3;
+  transition:
+    opacity 0.3s ease,
+    r 0.3s ease;
+}
+.proposal-pt.is-route .proposal-dot {
+  opacity: 0.95;
+  stroke: var(--ground);
+  stroke-width: 3;
+}
+.proposal-pt.is-sensor .proposal-dot {
+  fill: var(--accent);
+  opacity: 1;
+  stroke: var(--ground);
+  stroke-width: 3;
+}
+.proposal-pt.is-on .proposal-dot {
+  opacity: 1;
+}
+.proposal-ping {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-pulse 2.2s ease-out infinite;
+}
+.proposal-label {
+  fill: var(--accent);
+  font-family: var(--font);
+  font-size: 30px;
+  font-weight: 600;
+}
+.proposal-legend {
+  margin: 4px 8px 4px;
+}
+.proposal-key-route {
+  background: var(--ink);
+}
+.proposal-key-wait {
+  background: color-mix(in srgb, var(--ink) 30%, var(--ground));
+}
+.proposal-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step-body);
+}
+.proposal-list li {
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .proposal-ping {
+    animation: none;
+  }
+}
 .compare-figs {
   margin-top: clamp(20px, 2vw, 28px);
   padding-top: clamp(24px, 2.6vw, 36px);

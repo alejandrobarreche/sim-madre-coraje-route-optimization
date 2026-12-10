@@ -38,7 +38,9 @@ export type LandingMetrics = {
   };
   economics?: Economics;
   partial_sensors?: {
+    sensor_annual_cost_eur: number;
     optimal: { n_sensors: number; ids: string[]; net_saving_eur: number };
+    top: SensorRank[];
   };
   sensitivity?: {
     relative_range: number;
@@ -69,6 +71,19 @@ export type Economics = {
     sensors_pay_off: boolean;
     break_even_install_cost_eur: number;
   };
+};
+
+/** Un contenedor del ranking de sensorización parcial: lo que ahorra su sensor al año (S-26). */
+export type SensorRank = {
+  rank: number;
+  id: string;
+  tipo: Waste;
+  barrio: string;
+  ubicacion: string;
+  visits_without: number;
+  visits_with: number;
+  value_eur: number;
+  net_eur: number;
 };
 
 /** El primer valor de un parámetro en el que cambia una decisión de la sensorización (S-27). */
