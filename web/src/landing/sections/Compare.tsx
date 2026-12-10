@@ -1,7 +1,18 @@
 import { useState } from "react";
-import type { DailyPlan, ScenarioResult, Waste } from "../../contracts/types";
-import { fmtDay, fmtDec2, fmtEuro, fmtEuro2, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
+import type { DailyPlan, Network, ScenarioResult, Waste } from "../../contracts/types";
+import {
+  fmtClock,
+  fmtDay,
+  fmtDec2,
+  fmtEuro,
+  fmtEuro2,
+  fmtInt,
+  fmtKm,
+  fmtNumber,
+  fmtPct,
+} from "../../lib/format";
 import { type DayCost, type Economics, fixedDayCost, type LandingMetrics, planDayCost } from "../data";
+import { JerezMap, MapCard, project } from "../JerezMap";
 import { useSeen, WasteIcon } from "../ui";
 
 type Column = {
@@ -29,6 +40,7 @@ export function Compare(props: {
   s1: Record<Waste, ScenarioResult | null>;
   s2: Record<Waste, ScenarioResult | null>;
   waste: Waste;
+  network: Network;
 }) {
   const { metrics, waste } = props;
   const year = metrics?.fixed_routes?.year ?? 2025;
@@ -209,7 +221,14 @@ export function Compare(props: {
         ))}
       </dl>
 
-      {metrics?.economics && <Decision metrics={metrics} economics={metrics.economics} />}
+      {metrics?.economics && (
+        <Decision
+          metrics={metrics}
+          economics={metrics.economics}
+          network={props.network}
+          plan={props.s2.TEX?.plan ?? null}
+        />
+      )}
     </section>
   );
 }
@@ -221,7 +240,13 @@ const minus = (text: string) => text.replace("-", "−");
  * La conclusión: qué proponemos, con el coste de un año de las tres políticas (los sensores aparte), el
  * ahorro, los desbordes y el retorno de los sensores. Los titulares dependen de los datos (S-23 a S-27).
  */
-function Decision({ metrics, economics }: { metrics: LandingMetrics; economics: Economics }) {
+function Decision(props: {
+  metrics: LandingMetrics;
+  economics: Economics;
+  network: Network;
+  plan: DailyPlan | null;
+}) {
+  const { metrics, economics } = props;
   const year = economics.annual;
   const policy = (key: "fixed" | "S1" | "S2") => {
     const p = year.by_policy[key];
@@ -242,7 +267,6 @@ function Decision({ metrics, economics }: { metrics: LandingMetrics; economics: 
   const fixedCost = fixed.route + fixed.overflow;
   const saving = fixedCost - pickCost;
   const roi = (year.sensor_saving_eur - sensors) / sensors;
-  const partial = metrics.partial_sensors?.optimal;
   const sens = metrics.sensitivity;
   const range = sens ? fmtPct(sens.relative_range) : null;
 
@@ -355,13 +379,6 @@ function Decision({ metrics, economics }: { metrics: LandingMetrics; economics: 
               de instalación.
             </p>
           )}
-          {partial && partial.n_sensors > 0 && (
-            <p>
-              Si se quiere empezar por alguno, solo se pagan{" "}
-              {partial.ids.map((id) => id.replace("-", "\u2011")).join(" y ")}: dejan{" "}
-              {fmtEuro2(partial.net_saving_eur)} al año entre {partial.n_sensors === 2 ? "los dos" : "todos"}.
-            </p>
-          )}
           {sens && !sens.first_change.all_sensors && (
             <p>
               Ningún parámetro del caso movido un {range} arriba o abajo hace que compense sensorizar los 90:
@@ -370,6 +387,8 @@ function Decision({ metrics, economics }: { metrics: LandingMetrics; economics: 
           )}
         </div>
       </div>
+
+      {!payOff && <ProposalMap network={props.network} plan={props.plan} metrics={metrics} />}
 
       <dl className="figs compare-figs" data-reveal-group>
         {figs.map((f) => (
@@ -380,6 +399,163 @@ function Decision({ metrics, economics }: { metrics: LandingMetrics; economics: 
           </div>
         ))}
       </dl>
+    </div>
+  );
+}
+
+const nobreak = (id: string) => id.replace("-", "\u2011");
+const PLACE: Record<string, string> = {
+  calle: "en la calle",
+  supermercado: "en un supermercado",
+  colegio: "junto a un colegio",
+  parroquia: "en una parroquia",
+  "punto limpio": "en un punto limpio",
+  "zona de bares": "en una zona de bares",
+  mercado: "en un mercado",
+};
+
+/**
+ * La propuesta dibujada para la ropa: la ruta del lunes 23 sin sensores (cada viaje con su color) sobre
+ * los 60 contenedores, y los únicos que se pagan su sensor marcados con un pulso. Al lado, por qué esos
+ * sí y el siguiente ya no (S-26). El detalle de cada contenedor sale al pasar el ratón.
+ */
+function ProposalMap(props: { network: Network; plan: DailyPlan | null; metrics: LandingMetrics }) {
+  const { network, plan, metrics } = props;
+  const [hover, setHover] = useState<string | null>(null);
+  const partial = metrics.partial_sensors;
+  const own = network.containers.filter((c) => c.waste === "TEX");
+  const sensorIds = new Set(partial?.optimal.ids ?? []);
+  const ranked = new Map((partial?.top ?? []).map((r) => [r.id, r]));
+  const chosen = (partial?.top ?? []).filter((r) => sensorIds.has(r.id) && r.tipo === "TEX");
+  const next = (partial?.top ?? []).find((r) => !sensorIds.has(r.id) && r.tipo === "TEX");
+  const sensorCost = partial?.sensor_annual_cost_eur ?? 0;
+  const at = new Map(own.map((c) => [c.id, project(c.lat, c.lon)]));
+  const depot = project(network.depot.lat, network.depot.lon);
+  const stops = new Map(
+    (plan?.trips ?? []).flatMap((t) =>
+      t.stops.map((s) => [s.container_id, { trip: t.index, stop: s }] as const),
+    ),
+  );
+  const paths = (plan?.trips ?? []).map((t) => {
+    const pts = [depot, ...t.stops.map((s) => at.get(s.container_id) ?? depot), depot];
+    return { index: t.index, d: pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") };
+  });
+  const active = hover ? own.find((c) => c.id === hover) : undefined;
+  const activeStop = hover ? stops.get(hover) : undefined;
+  const activeRank = hover ? ranked.get(hover) : undefined;
+
+  return (
+    <div className="panel proposal" data-reveal-group>
+      <figure className="panel-g" data-reveal>
+        <p className="lab">
+          La propuesta para la ropa: la ruta del lunes 23 sin sensores y dónde sí poner uno
+        </p>
+        <div className="intro-map proposal-map tone-night">
+          <JerezMap
+            network={network}
+            label="Contenedores de ropa de Jerez, la ruta del lunes 23 sin sensores y los contenedores con sensor que proponemos"
+          >
+            {paths.map((p) => (
+              <path key={p.index} className={`proposal-trip is-trip-${p.index}`} d={p.d} />
+            ))}
+            {own.map((c) => {
+              const [x, y] = at.get(c.id) ?? [0, 0];
+              const sensor = sensorIds.has(c.id);
+              const inRoute = stops.has(c.id);
+              return (
+                // biome-ignore lint/a11y/useSemanticElements: dentro de un SVG no cabe un <button>
+                <g
+                  key={c.id}
+                  className={`proposal-pt${sensor ? " is-sensor" : inRoute ? " is-route" : ""}${hover === c.id ? " is-on" : ""}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${c.id} · ${c.barrio}${sensor ? " · con sensor" : inRoute ? " · en la ruta del lunes 23" : ""}`}
+                  onMouseEnter={() => setHover(c.id)}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(c.id)}
+                  onBlur={() => setHover(null)}
+                >
+                  {sensor && <circle className="proposal-ping" cx={x} cy={y} r="14" />}
+                  <circle className="proposal-dot" cx={x} cy={y} r={sensor ? 13 : inRoute ? 9 : 6} />
+                  {sensor && (
+                    <text className="proposal-label" x={x + 22} y={y + 10}>
+                      {c.id}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </JerezMap>
+          {active && (
+            <MapCard at={at.get(active.id) ?? depot}>
+              <p className="intro-card-title">{active.id}</p>
+              <p className="intro-card-sub">{active.barrio}</p>
+              {activeStop && (
+                <p className="intro-card-sub">
+                  Viaje {activeStop.trip}, llega a las {fmtClock(activeStop.stop.arrival_min)}
+                </p>
+              )}
+              {activeRank && (
+                <p className="intro-card-sub">
+                  Un sensor le ahorraría {fmtEuro2(activeRank.value_eur)} al año y cuesta{" "}
+                  {fmtEuro2(sensorCost)}
+                </p>
+              )}
+              <p className="intro-card-when">
+                {sensorIds.has(active.id)
+                  ? "Con sensor"
+                  : activeStop
+                    ? "Se vacía el lunes 23"
+                    : "Puede esperar a la siguiente ruta"}
+              </p>
+            </MapCard>
+          )}
+          <ul className="cost-legend proposal-legend">
+            {paths.map((p) => (
+              <li key={p.index}>
+                <span className={`cost-dot is-trip-${p.index}`} /> Viaje {p.index}
+              </li>
+            ))}
+            <li>
+              <span className="cost-dot proposal-key-route" /> Se vacía el lunes 23
+            </li>
+            <li>
+              <span className="cost-dot proposal-key-wait" /> Puede esperar
+            </li>
+            <li>
+              <span className="cost-dot cost-over" /> Con sensor
+            </li>
+          </ul>
+        </div>
+      </figure>
+      <div className="panel-c" data-reveal>
+        <p className="claim">
+          Planificar cada día los {fmtInt(own.length)} contenedores de ropa y poner sensor solo en{" "}
+          {chosen.length ? chosen.map((r) => nobreak(r.id)).join(" y ") : "ninguno"}
+        </p>
+        {plan && (
+          <p>
+            El lunes 23, sin sensores, se vacían {fmtInt(plan.kpis.n_containers)} contenedores en{" "}
+            {plan.trips.length} {plan.trips.length === 1 ? "viaje" : "viajes"} y {fmtKm(plan.kpis.km)} km, de
+            vuelta en la base a las {fmtClock(plan.kpis.end_min ?? 0)}.
+          </p>
+        )}
+        <ul className="proposal-list">
+          {chosen.map((r) => (
+            <li key={r.id}>
+              <strong>{nobreak(r.id)}</strong> · {r.barrio}, {PLACE[r.ubicacion] ?? r.ubicacion}. Con sensor
+              se vacía {fmtInt(r.visits_with)} veces al año en vez de {fmtInt(r.visits_without)}: ahorra{" "}
+              {fmtEuro2(r.value_eur)} y el sensor cuesta {fmtEuro2(sensorCost)}.
+            </li>
+          ))}
+        </ul>
+        {next && (
+          <p>
+            El siguiente, {nobreak(next.id)} en {next.barrio}, ya no se paga: ahorraría{" "}
+            {fmtEuro2(next.value_eur)} al año y su sensor cuesta {fmtEuro2(sensorCost)}.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
