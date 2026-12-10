@@ -2009,8 +2009,9 @@ main > section.route-scene {
 }
 
 /* ---------- comparación: el coste del día en barras y su detalle al lado; solo gris y albero ---------- */
+/* es lo último de la página: espacio debajo para que las últimas cifras lleguen a media pantalla */
 .compare {
-  padding-block: var(--gap);
+  padding-block: var(--gap) clamp(160px, 22vh, 280px);
 }
 .cost-rows {
   display: grid;
@@ -2109,6 +2110,16 @@ main > section.route-scene {
   border-bottom: 0;
   color: var(--ink);
   font-weight: 600;
+}
+/* sensores: el único tramo en azul, porque es el coste que solo tiene una de las tres políticas */
+.cost-sensor {
+  background: var(--ice);
+}
+/* la conclusión de la comparación: separada del día por un filete, con su propio titular */
+.decision {
+  margin-top: clamp(64px, 7vw, 112px);
+  padding-top: clamp(40px, 4.5vw, 64px);
+  border-top: 1px solid var(--table-line);
 }
 .compare-figs {
   margin-top: clamp(20px, 2vw, 28px);
@@ -3043,6 +3054,9 @@ main.is-page > section:first-child {
 }
 .cost-rows .cost-track > span.cost-over {
   transition-delay: 0.5s;
+}
+.cost-rows .cost-track > span.cost-sensor {
+  transition-delay: 0.9s;
 }
 .est-charts.is-seen .month rect {
   transform: scaleY(1);

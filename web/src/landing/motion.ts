@@ -76,7 +76,9 @@ export function setupMotion(root: HTMLElement): () => void {
     });
     let reach = 0;
     const reveal = () => {
-      reach = Math.max(reach, window.scrollY + window.innerHeight * 0.8);
+      // al final de la página no se puede bajar más: lo que quede por entrar entra ya
+      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      reach = bottom ? Number.POSITIVE_INFINITY : Math.max(reach, window.scrollY + window.innerHeight * 0.8);
       for (const g of groups) {
         if (g.done || g.section.getBoundingClientRect().top + window.scrollY > reach) continue;
         g.done = true;
