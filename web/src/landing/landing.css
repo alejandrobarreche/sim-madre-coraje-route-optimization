@@ -2627,19 +2627,29 @@ main.is-page > section:first-child {
     opacity: 0;
   }
 }
+/* la tarjeta acompaña al punto señalado (MapCard pone left, top y el lado): se desliza de uno a otro y deja
+   pasar el ratón a los contenedores que tenga debajo */
 .intro-card {
   position: absolute;
-  left: 0;
-  top: clamp(8px, 2vw, 24px);
+  z-index: 2;
   display: grid;
-  gap: 6px;
-  max-width: min(360px, 52%);
-  padding: 18px 22px;
+  gap: 3px;
+  width: max-content;
+  max-width: min(250px, 40%);
+  padding: 11px 15px 12px;
+  font-size: var(--step-small);
+  line-height: 1.4;
+  pointer-events: none;
+  transform: translate(var(--card-dx, 0), var(--card-dy, 0));
+  transition:
+    left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid var(--veil-2);
   border-radius: var(--radius);
   background: var(--glass-dark);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 .intro-card p {
   margin: 0;
@@ -2647,8 +2657,8 @@ main.is-page > section:first-child {
 .intro-card-title {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: var(--step-lead);
+  gap: 8px;
+  font-size: var(--step-body);
   font-weight: 600;
 }
 .intro-card-title .waste-icon {
@@ -2660,7 +2670,7 @@ main.is-page > section:first-child {
   color: var(--muted);
 }
 .intro-card .intro-card-when {
-  margin-top: 6px;
+  margin-top: 3px;
   font-weight: 600;
   color: var(--accent);
 }
@@ -2674,6 +2684,20 @@ main.is-page > section:first-child {
   .intro-sector.is-on .intro-arc,
   .intro-base-ring {
     animation: none;
+  }
+  .intro-card {
+    transition: none;
+  }
+}
+/* en el teléfono el mapa es pequeño: la tarjeta va debajo, sin tapar nada */
+@media (max-width: 760px) {
+  .intro-card {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    max-width: none;
+    margin-top: 12px;
+    transform: none;
   }
 }
 .visit-card {

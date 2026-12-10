@@ -2,7 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Network, Waste } from "../../contracts/types";
 import { fmtEuro, fmtEuroPerKg, fmtInt, fmtKm, fmtNumber, fmtPct } from "../../lib/format";
 import type { LandingMetrics } from "../data";
-import { JerezMap, project } from "../JerezMap";
+import { JerezMap, MapCard, project } from "../JerezMap";
 import { reducedMotion } from "../motion";
 import { WasteIcon } from "../ui";
 
@@ -19,7 +19,7 @@ function sectorSchedule(waste: Waste, sector: string) {
 
 /**
  * Apertura del problema: el mapa de Jerez con la base, los contenedores y las rutas fijas por sector.
- * Recorre los sectores solo y se detiene en el que se señale.
+ * Recorre los sectores solo; el detalle sale únicamente mientras se señala uno.
  */
 export function NetworkIntro({ network, waste }: { network: Network; waste: Waste }) {
   const own = network.containers.filter((c) => c.waste === waste);
@@ -69,7 +69,9 @@ export function NetworkIntro({ network, waste }: { network: Network; waste: Wast
                   tabIndex={0}
                   aria-label={`Sector ${g.sector}`}
                   onMouseEnter={() => setPicked(g.sector)}
+                  onMouseLeave={() => setPick(null)}
                   onFocus={() => setPicked(g.sector)}
+                  onBlur={() => setPick(null)}
                   onClick={() => setPicked(g.sector)}
                   onKeyDown={(e) => e.key === "Enter" && setPicked(g.sector)}
                 >
@@ -85,8 +87,8 @@ export function NetworkIntro({ network, waste }: { network: Network; waste: Wast
               );
             })}
           </JerezMap>
-          {current && (
-            <div className="intro-card glass-dark" aria-live="polite">
+          {current && picked && (
+            <MapCard at={[current.cx, current.cy]} className="glass-dark">
               <p className="intro-card-title">
                 <WasteIcon waste={waste} /> Sector {current.sector}
               </p>
@@ -96,7 +98,7 @@ export function NetworkIntro({ network, waste }: { network: Network; waste: Wast
                 {current.barrios.length > 3 ? " y más" : ""}
               </p>
               <p className="intro-card-when">{sectorSchedule(waste, current.sector)}</p>
-            </div>
+            </MapCard>
           )}
         </figure>
         <p className="intro-hint">

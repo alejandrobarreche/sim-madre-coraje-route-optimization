@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { ContainerState, Network, ScenarioResult, Waste } from "../../contracts/types";
 import { fmtDay, fmtPct } from "../../lib/format";
 import { type LandingMetrics, type RiskClass, riskClass } from "../data";
-import { JerezMap, project } from "../JerezMap";
+import { JerezMap, MapCard, project } from "../JerezMap";
 import { reducedMotion } from "../motion";
 import { WasteIcon } from "../ui";
 
@@ -60,7 +60,7 @@ const DECISION: Record<RiskClass, string> = {
 
 /**
  * Apertura de un escenario: el mapa de Jerez con cada contenedor coloreado por lo que se decide hoy. Recorre
- * solo los que se recogen y se detiene en el que se señale. Con sensores cada punto emite su lectura; sin
+ * solo los que se recogen; el detalle sale únicamente mientras se señala uno. Con sensores cada punto emite su lectura; sin
  * sensores lleva un halo del tamaño de su incertidumbre.
  */
 function DayIntro(props: {
@@ -116,7 +116,9 @@ function DayIntro(props: {
                   tabIndex={0}
                   aria-label={describeContainer(c)}
                   onMouseEnter={() => setPicked(c.id)}
+                  onMouseLeave={() => setPick(null)}
                   onFocus={() => setPicked(c.id)}
+                  onBlur={() => setPick(null)}
                   onClick={() => setPicked(c.id)}
                   onKeyDown={(e) => e.key === "Enter" && setPicked(c.id)}
                 >
@@ -143,8 +145,8 @@ function DayIntro(props: {
               );
             })}
           </JerezMap>
-          {active && (
-            <div className="intro-card" aria-live="polite">
+          {active && pickedId && (
+            <MapCard at={project(active.lat, active.lon)}>
               <p className="intro-card-title">
                 <WasteIcon waste={waste} /> {active.id}
               </p>
@@ -160,7 +162,7 @@ function DayIntro(props: {
               <p className={`intro-card-when is-${riskClass(active, tau)}`}>
                 {DECISION[riskClass(active, tau)]}
               </p>
-            </div>
+            </MapCard>
           )}
         </figure>
         <p className="intro-hint">
