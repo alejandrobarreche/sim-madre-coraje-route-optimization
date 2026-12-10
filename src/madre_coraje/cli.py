@@ -134,11 +134,13 @@ def metrics() -> None:
 
 
 @app.command("docs-sync")
-def docs_sync(check: bool = typer.Option(False, help="Falla si el README no está al día")) -> None:
-    """Regenera la tabla de supuestos del README desde config/assumptions.yaml."""
-    changed = pipeline.sync_readme(write=not check)
+def docs_sync(
+    check: bool = typer.Option(False, help="Falla si config/SUPUESTOS.md no está al día"),
+) -> None:
+    """Regenera la tabla de config/SUPUESTOS.md desde config/assumptions.yaml."""
+    changed = pipeline.sync_assumptions_doc(write=not check)
     if check and changed:
-        typer.echo("README desactualizado: ejecuta `uv run mc docs-sync`", err=True)
+        typer.echo("config/SUPUESTOS.md desactualizado: ejecuta `uv run mc docs-sync`", err=True)
         raise typer.Exit(1)
 
 

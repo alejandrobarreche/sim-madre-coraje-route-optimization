@@ -1,6 +1,6 @@
 ---
 name: supuesto
-description: Añade o actualiza un supuesto en config/assumptions.yaml y regenera el README. Usar cuando se tome una decisión que no viene del enunciado, o con "/supuesto".
+description: Añade o actualiza un supuesto en config/assumptions.yaml y regenera config/SUPUESTOS.md. Usar cuando se tome una decisión que no viene del enunciado, o con "/supuesto".
 ---
 
 **Finalidad**: que ninguna decisión del modelo quede implícita.

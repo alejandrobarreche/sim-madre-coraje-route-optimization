@@ -16,7 +16,7 @@ Optimización de rutas de recogida (textil y aceite) para el caso Madre Coraje d
 - No modifiques `data/raw/`: el CI compara checksums. Transforma en código y guarda en `data/processed/`.
 - No uses `lecturas_sensores.csv`, `sensores.lecturas` ni `io.sensors` en `estimation/`: es fuga de datos del escenario 2. Solo se permiten en `selection/` y para validar después.
 - No inventes cifras, fuentes ni citas. Si algo no tiene fuente, escribe **[VERIFICAR]**.
-- No edites a mano los generados: `results/`, `web/src/contracts/`, `web/src/styles/tokens.*`, `docs/_brand.yml`, la tabla de supuestos del README. Regenera con `make all` o `uv run mc docs-sync`.
+- No edites a mano los generados: `results/`, `web/src/contracts/`, `web/src/styles/tokens.*`, `docs/_brand.yml`, la tabla de `config/SUPUESTOS.md`. Regenera con `make all` o `uv run mc docs-sync`.
 - No cambies `estado` de un supuesto a `validado`: lo hace una persona.
 - No uses `.ipynb`; usa notebooks marimo en `notebooks/`.
 
@@ -37,7 +37,7 @@ Haz commit tú solo al terminar cada cambio significativo, sin preguntar, siempr
 make setup                    # uv sync, pnpm install, pre-commit, kernel Jupyter de Quarto
 make all                      # dvc repro: recalcula solo etapas afectadas
 make demo                     # make all + API (:8000) + front (:5173)
-make test                     # checksums, pytest, import-linter, README al día, vitest
+make test                     # checksums, pytest, import-linter, supuestos al día, vitest
 make lint                     # ruff, ruff format --check, mypy, biome, tsc
 make fix                      # formatea y corrige
 make docs                     # quarto render docs → docs/_site
@@ -46,6 +46,7 @@ make status                   # issues abiertas por milestone + dvc metrics show
 uv run mc --help              # etapas del pipeline (build-db, network, metrics, tokens, contracts, docs-sync)
 uv run pytest tests/test_validate.py -k overload   # un test concreto
 uv run dvc exp run -S 'waste.TEX.overflow_cost_eur.value=40'   # experimento de sensibilidad
+uv run python scripts/readme_figures.py   # gráfica del README desde results/metrics.json
 ```
 
 ## Arquitectura
@@ -94,5 +95,5 @@ Las capas las impone import-linter (`pyproject.toml`): cli/api → pipeline → 
 
 ## Más información
 
-- Proyecto y supuestos para personas: @README.md
+- Proyecto para personas: @README.md · supuestos: @config/SUPUESTOS.md
 - Skills del proyecto: `/tarea`, `/pr`, `/supuesto`, `/estado` en `.claude/skills/`.

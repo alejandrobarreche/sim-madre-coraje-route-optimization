@@ -56,7 +56,7 @@ from madre_coraje.sensitivity.analysis import analyse
 
 ASSUMPTIONS_PATH = ROOT / "config" / "assumptions.yaml"
 SCHEMA_PATH = ROOT / "web" / "src" / "contracts" / "schema.json"
-README_PATH = ROOT / "README.md"
+ASSUMPTIONS_DOC = ROOT / "config" / "SUPUESTOS.md"
 ASSUMPTIONS_START = "<!-- assumptions:start (generado por `uv run mc docs-sync`, no editar) -->"
 ASSUMPTIONS_END = "<!-- assumptions:end -->"
 # Salidas de etapas que `stage_metrics` reúne en results/metrics.json (declararlas también en dvc.yaml).
@@ -823,13 +823,15 @@ def assumptions_markdown() -> str:
     return "\n".join(rows)
 
 
-def sync_readme(*, write: bool = True) -> bool:
-    text = README_PATH.read_text(encoding="utf-8")
-    if ASSUMPTIONS_START not in text:
-        return False
+def sync_assumptions_doc(*, write: bool = True) -> bool:
+    """Regenera la tabla de config/SUPUESTOS.md; devuelve si había cambios."""
+    text = ASSUMPTIONS_DOC.read_text(encoding="utf-8")
+    # sin las marcas no habría nada que comprobar y el test pasaría en falso
+    if ASSUMPTIONS_START not in text or ASSUMPTIONS_END not in text:
+        raise ValueError(f"Faltan las marcas de la tabla de supuestos en {ASSUMPTIONS_DOC.name}")
     head, rest = text.split(ASSUMPTIONS_START, 1)
     _, tail = rest.split(ASSUMPTIONS_END, 1)
     new = f"{head}{ASSUMPTIONS_START}\n{assumptions_markdown()}\n{ASSUMPTIONS_END}{tail}"
     if write and new != text:
-        README_PATH.write_text(new, encoding="utf-8")
+        ASSUMPTIONS_DOC.write_text(new, encoding="utf-8")
     return new != text
