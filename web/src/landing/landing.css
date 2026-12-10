@@ -2009,8 +2009,9 @@ main > section.route-scene {
 }
 
 /* ---------- comparación: el coste del día en barras y su detalle al lado; solo gris y albero ---------- */
+/* es lo último de la página: espacio debajo para que las últimas cifras lleguen a media pantalla */
 .compare {
-  padding-block: var(--gap);
+  padding-block: var(--gap) clamp(160px, 22vh, 280px);
 }
 .cost-rows {
   display: grid;
