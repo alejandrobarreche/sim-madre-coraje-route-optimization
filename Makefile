@@ -17,7 +17,7 @@ setup: ## Instala Python (uv), front (pnpm) y hooks de pre-commit
 all: ## Recalcula solo lo que cambió (dvc repro): DuckDB, contratos, tokens, results/
 	$(UV) dvc repro
 
-test: ## Tests Python + front, contratos de imports, checksums y README
+test: ## Tests Python + front, contratos de imports, checksums y tabla de supuestos
 	$(UV) mc check-raw
 	$(UV) pytest
 	$(UV) lint-imports

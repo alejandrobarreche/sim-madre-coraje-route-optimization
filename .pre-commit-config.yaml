@@ -40,7 +40,7 @@ repos:
         files: ^web/src/
         pass_filenames: false
       - id: readme-assumptions
-        name: tabla de supuestos del README al día
+        name: tabla de config/SUPUESTOS.md al día
         entry: uv run mc docs-sync
         language: system
         pass_filenames: false

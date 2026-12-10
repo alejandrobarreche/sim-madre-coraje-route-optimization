@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from madre_coraje.params import param_sources
-from madre_coraje.pipeline import load_assumptions, sync_readme
+from madre_coraje.pipeline import load_assumptions, sync_assumptions_doc
 
 REQUIRED = {
     "id",
@@ -32,5 +32,5 @@ def test_params_reference_existing_assumptions() -> None:
     assert referenced <= ids
 
 
-def test_readme_assumptions_in_sync() -> None:
-    assert sync_readme(write=False) is False
+def test_assumptions_doc_in_sync() -> None:
+    assert sync_assumptions_doc(write=False) is False
