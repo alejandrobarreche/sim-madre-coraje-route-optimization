@@ -19,7 +19,7 @@ function sectorSchedule(waste: Waste, sector: string) {
 
 /**
  * Apertura del problema: el mapa de Jerez con la base, los contenedores y las rutas fijas por sector.
- * Recorre los sectores solo y se detiene en el que se señale.
+ * Recorre los sectores solo; el detalle sale únicamente mientras se señala uno.
  */
 export function NetworkIntro({ network, waste }: { network: Network; waste: Waste }) {
   const own = network.containers.filter((c) => c.waste === waste);
@@ -69,7 +69,9 @@ export function NetworkIntro({ network, waste }: { network: Network; waste: Wast
                   tabIndex={0}
                   aria-label={`Sector ${g.sector}`}
                   onMouseEnter={() => setPicked(g.sector)}
+                  onMouseLeave={() => setPick(null)}
                   onFocus={() => setPicked(g.sector)}
+                  onBlur={() => setPick(null)}
                   onClick={() => setPicked(g.sector)}
                   onKeyDown={(e) => e.key === "Enter" && setPicked(g.sector)}
                 >
@@ -85,7 +87,7 @@ export function NetworkIntro({ network, waste }: { network: Network; waste: Wast
               );
             })}
           </JerezMap>
-          {current && (
+          {current && picked && (
             <MapCard at={[current.cx, current.cy]} className="glass-dark">
               <p className="intro-card-title">
                 <WasteIcon waste={waste} /> Sector {current.sector}

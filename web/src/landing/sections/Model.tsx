@@ -60,7 +60,7 @@ const DECISION: Record<RiskClass, string> = {
 
 /**
  * Apertura de un escenario: el mapa de Jerez con cada contenedor coloreado por lo que se decide hoy. Recorre
- * solo los que se recogen y se detiene en el que se señale. Con sensores cada punto emite su lectura; sin
+ * solo los que se recogen; el detalle sale únicamente mientras se señala uno. Con sensores cada punto emite su lectura; sin
  * sensores lleva un halo del tamaño de su incertidumbre.
  */
 function DayIntro(props: {
@@ -116,7 +116,9 @@ function DayIntro(props: {
                   tabIndex={0}
                   aria-label={describeContainer(c)}
                   onMouseEnter={() => setPicked(c.id)}
+                  onMouseLeave={() => setPick(null)}
                   onFocus={() => setPicked(c.id)}
+                  onBlur={() => setPick(null)}
                   onClick={() => setPicked(c.id)}
                   onKeyDown={(e) => e.key === "Enter" && setPicked(c.id)}
                 >
@@ -143,7 +145,7 @@ function DayIntro(props: {
               );
             })}
           </JerezMap>
-          {active && (
+          {active && pickedId && (
             <MapCard at={project(active.lat, active.lon)}>
               <p className="intro-card-title">
                 <WasteIcon waste={waste} /> {active.id}
