@@ -36,7 +36,43 @@ export type LandingMetrics = {
     trained_until: string;
     by_waste: Record<Waste, Validation>;
   };
+  economics?: Economics;
+  partial_sensors?: {
+    optimal: { n_sensors: number; ids: string[]; net_saving_eur: number };
+  };
+  sensitivity?: {
+    relative_range: number;
+    first_change: { all_sensors: FirstChange | null; any_sensor: FirstChange | null };
+  };
 };
+
+/** Un año de recogida de una política, simulado con los depósitos reales y llevado a un año (S-23, S-25). */
+export type PolicyYear = {
+  operating_cost_eur: number;
+  overflows: number;
+  overflow_cost_eur: number;
+  total_cost_eur: number;
+  kg: number;
+};
+
+/** La comparación económica a un año (S-23 a S-26). */
+export type Economics = {
+  backtest_from: string;
+  backtest_to: string;
+  annual: {
+    by_policy: Record<"fixed" | "S1" | "S2", Record<Waste, PolicyYear> & { total_cost_eur: number }>;
+    sensor_annual_cost_eur: number;
+    sensor_saving_eur: number;
+    sensor_saving_per_sensor_eur: number;
+    sensor_fee_per_sensor_eur: number;
+    dynamic_saving_vs_fixed_eur: number;
+    sensors_pay_off: boolean;
+    break_even_install_cost_eur: number;
+  };
+};
+
+/** El primer valor de un parámetro en el que cambia una decisión de la sensorización (S-27). */
+export type FirstChange = { parameter: string; value: number; base: number; change_pct: number };
 
 /** Lo que publica el modelo de llenado del escenario 2 (S-16, S-18) y que dibuja la portada. */
 export type FillModel = {
